@@ -5,6 +5,7 @@ services:
   minio:
     image: minio-local:source
     container_name: minio-local
+    restart: unless-stopped
     build:
       context: .
       dockerfile_inline: |
