@@ -14,91 +14,40 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
-import styled from "styled-components";
-import get from "lodash/get";
-import { Button, CircleIcon, ObjectManagerIcon } from "mds";
+import React from "react";
+import { ArrowDownUp } from "lucide-react";
 import { useSelector } from "react-redux";
+import { IconButton } from "../../../../components/ui/button";
 import { toggleList } from "../../ObjectBrowser/objectBrowserSlice";
 import { AppState, useAppDispatch } from "../../../../store";
 
-const IndicatorContainer = styled.div(({ theme }) => ({
-  position: "absolute",
-  display: "block",
-  width: 15,
-  height: 15,
-  top: 0,
-  right: 4,
-  marginTop: 4,
-  transitionDuration: "0.2s",
-  color: get(theme, "signalColors.good", "#32C787"),
-  "& svg": {
-    width: 10,
-    height: 10,
-    top: "50%",
-    left: "50%",
-    transitionDuration: "0.2s",
-  },
-  "&.newItem": {
-    color: get(theme, "signalColors.info", "#2781B0"),
-    "& svg": {
-      width: 15,
-      height: 15,
-    },
-  },
-}));
-
 const ObjectManagerButton = () => {
   const dispatch = useAppDispatch();
-  const managerObjects = useSelector(
-    (state: AppState) => state.objectBrowser.objectManager.objectsToManage,
-  );
-  const newItems = useSelector(
-    (state: AppState) => state.objectBrowser.objectManager.newItems,
-  );
-  const managerOpen = useSelector(
-    (state: AppState) => state.objectBrowser.objectManager.managerOpen,
+  const { objectsToManage, newItems, managerOpen } = useSelector(
+    (state: AppState) => state.objectBrowser.objectManager,
   );
 
-  const [newObject, setNewObject] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (managerObjects.length > 0 && !managerOpen) {
-      setNewObject(true);
-      setTimeout(() => {
-        setNewObject(false);
-      }, 300);
-    }
-  }, [managerObjects.length, managerOpen]);
-
+  if (!objectsToManage?.length) {
+    return null;
+  }
   return (
-    <Fragment>
-      {managerObjects && managerObjects.length > 0 && (
-        <Button
-          aria-label="Refresh List"
-          onClick={() => {
-            dispatch(toggleList());
-          }}
-          icon={
-            <Fragment>
-              <IndicatorContainer
-                className={newObject ? "newItem" : ""}
-                style={{
-                  opacity: managerObjects.length > 0 && newItems ? 1 : 0,
-                }}
-              >
-                <CircleIcon />
-              </IndicatorContainer>
-              <ObjectManagerIcon
-                style={{ width: 20, height: 20, marginTop: -2 }}
-              />
-            </Fragment>
-          }
-          id="object-manager-toggle"
-          style={{ position: "relative", padding: "0 10px" }}
-        />
+    <span className="relative">
+      <IconButton
+        id="object-manager-toggle"
+        icon={ArrowDownUp}
+        label="Downloads and uploads"
+        aria-expanded={managerOpen}
+        onClick={() => dispatch(toggleList())}
+      />
+      {newItems && (
+        <span
+          role="status"
+          className="pointer-events-none absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-primary"
+        >
+          <span className="sr-only">New transfers</span>
+        </span>
       )}
-    </Fragment>
+    </span>
   );
 };
 

@@ -14,30 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-  Button,
-  CopyIcon,
-  ReadBox,
-  ShareIcon,
-  Grid,
-  ProgressBar,
-  Tooltip,
-} from "mds";
 import CopyToClipboard from "react-copy-to-clipboard";
-import ModalWrapper from "../../../../Common/ModalWrapper/ModalWrapper";
+import { Copy } from "lucide-react";
+import { Alert } from "../../../../../../components/ui/alert";
+import { Button } from "../../../../../../components/ui/button";
+import { Dialog, DialogBody } from "../../../../../../components/ui/dialog";
+import { Progress } from "../../../../../../components/ui/progress";
 import DaysSelector from "../../../../Common/FormComponents/DaysSelector/DaysSelector";
 import { niceTimeFromSeconds } from "../../../../../../common/utils";
-import {
-  selDistSet,
-  setModalErrorSnackMessage,
-  setModalSnackMessage,
-} from "../../../../../../systemSlice";
+import { selDistSet, setSnackBarMessage } from "../../../../../../systemSlice";
 import { useAppDispatch } from "../../../../../../store";
 import { BucketObject } from "api/consoleApi";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
+import { errorText, errorToHandler } from "api/errors";
 import { getMaxShareLinkExpTime } from "screens/Console/ObjectBrowser/objectBrowserThunks";
 import { maxShareLinkExpTime } from "screens/Console/ObjectBrowser/objectBrowserSlice";
 import debounce from "lodash/debounce";
@@ -65,15 +56,19 @@ const ShareFile = ({
   const [dateValid, setDateValid] = useState<boolean>(true);
   const [versionID, setVersionID] = useState<string>("null");
 
-  const debouncedDateChange = debounce((newDate: string, isValid: boolean) => {
-    setDateValid(isValid);
-    if (isValid) {
-      setSelectedDate(newDate);
-      return;
-    }
-    setSelectedDate("");
-    setShareURL("");
-  }, 300);
+  const [error, setError] = useState<string>("");
+
+  const debouncedDateChange = useMemo(
+    () =>
+      debounce((newDate: string, isValid: boolean) => {
+        setDateValid(isValid);
+        setSelectedDate(isValid ? newDate : "");
+        if (!isValid) {
+          setShareURL("");
+        }
+      }, 300),
+    [],
+  );
 
   useEffect(() => {
     dispatch(getMaxShareLinkExpTime());
@@ -105,7 +100,7 @@ const ShareFile = ({
             setVersionID("null");
           })
           .catch((err) => {
-            dispatch(setModalErrorSnackMessage(errorToHandler(err.error)));
+            setError(errorToHandler(err.error).errorMessage);
           });
 
         setIsLoadingVersion(false);
@@ -123,6 +118,7 @@ const ShareFile = ({
     if (dateValid && !isLoadingVersion) {
       setIsLoadingFile(true);
       setShareURL("");
+      setError("");
 
       const slDate = new Date(`${selectedDate}`);
       const currDate = new Date();
@@ -143,7 +139,7 @@ const ShareFile = ({
             setIsLoadingFile(false);
           })
           .catch((err) => {
-            dispatch(setModalErrorSnackMessage(errorToHandler(err.error)));
+            setError(errorText(errorToHandler(err.error)));
             setShareURL("");
             setIsLoadingFile(false);
           });
@@ -161,100 +157,80 @@ const ShareFile = ({
     versionID,
   ]);
 
+  if (!open) {
+    return null;
+  }
+
   return (
-    <React.Fragment>
-      <ModalWrapper
-        title="Share File"
-        titleIcon={<ShareIcon style={{ fill: "#4CCB92" }} />}
-        modalOpen={open}
-        onClose={() => {
-          closeModalAndRefresh();
-        }}
-      >
-        {isLoadingVersion && (
-          <Grid item xs={12}>
-            <ProgressBar />
-          </Grid>
+    <Dialog
+      title="Share File"
+      description={`The following URL lets you share this object without requiring a login. The URL expires automatically at the earlier of your configured time (${niceTimeFromSeconds(maxShareLinkExpTimeVal)}) or the expiration of your current web session.`}
+      onClose={closeModalAndRefresh}
+    >
+      <DialogBody>
+        {isLoadingVersion ? (
+          <Progress label="Loading file version" />
+        ) : (
+          <>
+            <DaysSelector
+              id="date"
+              label="Active for"
+              maxSeconds={maxShareLinkExpTimeVal}
+              onChange={debouncedDateChange}
+              entity="Link"
+            />
+            {error ? (
+              <Alert variant="danger">{error}</Alert>
+            ) : (
+              <div className="flex items-center gap-2 rounded-md border bg-surface-muted p-1 pl-3">
+                <output
+                  htmlFor="date-days date-hours date-minutes"
+                  title={shareURL}
+                  className="min-w-0 flex-1 truncate"
+                >
+                  {shareURL ||
+                    (isLoadingFile && dateValid ? "Making the link..." : "")}
+                </output>
+                <CopyToClipboard text={shareURL}>
+                  <Button
+                    id="copy-path"
+                    icon={Copy}
+                    disabled={shareURL === "" || isLoadingFile}
+                    onClick={() => {
+                      dispatch(
+                        setSnackBarMessage("Share URL Copied to clipboard"),
+                      );
+                    }}
+                  >
+                    Copy
+                  </Button>
+                </CopyToClipboard>
+              </div>
+            )}
+            <details className="text-foreground-muted">
+              <summary className="cursor-pointer rounded-sm">
+                Need a link that works longer?
+              </summary>
+              <div className="mt-2 flex flex-col gap-2">
+                <p>
+                  You can reset your session by logging out and logging back in
+                  to the web UI.
+                </p>
+                <p>
+                  You can increase the maximum configuration time by setting the
+                  MINIO_STS_DURATION environment variable on all your nodes.
+                </p>
+                <p>
+                  You can use <strong>mc share</strong> as an alternative to
+                  this UI, where the session length does not limit the URL
+                  validity.
+                </p>
+              </div>
+            </details>
+          </>
         )}
-        {!isLoadingVersion && (
-          <Fragment>
-            <Grid
-              item
-              xs={12}
-              sx={{
-                fontSize: 14,
-                fontWeight: 400,
-              }}
-            >
-              <Tooltip
-                placement="right"
-                tooltip={
-                  <span>
-                    You can reset your session by logging out and logging back
-                    in to the web UI. <br /> <br />
-                    You can increase the maximum configuration time by setting
-                    the MINIO_STS_DURATION environment variable on all your
-                    nodes. <br /> <br />
-                    You can use <b>mc share</b> as an alternative to this UI,
-                    where the session length does not limit the URL validity.
-                  </span>
-                }
-              >
-                <span>
-                  The following URL lets you share this object without requiring
-                  a login. <br />
-                  The URL expires automatically at the earlier of your
-                  configured time ({niceTimeFromSeconds(maxShareLinkExpTimeVal)}
-                  ) or the expiration of your current web session.
-                </span>
-              </Tooltip>
-            </Grid>
-            <br />
-            <Grid item xs={12}>
-              <DaysSelector
-                id="date"
-                label="Active for"
-                maxSeconds={maxShareLinkExpTimeVal}
-                onChange={debouncedDateChange}
-                entity="Link"
-              />
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              sx={{
-                marginBottom: 10,
-              }}
-            >
-              <ReadBox
-                actionButton={
-                  <CopyToClipboard text={shareURL}>
-                    <Button
-                      id={"copy-path"}
-                      variant="regular"
-                      onClick={() => {
-                        dispatch(
-                          setModalSnackMessage("Share URL Copied to clipboard"),
-                        );
-                      }}
-                      disabled={shareURL === "" || isLoadingFile}
-                      style={{
-                        width: "28px",
-                        height: "28px",
-                        padding: "0px",
-                      }}
-                      icon={<CopyIcon />}
-                    />
-                  </CopyToClipboard>
-                }
-              >
-                {shareURL}
-              </ReadBox>
-            </Grid>
-          </Fragment>
-        )}
-      </ModalWrapper>
-    </React.Fragment>
+      </DialogBody>
+    </Dialog>
   );
 };
 

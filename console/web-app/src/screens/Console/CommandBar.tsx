@@ -17,8 +17,6 @@ import * as React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ActionId,
-  ActionImpl,
   KBarAnimator,
   KBarPortal,
   KBarPositioner,
@@ -32,43 +30,10 @@ import {
 import { Action } from "kbar/lib/types";
 import { routesAsKbarActions } from "./kbar-actions";
 
-import { Box, MenuExpandedIcon } from "mds";
+import { ChevronRight, Search } from "lucide-react";
+import { cn } from "../../components/ui/cn";
 import { Bucket } from "../../api/consoleApi";
 import { api } from "../../api";
-
-const searchStyle = {
-  padding: "12px 16px",
-  width: "100%",
-  boxSizing: "border-box" as React.CSSProperties["boxSizing"],
-  outline: "none",
-  border: "none",
-  color: "#858585",
-  boxShadow: "0px 3px 5px #00000017",
-  borderRadius: "4px 4px 0px 0px",
-  fontSize: "14px",
-  backgroundImage: "url(/images/search-icn.svg)",
-  backgroundRepeat: "no-repeat",
-  backgroundPosition: "95%",
-};
-
-const animatorStyle = {
-  maxWidth: "600px",
-  width: "100%",
-  background: "white",
-  color: "black",
-  borderRadius: "4px",
-  overflow: "hidden",
-  boxShadow: "0px 3px 20px #00000055",
-};
-
-const groupNameStyle = {
-  marginLeft: "30px",
-  padding: "19px 0px 14px 0px",
-  fontSize: "10px",
-  textTransform: "uppercase" as const,
-  color: "#858585",
-  borderBottom: "1px solid #eaeaea",
-};
 
 const KBarStateChangeMonitor = ({
   onShow,
@@ -138,15 +103,19 @@ const CommandBar = () => {
           setBuckets([]);
         }}
       />
-      <KBarPositioner
-        style={{
-          zIndex: 9999,
-          boxShadow: "0px 3px 20px #00000055",
-          borderRadius: "4px",
-        }}
-      >
-        <KBarAnimator style={animatorStyle}>
-          <KBarSearch style={searchStyle} />
+      <KBarPositioner className="z-[1200] bg-overlay">
+        <KBarAnimator className="w-full max-w-xl overflow-hidden rounded-lg border bg-surface shadow-lg">
+          <div className="relative border-b">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted"
+            />
+            <KBarSearch
+              aria-label="Find a bucket"
+              defaultPlaceholder="Find a bucket"
+              className="h-12 w-full bg-transparent pl-11 pr-4 text-base text-foreground !outline-none placeholder:text-foreground-muted"
+            />
+          </div>
           <RenderResults />
         </KBarAnimator>
       </KBarPositioner>
@@ -154,156 +123,35 @@ const CommandBar = () => {
   );
 };
 
-function RenderResults() {
-  const { results, rootActionId } = useMatches();
+const RenderResults = () => {
+  const { results } = useMatches();
 
+  if (results.length === 0) {
+    return <p className="p-4 text-foreground-muted">No bucket found.</p>;
+  }
   return (
     <KBarResults
       items={results}
       onRender={({ item, active }) =>
         typeof item === "string" ? (
-          <Box style={groupNameStyle}>{item}</Box>
+          <div className="px-4 pb-1 pt-3 text-xs font-semibold text-foreground-muted">
+            {item}
+          </div>
         ) : (
-          <ResultItem
-            action={item}
-            active={active}
-            currentRootActionId={`${rootActionId}`}
-          />
+          <div
+            className={cn(
+              "mx-2 flex h-control cursor-pointer items-center gap-3 rounded-md px-2",
+              active && "bg-primary-soft text-primary",
+            )}
+          >
+            {item.icon}
+            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+            <ChevronRight aria-hidden className="h-4 w-4" />
+          </div>
         )
       }
     />
   );
-}
-
-const ResultItem = React.forwardRef(
-  (
-    {
-      action,
-      active,
-      currentRootActionId,
-    }: {
-      action: ActionImpl;
-      active: boolean;
-      currentRootActionId: ActionId;
-    },
-    ref: React.Ref<HTMLDivElement>,
-  ) => {
-    const ancestors = React.useMemo(() => {
-      if (!currentRootActionId) return action.ancestors;
-      const index = action.ancestors.findIndex(
-        (ancestor) => ancestor.id === currentRootActionId,
-      );
-      // +1 removes the currentRootAction; e.g.
-      // if we are on the "Set theme" parent action,
-      // the UI should not display "Set theme… > Dark"
-      // but rather just "Dark"
-      return action.ancestors.slice(index + 1);
-    }, [action.ancestors, currentRootActionId]);
-
-    return (
-      <div
-        ref={ref}
-        style={{
-          padding: "12px 12px 12px 36px",
-          marginTop: "2px",
-          background: active ? "#dddddd" : "transparent",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          cursor: "pointer",
-        }}
-      >
-        <Box
-          sx={{
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-            fontSize: 14,
-            flex: 1,
-            justifyContent: "space-between",
-            "& .min-icon": {
-              width: "17px",
-              height: "17px",
-            },
-          }}
-        >
-          <Box sx={{ height: "15px", width: "15px", marginRight: "36px" }}>
-            {action.icon && action.icon}
-          </Box>
-          <div style={{ display: "flex", flexDirection: "column", flex: 2 }}>
-            <Box>
-              {ancestors.length > 0 &&
-                ancestors.map((ancestor) => (
-                  <React.Fragment key={ancestor.id}>
-                    <span
-                      style={{
-                        opacity: 0.5,
-                        marginRight: 8,
-                      }}
-                    >
-                      {ancestor.name}
-                    </span>
-                    <span
-                      style={{
-                        marginRight: 8,
-                      }}
-                    >
-                      &rsaquo;
-                    </span>
-                  </React.Fragment>
-                ))}
-              <span>{action.name}</span>
-            </Box>
-            {action.subtitle && (
-              <span
-                style={{
-                  fontSize: 12,
-                }}
-              >
-                {action.subtitle}
-              </span>
-            )}
-          </div>
-          <Box
-            sx={{
-              "& .min-icon": {
-                width: "15px",
-                height: "15px",
-                fill: "#8f8b8b",
-                transform: "rotate(90deg)",
-
-                "& rect": {
-                  fill: "#ffffff",
-                },
-              },
-            }}
-          >
-            <MenuExpandedIcon />
-          </Box>
-        </Box>
-        {action.shortcut?.length ? (
-          <div
-            aria-hidden
-            style={{ display: "grid", gridAutoFlow: "column", gap: "4px" }}
-          >
-            {action.shortcut.map((sc) => (
-              <kbd
-                key={sc}
-                style={{
-                  padding: "4px 6px",
-                  background: "rgba(0 0 0 / .1)",
-                  borderRadius: "4px",
-                  fontSize: 14,
-                }}
-              >
-                {sc}
-              </kbd>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    );
-  },
-);
+};
 
 export default CommandBar;

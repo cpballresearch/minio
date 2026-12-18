@@ -121,6 +121,7 @@ export const objectBrowserWSMiddleware = (
               if (!permitItems || permitItems.length === 0) {
                 const errorMsg = response.error.APIError;
 
+                dispatch(setRequestInProgress(false));
                 dispatch(
                   setErrorSnackMessage({
                     errorMessage:

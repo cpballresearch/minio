@@ -15,33 +15,27 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { Button, DarkModeIcon, LightModeIcon } from "mds";
-import TooltipWrapper from "../TooltipWrapper/TooltipWrapper";
+import { Moon, Sun } from "lucide-react";
 import { useSelector } from "react-redux";
+import { IconButton } from "../../../../components/ui/button";
 import { AppState, useAppDispatch } from "../../../../store";
 import { setDarkMode } from "../../../../systemSlice";
 import { storeDarkMode } from "../../../../utils/stylesUtils";
 
 const DarkModeActivator = () => {
   const dispatch = useAppDispatch();
-
   const darkMode = useSelector((state: AppState) => state.system.darkMode);
 
-  const darkModeActivator = () => {
-    const currentStatus = !!darkMode;
-
-    dispatch(setDarkMode(!currentStatus));
-    storeDarkMode(!currentStatus ? "on" : "off");
-  };
-
   return (
-    <TooltipWrapper tooltip={`${darkMode ? "Light" : "Dark"} Mode`}>
-      <Button
-        id={"dark-mode-activator"}
-        icon={darkMode ? <LightModeIcon /> : <DarkModeIcon />}
-        onClick={darkModeActivator}
-      />
-    </TooltipWrapper>
+    <IconButton
+      id="dark-mode-activator"
+      icon={darkMode ? Sun : Moon}
+      label={darkMode ? "Light mode" : "Dark mode"}
+      onClick={() => {
+        dispatch(setDarkMode(!darkMode));
+        storeDarkMode(darkMode ? "off" : "on");
+      }}
+    />
   );
 };
 

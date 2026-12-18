@@ -15,21 +15,22 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { useState } from "react";
-import ModalWrapper from "../Common/ModalWrapper/ModalWrapper";
-
-import { AGPLV3DarkLogo, Box, Button, InformativeMessage } from "mds";
-import LicenseLink from "./LicenseLink";
-import LicenseFAQ from "./LicenseFAQ";
 import { useSelector } from "react-redux";
 import { AppState, useAppDispatch } from "../../../store";
 import { setAcknowledgeLicense } from "../../../systemSlice";
-import { useTheme } from "styled-components";
-import get from "lodash/get";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../components/ui/dialog";
+import LicenseFAQ from "./LicenseFAQ";
+import LicenseLink, { ExternalLink } from "./LicenseLink";
 import { setLicenseConsent } from "./utils";
 
 const LicenseConsentModal = () => {
   const dispatch = useAppDispatch();
-  const theme = useTheme();
 
   const [displayForceAcknowledge, setDisplayForceAcknowledge] =
     useState<boolean>(false);
@@ -48,127 +49,51 @@ const LicenseConsentModal = () => {
   }
 
   return (
-    <Box
-      sx={{
-        "& #close": {
-          display: "none",
-        },
-      }}
+    <Dialog
+      title="License"
+      description="GNU Affero General Public License v3"
+      hideClose
+      // Escape and clicks outside do not close it, they show the reminder
+      onClose={() => setDisplayForceAcknowledge(true)}
+      className="max-w-2xl"
     >
-      <ModalWrapper
-        modalOpen={!licenseAcknowledged}
-        title="License"
-        onClose={() => {
-          setDisplayForceAcknowledge(true);
-        }}
-        sx={{
-          backgroundColor: "red",
-          "& #close": {
-            width: 0,
-            height: 0,
-            display: "none",
-            visibility: "hidden",
-          },
-        }}
-      >
-        {displayForceAcknowledge && (
-          <Box sx={{ marginBottom: 15 }}>
-            <InformativeMessage
-              title={"Please read the license statement"}
-              message={"Click on the Acknowledge button to continue"}
-              variant={"warning"}
-            />
-          </Box>
-        )}
-        <Box
-          sx={{
-            display: "flex",
-            flexFlow: "column",
-            "& .link-text": {
-              color: "#2781B0",
-              fontWeight: 600,
-            },
-          }}
+      {displayForceAcknowledge && (
+        <div role="status" className="px-card pt-2">
+          <Alert variant="warning" title="Please read the license statement">
+            Click on the Acknowledge button to continue
+          </Alert>
+        </div>
+      )}
+      <DialogBody>
+        <p>
+          By using this software, you acknowledge that MinIO software is
+          licensed under the <LicenseLink />, for which, the full text can be
+          found here:{" "}
+          <ExternalLink href="https://www.gnu.org/licenses/agpl-3.0.html">
+            https://www.gnu.org/licenses/agpl-3.0.html.
+          </ExternalLink>
+        </p>
+        <p>
+          Please review the terms carefully and ensure you are in compliance
+          with the obligations of the license. If you are not able to satisfy
+          the license obligations, we offer a commercial license which is
+          available here:{" "}
+          <ExternalLink href="https://min.io/signup?ref=con">
+            https://min.io/signup.
+          </ExternalLink>
+        </p>
+        <LicenseFAQ />
+      </DialogBody>
+      <DialogFooter>
+        <Button
+          id="acknowledge-confirm"
+          className="max-md:w-full"
+          onClick={recordAgplConsent}
         >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "20px",
-              justifyContent: "center",
-              "& .min-icon": {
-                width: "188px",
-                height: "62px",
-                "& path": {
-                  fill: `${get(theme, "signalColors.main", "blue")}!important`,
-                },
-              },
-            }}
-          >
-            <AGPLV3DarkLogo
-              style={{
-                color: `${get(theme, "signalColors.main", "blue")}!important`,
-              }}
-            />
-          </Box>
-          <Box>
-            <Box
-              sx={{
-                marginBottom: "27px",
-              }}
-            >
-              By using this software, you acknowledge that MinIO software is
-              licensed under the <LicenseLink />, for which, the full text can
-              be found here:{" "}
-              <a
-                href={`https://www.gnu.org/licenses/agpl-3.0.html`}
-                rel="noopener"
-                className={"link-text"}
-              >
-                https://www.gnu.org/licenses/agpl-3.0.html.
-              </a>
-            </Box>
-            <Box
-              sx={{
-                paddingBottom: "23px",
-              }}
-            >
-              Please review the terms carefully and ensure you are in compliance
-              with the obligations of the license. If you are not able to
-              satisfy the license obligations, we offer a commercial license
-              which is available here:{" "}
-              <a
-                href={`https://min.io/signup?ref=con`}
-                rel="noopener"
-                className={"link-text"}
-              >
-                https://min.io/signup.
-              </a>
-            </Box>
-            <LicenseFAQ />
-          </Box>
-          <Box
-            sx={{
-              position: "sticky",
-              bottom: 0,
-              padding: "14px 0",
-              backgroundColor: get(theme, "modalBox.containerColor", "#fff"),
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Button
-              id={"acknowledge-confirm"}
-              type="button"
-              variant="callAction"
-              onClick={recordAgplConsent}
-              label={"Acknowledge"}
-            />
-          </Box>
-        </Box>
-      </ModalWrapper>
-    </Box>
+          Acknowledge
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 };
 

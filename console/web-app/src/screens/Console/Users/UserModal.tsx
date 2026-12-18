@@ -15,16 +15,6 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { useState } from "react";
-import {
-  Box,
-  Button,
-  InformativeMessage,
-  InputBox,
-  ModalBox,
-  RadioGroup,
-  Switch,
-  UsersIcon,
-} from "mds";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import {
@@ -32,6 +22,14 @@ import {
   ManagedUser,
   ManagedUserRole,
 } from "../../../api/consoleApi";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../components/ui/dialog";
+import { Input, RadioGroup, Switch } from "../../../components/ui/field";
 import BucketAccessList, { AccessLevel } from "./BucketAccessList";
 
 interface IUserModal {
@@ -92,19 +90,20 @@ const UserModal = ({ user, bucketNames, onClose, onSaved }: IUserModal) => {
   };
 
   return (
-    <ModalBox
-      open
+    <Dialog
+      title={user ? `Edit ${user.name}` : "Create user"}
       onClose={onClose}
-      title={user ? `Edit ${user.name}` : "Create User"}
-      titleIcon={<UsersIcon />}
-      customMaxWidth={560}
     >
-      <form noValidate autoComplete="off" onSubmit={save}>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <form
+        noValidate
+        autoComplete="off"
+        onSubmit={save}
+        className="flex min-h-0 flex-col"
+      >
+        <DialogBody>
           {!user && (
-            <InputBox
+            <Input
               id="user-name"
-              noLabelMinWidth
               label="User name"
               value={name}
               autoFocus
@@ -112,46 +111,47 @@ const UserModal = ({ user, bucketNames, onClose, onSaved }: IUserModal) => {
               onChange={(e) => setName(e.target.value)}
             />
           )}
-          <InputBox
+          <Input
             id="user-password"
-            noLabelMinWidth
             label={user ? "New password" : "Password"}
+            hint={
+              user
+                ? "Leave empty to keep the current password."
+                : "At least 8 characters."
+            }
             type="password"
             value={password}
             autoComplete="new-password"
-            placeholder={
-              user ? "Leave empty to keep current" : "At least 8 characters"
-            }
             onChange={(e) => setPassword(e.target.value)}
           />
           <RadioGroup
-            id="user-role"
             name="user-role"
             label="Role"
-            currentValue={role}
-            selectorOptions={[
+            value={role}
+            options={[
               { value: ManagedUserRole.User, label: "Sub user" },
               { value: ManagedUserRole.Admin, label: "Admin" },
             ]}
-            onChange={(e) => setRole(e.target.value as ManagedUserRole)}
+            onChange={setRole}
           />
           <Switch
             id="user-enabled"
             label="Can sign in"
+            hint="Turn off to block this user without deleting them."
             checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
+            onChange={setEnabled}
           />
           {role === ManagedUserRole.Admin ? (
-            <InformativeMessage
-              variant="warning"
-              title="Full access"
-              message="An admin can open and delete every bucket, and manage all users."
-            />
+            <Alert variant="warning" title="Full access">
+              An admin can open and delete every bucket, and manage all users.
+            </Alert>
           ) : (
-            <Box>
-              <Box sx={{ fontWeight: 600, marginBottom: 6 }}>Bucket access</Box>
+            <div className="flex flex-col gap-1.5">
+              <h3 className="font-medium">Bucket access</h3>
               {names.length === 0 ? (
-                "There are no buckets yet."
+                <p className="text-foreground-muted">
+                  There are no buckets yet.
+                </p>
               ) : (
                 <BucketAccessList
                   names={names}
@@ -159,41 +159,37 @@ const UserModal = ({ user, bucketNames, onClose, onSaved }: IUserModal) => {
                   onChange={setAccess}
                 />
               )}
-            </Box>
+            </div>
           )}
           {(user?.otherPolicies || []).length > 0 && (
-            <InformativeMessage
-              variant="warning"
-              title="Extra access"
-              message={`This user also has access through policies set outside this page: ${user?.otherPolicies?.join(", ")}. They are kept as they are.`}
-            />
+            <Alert variant="warning" title="Extra access">
+              This user also has access through policies set outside this page:{" "}
+              {user?.otherPolicies?.join(", ")}. They are kept as they are.
+            </Alert>
           )}
+        </DialogBody>
+        <DialogFooter>
           {error !== "" && (
-            <InformativeMessage
-              variant="error"
-              title="User not saved"
-              message={error}
-            />
+            <div className="w-full">
+              <Alert variant="danger" title="User not saved">
+                {error}
+              </Alert>
+            </div>
           )}
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button
-              id="cancel-user"
-              type="button"
-              variant="regular"
-              label="Cancel"
-              onClick={onClose}
-            />
-            <Button
-              id="save-user"
-              type="submit"
-              variant="callAction"
-              disabled={saving || name === "" || (!user && password === "")}
-              label={user ? "Save" : "Create User"}
-            />
-          </Box>
-        </Box>
+          <Button id="cancel-user" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            id="save-user"
+            type="submit"
+            loading={saving}
+            disabled={name === "" || (!user && password === "")}
+          >
+            {user ? "Save" : "Create user"}
+          </Button>
+        </DialogFooter>
       </form>
-    </ModalBox>
+    </Dialog>
   );
 };
 

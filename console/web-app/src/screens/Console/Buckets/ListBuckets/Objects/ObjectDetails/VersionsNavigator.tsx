@@ -17,18 +17,14 @@
 import React, { Fragment, useEffect, useState } from "react";
 import get from "lodash/get";
 import { useSelector } from "react-redux";
+import { History, Layers, ListChecks, SearchX, Trash2 } from "lucide-react";
+import { Alert } from "../../../../../../components/ui/alert";
+import { Button, IconButton } from "../../../../../../components/ui/button";
+import { Select } from "../../../../../../components/ui/field";
 import {
-  breakPoints,
-  Button,
-  DeleteIcon,
-  DeleteNonCurrentIcon,
-  Grid,
-  ProgressBar,
-  ScreenTitle,
-  Select,
-  SelectMultipleIcon,
-  VersionsIcon,
-} from "mds";
+  EmptyState,
+  ListSkeleton,
+} from "../../../../../../components/ui/states";
 import ShareFile from "./ShareFile";
 
 import { niceBytesInt } from "../../../../../../common/utils";
@@ -40,21 +36,16 @@ import PreviewFileModal from "../Preview/PreviewFileModal";
 import DeleteNonCurrent from "../ListObjects/DeleteNonCurrent";
 import BrowserBreadcrumbs from "../../../../ObjectBrowser/BrowserBreadcrumbs";
 import DeleteSelectedVersions from "./DeleteSelectedVersions";
-import {
-  selDistSet,
-  setErrorSnackMessage,
-} from "../../../../../../systemSlice";
+import { selDistSet } from "../../../../../../systemSlice";
 import {
   setLoadingObjectInfo,
   setLoadingVersions,
   setSelectedVersion,
 } from "../../../../ObjectBrowser/objectBrowserSlice";
-import { List, ListRowProps } from "react-virtualized";
-import TooltipWrapper from "../../../../Common/TooltipWrapper/TooltipWrapper";
 import { downloadObject } from "../../../../ObjectBrowser/utils";
 import { BucketObject } from "api/consoleApi";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
+import { errorText, errorToHandler } from "api/errors";
 
 interface IVersionsNavigatorProps {
   internalPaths: string;
@@ -90,6 +81,7 @@ const VersionsNavigator = ({
   );
 
   const distributedSetup = useSelector(selDistSet);
+  const [loadError, setLoadError] = useState<string>("");
   const [shareFileModalOpen, setShareFileModalOpen] = useState<boolean>(false);
   const [actualInfo, setActualInfo] = useState<BucketObject | null>(null);
   const [objectToShare, setObjectToShare] = useState<BucketObject | null>(null);
@@ -115,10 +107,10 @@ const VersionsNavigator = ({
   }
 
   useEffect(() => {
-    if (!loadingVersions && !actualInfo) {
+    if (!loadingVersions && !actualInfo && !loadError) {
       dispatch(setLoadingVersions(true));
     }
-  }, [loadingVersions, actualInfo, dispatch]);
+  }, [loadingVersions, actualInfo, loadError, dispatch]);
 
   useEffect(() => {
     if (loadingVersions && internalPaths !== "") {
@@ -129,7 +121,8 @@ const VersionsNavigator = ({
           limit: 21,
         })
         .then((res) => {
-          const result = get(res.data, "objects", []);
+          const result: BucketObject[] = get(res.data, "objects", []) || [];
+          setLoadError("");
 
           setMoreVersionsThanLimit(result.length > 20);
           result.splice(20);
@@ -146,14 +139,14 @@ const VersionsNavigator = ({
             );
             setVersions(filteredPrefixes);
           } else {
-            setActualInfo(filteredPrefixes[0]);
+            setActualInfo(filteredPrefixes[0] || emptyFile);
             setVersions([]);
           }
 
           dispatch(setLoadingVersions(false));
         })
         .catch((err) => {
-          dispatch(setErrorSnackMessage(errorToHandler(err.error)));
+          setLoadError(errorText(errorToHandler(err.error)));
           dispatch(setLoadingVersions(false));
         });
     }
@@ -237,19 +230,14 @@ const VersionsNavigator = ({
     return acc;
   }, 0);
 
+  // The newest version is first in the list and has the highest number
+  const versionNumber = (version: BucketObject) =>
+    versions.length - versions.indexOf(version);
+
   filteredRecords.sort((a, b) => {
     switch (sortValue) {
       case "size":
-        if (a.size && b.size) {
-          if (a.size < b.size) {
-            return -1;
-          }
-          if (a.size > b.size) {
-            return 1;
-          }
-          return 0;
-        }
-        return 0;
+        return (a.size || 0) - (b.size || 0);
       default:
         const dateA = new Date(a.last_modified || "").getTime();
         const dateB = new Date(b.last_modified || "").getTime();
@@ -279,36 +267,6 @@ const VersionsNavigator = ({
     cloneState.push(selectedVersion);
 
     setSelectedItems(cloneState);
-  };
-
-  const rowRenderer = ({
-    key, // Unique key within array of rows
-    index, // Index of row within collection
-    isScrolling, // The List is currently being scrolled
-    isVisible, // This row is visible within the List (eg it is not an overscanned row)
-    style, // Style object to be applied to row (to position it)
-  }: ListRowProps) => {
-    const versOrd = versions.length - index;
-    return (
-      <FileVersionItem
-        style={style}
-        key={key}
-        fileName={actualInfo?.name || ""}
-        versionInfo={filteredRecords[index]}
-        index={versOrd}
-        onDownload={onDownloadItem}
-        onRestore={onRestoreItem}
-        onShare={onShareItem}
-        onPreview={onPreviewItem}
-        globalClick={onGlobalClick}
-        isSelected={selectedVersion === filteredRecords[index].version_id}
-        checkable={selectEnabled}
-        onCheck={onCheckVersion}
-        isChecked={selectedItems.includes(
-          filteredRecords[index].version_id || "",
-        )}
-      />
-    );
   };
 
   return (
@@ -366,175 +324,137 @@ const VersionsNavigator = ({
           closeDeleteModalAndRefresh={closeSelectedVersions}
         />
       )}
-      <Grid
-        container
-        sx={{
-          width: "100%",
-          padding: 10,
-          "@media (max-width: 799px)": {
-            minHeight: 800,
-          },
-        }}
-      >
-        {!actualInfo && (
-          <Grid item xs={12}>
-            <ProgressBar />
-          </Grid>
-        )}
-
-        {actualInfo && (
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="border-b px-4 py-3">
+          <BrowserBreadcrumbs
+            bucketName={bucketName}
+            internalPaths={internalPaths}
+            hidePathButton={true}
+          />
+        </div>
+        {loadError ? (
+          <div className="p-4">
+            <Alert
+              variant="danger"
+              title="Could not load the versions"
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setLoadError("");
+                    dispatch(setLoadingVersions(true));
+                  }}
+                >
+                  Try again
+                </Button>
+              }
+            >
+              {loadError}
+            </Alert>
+          </div>
+        ) : !actualInfo ? (
+          <div className="p-4">
+            <ListSkeleton label="Loading versions" />
+          </div>
+        ) : (
           <Fragment>
-            <Grid item xs={12}>
-              <BrowserBreadcrumbs
-                bucketName={bucketName}
-                internalPaths={internalPaths}
-                hidePathButton={true}
-              />
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              sx={{
-                position: "relative",
-                "& .detailsSpacer": {
-                  marginRight: 18,
-                  "@media (max-width: 600px)": {
-                    marginRight: 0,
-                  },
-                },
-                [`@media (max-width: ${breakPoints.md}px)`]: {
-                  "&::before": {
-                    display: "none",
-                  },
-                },
-              }}
-            >
-              <ScreenTitle
-                icon={
-                  <span
-                    style={{
-                      display: "block",
-                      marginTop: "-10px",
-                    }}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+              <div className="min-w-0">
+                <h3 className="font-semibold [overflow-wrap:anywhere]">
+                  {objectNameArray[objectNameArray.length - 1] ||
+                    actualInfo.name}{" "}
+                  Versions
+                </h3>
+                <p className="text-foreground-muted">
+                  {versions.length}
+                  {moreVersionsThanLimit ? "+" : ""} Version
+                  {versions.length === 1 ? "" : "s"}, {niceBytesInt(totalSpace)}
+                  {moreVersionsThanLimit ? "+" : ""}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  id="select-multiple-versions"
+                  variant="outline"
+                  icon={ListChecks}
+                  aria-pressed={selectEnabled}
+                  onClick={() => {
+                    setSelectEnabled(!selectEnabled);
+                    setSelectedItems([]);
+                  }}
+                >
+                  {selectEnabled ? "Cancel selection" : "Select"}
+                </Button>
+                {selectEnabled && (
+                  <Button
+                    id="delete-multiple-versions"
+                    variant="danger"
+                    icon={Trash2}
+                    onClick={() => setDelSelectedVOpen(true)}
+                    disabled={selectedItems.length === 0}
                   >
-                    <VersionsIcon style={{ width: 20, height: 20 }} />
-                  </span>
-                }
-                title={`${
-                  objectNameArray.length > 0
-                    ? objectNameArray[objectNameArray.length - 1]
-                    : actualInfo.name
-                } Versions`}
-                subTitle={
-                  <Fragment>
-                    <span className={"detailsSpacer"}>
-                      <strong>
-                        {versions.length}
-                        {moreVersionsThanLimit ? "+" : ""} Version
-                        {versions.length === 1 ? "" : "s"}&nbsp;&nbsp;&nbsp;
-                      </strong>
-                    </span>
-                    <span className={"detailsSpacer"}>
-                      <strong>
-                        {niceBytesInt(totalSpace)}
-                        {moreVersionsThanLimit ? "+" : ""}
-                      </strong>
-                    </span>
-                  </Fragment>
-                }
-                actions={
-                  <Fragment>
-                    <TooltipWrapper tooltip={"Select Multiple Versions"}>
-                      <Button
-                        id={"select-multiple-versions"}
-                        onClick={() => {
-                          setSelectEnabled(!selectEnabled);
-                        }}
-                        icon={<SelectMultipleIcon />}
-                        variant={selectEnabled ? "callAction" : "regular"}
-                        style={{ marginRight: 8 }}
-                      />
-                    </TooltipWrapper>
-                    {selectEnabled && (
-                      <TooltipWrapper tooltip={"Delete Selected Versions"}>
-                        <Button
-                          id={"delete-multiple-versions"}
-                          onClick={() => {
-                            setDelSelectedVOpen(true);
-                          }}
-                          icon={<DeleteIcon />}
-                          variant={"secondary"}
-                          style={{ marginRight: 8 }}
-                          disabled={selectedItems.length === 0}
-                        />
-                      </TooltipWrapper>
-                    )}
-                    <TooltipWrapper tooltip={"Delete Non Current Versions"}>
-                      <Button
-                        id={"delete-non-current"}
-                        onClick={() => {
-                          setDeleteNonCurrentOpen(true);
-                        }}
-                        icon={<DeleteNonCurrentIcon />}
-                        variant={"secondary"}
-                        style={{ marginRight: 15 }}
-                        disabled={versions.length <= 1}
-                      />
-                    </TooltipWrapper>
-                    <Select
-                      id={"sort-by"}
-                      options={[
-                        { label: "Date", value: "date" },
-                        {
-                          label: "Size",
-                          value: "size",
-                        },
-                      ]}
-                      value={sortValue}
-                      label={"Sort by"}
-                      onChange={(newValue) => {
-                        setSortValue(newValue);
-                      }}
-                      noLabelMinWidth
-                    />
-                  </Fragment>
-                }
-                bottomBorder={false}
-              />
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              sx={{
-                flexGrow: 1,
-                height: "calc(100% - 120px)",
-                overflow: "auto",
-                [`@media (max-width: ${breakPoints.md}px)`]: {
-                  height: 600,
-                },
-              }}
-            >
-              {actualInfo.version_id && actualInfo.version_id !== "null" && (
-                // @ts-ignore
-                <List
-                  style={{
-                    width: "100%",
-                  }}
-                  containerStyle={{
-                    width: "100%",
-                    maxWidth: "100%",
-                  }}
-                  width={1}
-                  height={800}
-                  rowCount={filteredRecords.length}
-                  rowHeight={108}
-                  rowRenderer={rowRenderer}
+                    Delete selected
+                  </Button>
+                )}
+                <IconButton
+                  id="delete-non-current"
+                  label="Delete Non Current Versions"
+                  icon={History}
+                  variant="dangerGhost"
+                  onClick={() => setDeleteNonCurrentOpen(true)}
+                  disabled={versions.length <= 1}
                 />
-              )}
-            </Grid>
+                <Select
+                  id="sort-by"
+                  label="Sort by"
+                  options={[
+                    { label: "Date", value: "date" },
+                    { label: "Size", value: "size" },
+                  ]}
+                  value={sortValue}
+                  onChange={(e) => setSortValue(e.target.value)}
+                />
+              </div>
+            </div>
+            {filteredRecords.length > 0 &&
+            actualInfo.version_id &&
+            actualInfo.version_id !== "null" ? (
+              <ul
+                aria-label="Versions"
+                className="min-h-0 flex-1 overflow-y-auto"
+              >
+                {filteredRecords.map((version) => (
+                  <FileVersionItem
+                    key={version.version_id}
+                    versionInfo={version}
+                    index={versionNumber(version)}
+                    onDownload={onDownloadItem}
+                    onRestore={onRestoreItem}
+                    onShare={onShareItem}
+                    onPreview={onPreviewItem}
+                    globalClick={onGlobalClick}
+                    isSelected={selectedVersion === version.version_id}
+                    checkable={selectEnabled}
+                    onCheck={onCheckVersion}
+                    isChecked={selectedItems.includes(version.version_id || "")}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <div className="p-4">
+                <EmptyState
+                  icon={searchVersions ? SearchX : Layers}
+                  title={
+                    searchVersions
+                      ? `No versions match "${searchVersions}"`
+                      : "This file has no saved versions"
+                  }
+                />
+              </div>
+            )}
           </Fragment>
         )}
-      </Grid>
+      </div>
     </Fragment>
   );
 };

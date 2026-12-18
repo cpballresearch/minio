@@ -14,149 +14,89 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
-import { Box, BucketsIcon, HelpBox, MenuDivider, MenuSectionHeader } from "mds";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { Package, Search } from "lucide-react";
 import { AppState, useAppDispatch } from "../../../../store";
 import { Bucket } from "../../../../api/consoleApi";
-import { api } from "../../../../api";
-import {
-  setBucketLoadListing,
-  setErrorSnackMessage,
-} from "../../../../systemSlice";
-import { errorToHandler } from "../../../../api/errors";
-import BucketListItem from "./BucketListItem";
+import { menuOpen, setFilterBucket } from "../../../../systemSlice";
 import VirtualizedList from "../../Common/VirtualizedList/VirtualizedList";
-import get from "lodash/get";
-import { useTheme } from "styled-components";
-import BucketFiltering from "./BucketFiltering";
-import { useSelector } from "react-redux";
+import SearchBox from "../../Common/SearchBox";
+import MenuItem from "../MenuItem";
 
-const ListBuckets = () => {
+interface BucketsListingProps {
+  buckets: Bucket[];
+  collapsed: boolean;
+}
+
+const BucketsListing = ({ buckets, collapsed }: BucketsListingProps) => {
   const dispatch = useAppDispatch();
-  const theme = useTheme();
 
-  const filterBuckets = useSelector(
+  const filter = useSelector(
     (state: AppState) => state.system.filterBucketList,
   );
-  const loadingBuckets = useSelector(
-    (state: AppState) => state.system.loadBucketsListing,
+  const [focusFilter, setFocusFilter] = useState<boolean>(false);
+
+  if (buckets.length === 0) {
+    return <div className="flex-1" />;
+  }
+
+  const shown = buckets.filter((b) =>
+    b.name.includes(filter.trim().toLowerCase()),
   );
-  const sidebarOpen = useSelector(
-    (state: AppState) => state.system.sidebarOpen,
-  );
-
-  const [records, setRecords] = useState<Bucket[]>([]);
-
-  useEffect(() => {
-    if (loadingBuckets) {
-      const fetchRecords = () => {
-        dispatch(setBucketLoadListing(true));
-        api.buckets.listBuckets().then((res) => {
-          if (res.data) {
-            dispatch(setBucketLoadListing(false));
-            setRecords(res.data.buckets || []);
-          } else if (res.error) {
-            dispatch(setBucketLoadListing(false));
-            dispatch(setErrorSnackMessage(errorToHandler(res.error)));
-          }
-        });
-      };
-      fetchRecords();
-    }
-  }, [loadingBuckets, dispatch]);
-
-  const filteredRecords = records.filter((b: Bucket) => {
-    if (filterBuckets === "") {
-      return true;
-    } else {
-      return b.name.includes(filterBuckets.trim().toLowerCase());
-    }
-  });
-
-  const renderItemLine = (index: number) => {
-    const bucket = filteredRecords[index] || null;
-    if (bucket) {
-      return <BucketListItem bucket={bucket} />;
-    }
-    return null;
-  };
 
   return (
-    <Fragment>
-      {!loadingBuckets && records.length !== 0 && (
-        <Fragment>
-          <Box
-            sx={{
-              display: "block",
-              "& .menuHeader": {
-                marginTop: 10,
-              },
-              "& .labelContainer": {
-                textAlign: "left",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                flexGrow: 1,
-                width: 150,
-              },
-            }}
-          >
-            <BucketFiltering />
-            <MenuSectionHeader label={"Buckets"} />
-            {filteredRecords.length > 0 && (
-              <Box
-                sx={{
-                  display: "block",
-                  height: "calc(100vh - 470px)",
-                  "& .bucketsListing": {
-                    "&::-webkit-scrollbar": {
-                      width: 5,
-                    },
-                    "&::-webkit-scrollbar-thumb": {
-                      backgroundColor: get(theme, "bulletColor", "#2781B0"),
-                    },
-                    "&::-webkit-scrollbar-thumb:hover": {
-                      backgroundColor: "#fff",
-                    },
-                  },
-                }}
-              >
-                <VirtualizedList
-                  rowRenderFunction={renderItemLine}
-                  totalItems={filteredRecords.length}
-                  defaultHeight={35}
-                />
-              </Box>
-            )}
-            {filteredRecords.length === 0 &&
-              filterBuckets !== "" &&
-              sidebarOpen && (
-                <Box
-                  sx={{
-                    "& .helpbox-container": {
-                      backgroundColor: "transparent",
-                      color: get(theme, "menu.vertical.textColor", "#FFF"),
-                      border: 0,
-                    },
-                  }}
-                >
-                  <HelpBox
-                    iconComponent={<BucketsIcon />}
-                    title={"No Results"}
-                    help={
-                      <Box sx={{ textAlign: "center" }}>
-                        No buckets match the filtering condition
-                      </Box>
-                    }
-                  />
-                </Box>
-              )}
-          </Box>
-          <MenuDivider />
-        </Fragment>
+    <div className="flex min-h-[10rem] flex-1 flex-col gap-2 border-t pt-3">
+      {collapsed ? (
+        <MenuItem
+          id="filter-buckets-expand"
+          icon={Search}
+          label="Filter buckets"
+          collapsed
+          onClick={() => {
+            setFocusFilter(true);
+            dispatch(menuOpen(true));
+          }}
+        />
+      ) : (
+        <>
+          <SearchBox
+            id="filter-buckets"
+            placeholder="Filter buckets"
+            value={filter}
+            autoFocus={focusFilter}
+            onChange={(value) => dispatch(setFilterBucket(value))}
+          />
+          <h2 className="px-3 pt-1 text-xs font-semibold text-foreground-muted">
+            Buckets
+          </h2>
+        </>
       )}
-    </Fragment>
+      {shown.length > 0 ? (
+        <div className="relative min-h-0 flex-1">
+          <VirtualizedList
+            totalItems={shown.length}
+            itemHeight={44}
+            rowRenderFunction={(index) => (
+              <MenuItem
+                id={`manageBucket-${shown[index].name}`}
+                icon={Package}
+                label={shown[index].name}
+                collapsed={collapsed}
+                to={`/browser/${shown[index].name}`}
+              />
+            )}
+          />
+        </div>
+      ) : (
+        !collapsed && (
+          <p className="px-3 text-foreground-muted">
+            No bucket matches this filter.
+          </p>
+        )
+      )}
+    </div>
   );
 };
 
-export default ListBuckets;
+export default BucketsListing;

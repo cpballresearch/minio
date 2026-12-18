@@ -15,26 +15,16 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { Fragment } from "react";
-import styled from "styled-components";
-import get from "lodash/get";
+import { ExternalLink } from "./LicenseLink";
 
-const LinkElement = styled.a(({ theme }) => ({
-  color: get(theme, "signalColors.info", "#2781B0"),
-  fontWeight: 600,
-}));
-
-const makeLink = (text: string, link: string) => {
-  return (
-    <LinkElement href={link} target={"_blank"}>
-      {text}
-    </LinkElement>
-  );
-};
+const makeLink = (text: string, link: string) => (
+  <ExternalLink href={link}>{text}</ExternalLink>
+);
 
 const LicenseFAQ = () => {
   return (
     <Fragment>
-      <h2>What is the GNU AGPL v3?</h2>
+      <h3 className="font-semibold">What is the GNU AGPL v3?</h3>
       <p>
         The GNU AGPL v3 is short for the "GNU Affero General Public License v3".
         It is a{" "}
@@ -52,7 +42,9 @@ const LicenseFAQ = () => {
         )}
         .
       </p>
-      <h2>What does it mean for me to comply with the GNU AGPL v3?</h2>
+      <h3 className="font-semibold">
+        What does it mean for me to comply with the GNU AGPL v3?
+      </h3>
       <p>
         When you host or distribute MinIO over a network, the AGPL v3 applies to
         you. Any distribution or copying of MinIO software modified or not has
@@ -69,7 +61,9 @@ const LicenseFAQ = () => {
         )}{" "}
         of the GNU AGPL v3 license.
       </p>
-      <h2>Making combined or derivative works of MinIO</h2>
+      <h3 className="font-semibold">
+        Making combined or derivative works of MinIO
+      </h3>
       <p>
         Creating combined or derivative works of MinIO requires all such works
         to be released under the same license.
@@ -99,9 +93,8 @@ const LicenseFAQ = () => {
         )}
         .
       </p>
-      <p></p>
 
-      <h2>Talking to your Legal Counsel</h2>
+      <h3 className="font-semibold">Talking to your Legal Counsel</h3>
       <p>
         If you have questions, we recommend that you talk to your own attorney
         for legal advice. Purchasing a commercial license from MinIO removes the

@@ -16,7 +16,6 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, ConfirmDeleteIcon, InformativeMessage, InputBox } from "mds";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import { useAppDispatch } from "../../../../store";
@@ -24,7 +23,8 @@ import {
   setBucketLoadListing,
   setSnackBarMessage,
 } from "../../../../systemSlice";
-import ConfirmDialog from "../../Common/ModalWrapper/ConfirmDialog";
+import { ConfirmDialog } from "../../../../components/ui/dialog";
+import { Input } from "../../../../components/ui/field";
 
 interface IDeleteBucketModal {
   bucketName: string;
@@ -71,46 +71,37 @@ const DeleteBucketModal = ({
 
   return (
     <ConfirmDialog
-      isOpen
-      title={"Delete Bucket"}
-      titleIcon={<ConfirmDeleteIcon />}
-      confirmText={deleting ? "Deleting..." : "Delete bucket"}
-      isLoading={deleting}
-      confirmButtonProps={{ disabled: !confirmed || deleting }}
+      title="Delete bucket"
+      confirmLabel="Delete bucket"
+      busy={deleting}
+      disabled={!confirmed}
+      error={error}
       onConfirm={deleteBucket}
       onClose={onClose}
-      confirmationContent={
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <span>
-            This permanently deletes the bucket and its settings. Only an empty
-            bucket can be deleted.
-          </span>
-          <label htmlFor="confirm-bucket-name">
-            Type <strong>{bucketName}</strong> to confirm
-          </label>
-          <InputBox
-            id={"confirm-bucket-name"}
-            name={"confirm-bucket-name"}
-            value={typedName}
-            autoFocus
-            autoComplete="off"
-            onChange={(e) => setTypedName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                deleteBucket();
-              }
-            }}
-          />
-          {error !== "" && (
-            <InformativeMessage
-              variant={"error"}
-              title={"Bucket not deleted"}
-              message={error}
-            />
-          )}
-        </Box>
-      }
-    />
+    >
+      <p>
+        This permanently deletes the bucket and its settings. Only an empty
+        bucket can be deleted.
+      </p>
+      <Input
+        id="confirm-bucket-name"
+        label={
+          <>
+            Type <strong className="text-foreground">{bucketName}</strong> to
+            confirm
+          </>
+        }
+        value={typedName}
+        autoFocus
+        autoComplete="off"
+        onChange={(e) => setTypedName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            deleteBucket();
+          }
+        }}
+      />
+    </ConfirmDialog>
   );
 };
 

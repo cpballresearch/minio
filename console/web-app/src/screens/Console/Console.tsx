@@ -14,16 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, {
-  Fragment,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useState,
-} from "react";
-import { MainContainer, ProgressBar, Snackbar } from "mds";
+import React, { Fragment, Suspense, useEffect, useLayoutEffect } from "react";
 import debounce from "lodash/debounce";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selFeatures, selSession } from "./consoleSlice";
 
@@ -41,7 +34,10 @@ import {
   menuAutoResize,
   setSnackBarMessage,
 } from "../../systemSlice";
+import { Progress } from "../../components/ui/progress";
+import { Toast } from "../../components/ui/toast";
 import MenuWrapper from "./Menu/MenuWrapper";
+import useMenuHidden from "./Menu/useMenuHidden";
 import LoadingComponent from "../../common/LoadingComponent";
 import AddBucketModal from "./Buckets/ListBuckets/AddBucket/AddBucketModal";
 
@@ -59,7 +55,7 @@ const License = React.lazy(() => import("./License/License"));
 
 const Console = () => {
   const dispatch = useAppDispatch();
-  const { pathname = "" } = useLocation();
+  const hideMenu = useMenuHidden();
   const open = useSelector((state: AppState) => state.system.sidebarOpen);
   const session = useSelector(selSession);
   const features = useSelector(selFeatures);
@@ -73,8 +69,6 @@ const Console = () => {
     (state: AppState) => state.addBucket.addBucketOpen,
   );
 
-  const [openSnackbar, setOpenSnackbar] = useState<boolean>(false);
-
   const obOnly = !!features?.includes("object-browser-only");
 
   useEffect(() => {
@@ -83,8 +77,14 @@ const Console = () => {
 
   // Layout effect to be executed after last re-render for resizing only
   useLayoutEffect(() => {
+    let width = window.innerWidth;
     // Debounce to not execute constantly
     const debounceSize = debounce(() => {
+      // The keyboard of a phone only changes the height
+      if (window.innerWidth === width) {
+        return;
+      }
+      width = window.innerWidth;
       if (open && window.innerWidth <= 800) {
         dispatch(menuAutoResize(false));
       } else if (!open && window.innerWidth > 800 && getSidebarPreference()) {
@@ -145,85 +145,60 @@ const Console = () => {
         !route.fsHidden,
   );
 
-  const closeSnackBar = () => {
-    setOpenSnackbar(false);
-    dispatch(setSnackBarMessage(""));
-  };
-
-  useEffect(() => {
-    if (snackBarMessage.message === "") {
-      setOpenSnackbar(false);
-      return;
-    }
-    // Open SnackBar
-    if (snackBarMessage.type !== "error") {
-      setOpenSnackbar(true);
-    }
-  }, [snackBarMessage]);
-
-  let hideMenu = false;
-  if (features?.includes("hide-menu") || pathname.endsWith("/hop") || obOnly) {
-    hideMenu = true;
+  if (session?.status !== "ok") {
+    return null;
   }
 
   return (
-    <Fragment>
-      {session && session.status === "ok" ? (
-        <MainContainer
-          menu={!hideMenu ? <MenuWrapper /> : <Fragment />}
-          mobileModeAuto={false}
-        >
-          <Fragment>
-            {loadingProgress < 100 && (
-              <ProgressBar
-                barHeight={3}
-                variant="determinate"
-                value={loadingProgress}
-                sx={{ width: "100%", position: "absolute", top: 0, left: 0 }}
-              />
-            )}
-            {createBucketOpen && <AddBucketModal />}
-            <MainError />
-            <Snackbar
-              onClose={closeSnackBar}
-              open={openSnackbar}
-              message={snackBarMessage.message}
-              variant={snackBarMessage.type === "error" ? "error" : "default"}
-              autoHideDuration={snackBarMessage.type === "error" ? 10 : 5}
-              condensed
+    <div className="flex">
+      {!hideMenu && <MenuWrapper />}
+      <main className="relative flex h-dvh min-w-0 flex-1 flex-col overflow-auto bg-background">
+        {loadingProgress < 100 && (
+          <Progress
+            label="Loading"
+            value={loadingProgress}
+            className="absolute inset-x-0 top-0 z-40 h-1"
+          />
+        )}
+        {createBucketOpen && <AddBucketModal />}
+        <MainError />
+        {snackBarMessage.type !== "error" && snackBarMessage.message !== "" && (
+          <Toast
+            message={snackBarMessage.message}
+            seconds={5}
+            onClose={() => dispatch(setSnackBarMessage(""))}
+          />
+        )}
+        <Suspense fallback={<LoadingComponent />}>
+          <ObjectManager />
+        </Suspense>
+        <Routes>
+          {allowedRoutes.map((route: any) => (
+            <Route
+              key={route.path}
+              path={`${route.path}/*`}
+              element={
+                <Suspense fallback={<LoadingComponent />}>
+                  <route.component {...route.props} />
+                </Suspense>
+              }
             />
-            <Suspense fallback={<LoadingComponent />}>
-              <ObjectManager />
-            </Suspense>
-            <Routes>
-              {allowedRoutes.map((route: any) => (
-                <Route
-                  key={route.path}
-                  path={`${route.path}/*`}
-                  element={
-                    <Suspense fallback={<LoadingComponent />}>
-                      <route.component {...route.props} />
-                    </Suspense>
-                  }
-                />
-              ))}
-              <Route
-                path={"*"}
-                element={
-                  <Fragment>
-                    {allowedRoutes.length > 0 ? (
-                      <Navigate to={allowedRoutes[0].path} />
-                    ) : (
-                      <Fragment />
-                    )}
-                  </Fragment>
-                }
-              />
-            </Routes>
-          </Fragment>
-        </MainContainer>
-      ) : null}
-    </Fragment>
+          ))}
+          <Route
+            path={"*"}
+            element={
+              <Fragment>
+                {allowedRoutes.length > 0 ? (
+                  <Navigate to={allowedRoutes[0].path} />
+                ) : (
+                  <Fragment />
+                )}
+              </Fragment>
+            }
+          />
+        </Routes>
+      </main>
+    </div>
   );
 };
 

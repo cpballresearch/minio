@@ -15,13 +15,11 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { useState } from "react";
-import { Box, RecoverIcon } from "mds";
 import { BucketObject } from "api/consoleApi";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
-import ConfirmDialog from "../../../../Common/ModalWrapper/ConfirmDialog";
-import { setErrorSnackMessage } from "../../../../../../systemSlice";
+import { errorText, errorToHandler } from "api/errors";
 import { useAppDispatch } from "../../../../../../store";
+import { ConfirmDialog } from "../../../../../../components/ui/dialog";
 import { restoreLocalObjectList } from "../../../../ObjectBrowser/objectBrowserSlice";
 
 interface IRestoreFileVersion {
@@ -41,17 +39,22 @@ const RestoreFileVersion = ({
 }: IRestoreFileVersion) => {
   const dispatch = useAppDispatch();
   const [restoreLoading, setRestoreLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
 
   const restoreVersion = () => {
+    setError("");
     setRestoreLoading(true);
 
     api.buckets
-      .putObjectRestore(bucketName, {
-        prefix: objectPath,
-        version_id: versionToRestore.version_id || "",
-      })
+      .putObjectRestore(
+        bucketName,
+        {
+          prefix: objectPath,
+          version_id: versionToRestore.version_id || "",
+        },
+        { format: "json" },
+      ) // keeps the server error message
       .then(() => {
-        setRestoreLoading(false);
         onCloseAndUpdate(true);
         dispatch(
           restoreLocalObjectList({
@@ -61,35 +64,36 @@ const RestoreFileVersion = ({
         );
       })
       .catch((err) => {
-        dispatch(setErrorSnackMessage(errorToHandler(err.error)));
+        setError(errorText(errorToHandler(err.error)));
         setRestoreLoading(false);
       });
   };
 
+  if (!restoreOpen) {
+    return null;
+  }
+
   return (
     <ConfirmDialog
-      title={`Restore File Version`}
-      confirmText={"Restore"}
-      isOpen={restoreOpen}
-      isLoading={restoreLoading}
-      titleIcon={<RecoverIcon />}
+      title="Restore File Version"
+      confirmLabel="Restore"
+      confirmVariant="primary"
+      busy={restoreLoading}
+      error={error}
       onConfirm={restoreVersion}
-      confirmButtonProps={{
-        variant: "secondary",
-        disabled: restoreLoading,
-      }}
-      onClose={() => {
-        onCloseAndUpdate(false);
-      }}
-      confirmationContent={
-        <Box id="alert-dialog-description">
-          Are you sure you want to restore <br />
-          <b>{objectPath}</b> <br /> with Version ID:
-          <br />
-          <b>{versionToRestore.version_id}</b>?
-        </Box>
-      }
-    />
+      onClose={() => onCloseAndUpdate(false)}
+    >
+      <p className="[overflow-wrap:anywhere]">
+        Are you sure you want to restore{" "}
+        <strong className="text-foreground">{objectPath}</strong>?
+      </p>
+      <p className="[overflow-wrap:anywhere]">
+        Version ID:{" "}
+        <strong className="text-foreground">
+          {versionToRestore.version_id}
+        </strong>
+      </p>
+    </ConfirmDialog>
   );
 };
 

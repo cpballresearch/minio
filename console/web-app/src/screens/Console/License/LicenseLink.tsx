@@ -16,11 +16,27 @@
 
 import React from "react";
 
-const LicenseLink = () => {
-  return (
-    <a className="link-text" href={`https://min.io/compliance?ref=con`}>
-      GNU AGPL v3
-    </a>
-  );
-};
+export const ExternalLink = ({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener"
+    className="rounded-sm font-medium text-primary underline [overflow-wrap:anywhere]"
+  >
+    {children}
+  </a>
+);
+
+const LicenseLink = () => (
+  <ExternalLink href="https://min.io/compliance?ref=con">
+    GNU AGPL v3
+  </ExternalLink>
+);
+
 export default LicenseLink;

@@ -14,31 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { DateTime } from "luxon";
-import {
-  Button,
-  DateTimeInput,
-  FormLayout,
-  Grid,
-  ProgressBar,
-  Switch,
-} from "mds";
 import { useSelector } from "react-redux";
-import ModalWrapper from "../../../../Common/ModalWrapper/ModalWrapper";
 import { AppState, useAppDispatch } from "../../../../../../store";
+import { Button } from "../../../../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../../../../components/ui/dialog";
+import { Input, Switch } from "../../../../../../components/ui/field";
 import {
   resetRewind,
   setReloadObjectsList,
   setRewindEnable,
 } from "../../../../ObjectBrowser/objectBrowserSlice";
-import { modalStyleUtils } from "../../../../Common/FormComponents/common/styleLibrary";
 
 interface IRewindEnable {
   closeModalAndRefresh: () => void;
   open: boolean;
   bucketName: string;
 }
+
+const INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
 const RewindEnable = ({
   closeModalAndRefresh,
@@ -47,100 +46,76 @@ const RewindEnable = ({
 }: IRewindEnable) => {
   const dispatch = useAppDispatch();
 
-  const rewindEnabled = useSelector(
-    (state: AppState) => state.objectBrowser.rewind.rewindEnabled,
-  );
-  const dateRewind = useSelector(
-    (state: AppState) => state.objectBrowser.rewind.dateToRewind,
+  const { rewindEnabled, dateToRewind } = useSelector(
+    (state: AppState) => state.objectBrowser.rewind,
   );
 
-  const [rewindEnabling, setRewindEnabling] = useState<boolean>(false);
-  const [rewindEnableButton, setRewindEnableButton] = useState<boolean>(true);
-  const [dateSelected, setDateSelected] = useState<DateTime>(
-    DateTime.fromJSDate(new Date()),
+  const [active, setActive] = useState<boolean>(true);
+  const [date, setDate] = useState<string>(
+    (rewindEnabled && dateToRewind
+      ? DateTime.fromISO(dateToRewind)
+      : DateTime.now()
+    ).toFormat(INPUT_FORMAT),
   );
 
-  useEffect(() => {
-    if (rewindEnabled) {
-      setRewindEnableButton(true);
-      setDateSelected(
-        DateTime.fromISO(dateRewind || DateTime.now().toISO() || ""),
-      );
-    }
-  }, [rewindEnabled, dateRewind]);
-
-  const rewindApply = () => {
-    if (!rewindEnableButton && rewindEnabled) {
-      dispatch(resetRewind());
-    } else {
-      setRewindEnabling(true);
+  const apply = () => {
+    if (active) {
       dispatch(
         setRewindEnable({
           state: true,
           bucket: bucketName,
-          dateRewind: dateSelected.toISO(),
+          dateRewind: DateTime.fromISO(date).toISO(),
         }),
       );
+    } else {
+      dispatch(resetRewind());
     }
     dispatch(setReloadObjectsList(true));
-
     closeModalAndRefresh();
   };
 
-  return (
-    <ModalWrapper
-      modalOpen={open}
-      onClose={() => {
-        closeModalAndRefresh();
-      }}
-      title={`Rewind - ${bucketName}`}
-    >
-      <FormLayout withBorders={false} containerPadding={false}>
-        <DateTimeInput
-          value={dateSelected}
-          onChange={(dateTime) => (dateTime ? setDateSelected(dateTime) : null)}
-          id="rewind-selector"
-          label="Rewind to"
-          timeFormat={"24h"}
-          secondsSelector={false}
-          disabled={!rewindEnableButton}
-        />
+  if (!open) {
+    return null;
+  }
 
+  return (
+    <Dialog
+      title={`Rewind - ${bucketName}`}
+      description="See the files as they were at an earlier time. Nothing in the bucket changes."
+      onClose={closeModalAndRefresh}
+    >
+      <DialogBody>
         {rewindEnabled && (
           <Switch
-            value="status"
             id="status"
-            name="status"
-            checked={rewindEnableButton}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              setRewindEnableButton(e.target.checked);
-            }}
-            label={"Current Status"}
-            indicatorLabels={["Enabled", "Disabled"]}
+            label="Rewind"
+            hint="Turn off to go back to the current files."
+            checked={active}
+            onChange={setActive}
           />
         )}
-        <Grid item xs={12} sx={modalStyleUtils.modalButtonBar}>
-          <Button
-            type="button"
-            variant="callAction"
-            disabled={rewindEnabling || (!dateSelected && rewindEnableButton)}
-            onClick={rewindApply}
-            id={"rewind-apply-button"}
-            label={
-              !rewindEnableButton && rewindEnabled
-                ? "Show Current Data"
-                : "Show Rewind Data"
-            }
-          />
-        </Grid>
-
-        {rewindEnabling && (
-          <Grid item xs={12}>
-            <ProgressBar />
-          </Grid>
-        )}
-      </FormLayout>
-    </ModalWrapper>
+        <Input
+          id="rewind-selector"
+          type="datetime-local"
+          label="Rewind to"
+          disabled={!active}
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+      </DialogBody>
+      <DialogFooter>
+        <Button id="cancel" variant="outline" onClick={closeModalAndRefresh}>
+          Cancel
+        </Button>
+        <Button
+          id="rewind-apply-button"
+          disabled={active && !date}
+          onClick={apply}
+        >
+          {active ? "Show Rewind Data" : "Show Current Data"}
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 };
 

@@ -17,14 +17,9 @@
 import React, { Fragment, useEffect, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
-import {
-  ActionLink,
-  BucketsIcon,
-  Grid,
-  HelpBox,
-  PageLayout,
-  ProgressBar,
-} from "mds";
+import { Package, Plus } from "lucide-react";
+import { Button } from "../../../components/ui/button";
+import { EmptyState, ListSkeleton } from "../../../components/ui/states";
 import { SecureComponent } from "../../../common/SecureComponent";
 import {
   CONSOLE_UI_RESOURCE,
@@ -84,75 +79,37 @@ const OBBrowserMain = () => {
   return (
     <Fragment>
       <PageHeaderWrapper label={"Object Browser"} actions={<HelpMenu />} />
-      <PageLayout>
-        {loading && <ProgressBar />}
-        {!loading && (
-          <Grid
-            item
-            xs={12}
-            sx={{
-              marginTop: 25,
-              height: "calc(100vh - 211px)",
-              "&.isEmbedded": {
-                height: "calc(100vh - 128px)",
-              },
-            }}
+      <div className="flex-1 bg-background p-page">
+        {loading ? (
+          <ListSkeleton label="Loading buckets" />
+        ) : (
+          <EmptyState
+            icon={Package}
+            title="No buckets to show"
+            action={
+              <SecureComponent
+                scopes={[IAM_SCOPES.S3_CREATE_BUCKET]}
+                resource={CONSOLE_UI_RESOURCE}
+              >
+                <Button
+                  id="create-first-bucket"
+                  icon={Plus}
+                  onClick={() => dispatch(setAddBucketOpen(true))}
+                >
+                  Create bucket
+                </Button>
+              </SecureComponent>
+            }
           >
-            <Grid
-              container
-              sx={{
-                justifyContent: "center",
-                alignContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Grid item xs={8}>
-                <HelpBox
-                  iconComponent={<BucketsIcon />}
-                  title={"Buckets"}
-                  help={
-                    <Fragment>
-                      MinIO uses buckets to organize objects. A bucket is
-                      similar to a folder or directory in a filesystem, where
-                      each bucket can hold an arbitrary number of objects.
-                      <br />
-                      {canListBuckets ? (
-                        ""
-                      ) : (
-                        <Fragment>
-                          <br />
-                          {permissionTooltipHelper(
-                            [
-                              IAM_SCOPES.S3_LIST_BUCKET,
-                              IAM_SCOPES.S3_ALL_LIST_BUCKET,
-                            ],
-                            "view the buckets on this server",
-                          )}
-                          <br />
-                        </Fragment>
-                      )}
-                      <SecureComponent
-                        scopes={[IAM_SCOPES.S3_CREATE_BUCKET]}
-                        resource={CONSOLE_UI_RESOURCE}
-                      >
-                        <br />
-                        To get started,&nbsp;
-                        <ActionLink
-                          onClick={() => {
-                            dispatch(setAddBucketOpen(true));
-                          }}
-                        >
-                          Create a Bucket.
-                        </ActionLink>
-                      </SecureComponent>
-                    </Fragment>
-                  }
-                />
-              </Grid>
-            </Grid>
-          </Grid>
+            A bucket is a place for files, like a folder.
+            {!canListBuckets &&
+              ` ${permissionTooltipHelper(
+                [IAM_SCOPES.S3_LIST_BUCKET, IAM_SCOPES.S3_ALL_LIST_BUCKET],
+                "view the buckets on this server",
+              )}`}
+          </EmptyState>
         )}
-      </PageLayout>
+      </div>
     </Fragment>
   );
 };

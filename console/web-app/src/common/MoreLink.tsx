@@ -15,70 +15,18 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { ArrowIcon, Box } from "mds";
+import { ExternalLink } from "lucide-react";
 
-const MoreLink = ({
-  LeadingIcon,
-  text,
-  link,
-  color,
-}: {
-  LeadingIcon?: React.FunctionComponent;
-  text: string;
-  link: string;
-  color: string;
-}) => {
-  return (
-    <a
-      style={{
-        color: color,
-        font: "normal normal bold 12px/55px Inter",
-        display: "block",
-        textDecoration: "none",
-      }}
-      href={link}
-      target={"_blank"}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "row",
-          alignItems: "center",
-          height: 20,
-          gap: 2,
-        }}
-      >
-        {LeadingIcon && (
-          <Box
-            sx={{
-              flexGrow: 0,
-              flexShrink: 1,
-              lineHeight: "12px",
-              "& svg": {
-                height: 16,
-                width: 16,
-              },
-            }}
-          >
-            <LeadingIcon />
-          </Box>
-        )}
-        <Box sx={{ flexGrow: 0, flexShrink: 1, lineHeight: "12px" }}>
-          {text}
-        </Box>
-        <Box
-          sx={{
-            flexGrow: 0,
-            flexShrink: 1,
-            lineHeight: "12px",
-            marginTop: 2,
-          }}
-        >
-          <ArrowIcon style={{ width: 12 }} />
-        </Box>
-      </Box>
-    </a>
-  );
-};
+const MoreLink = ({ text, link }: { text: string; link: string }) => (
+  <a
+    href={link}
+    target="_blank"
+    rel="noopener"
+    className="inline-flex min-h-8 items-center gap-1.5 font-medium text-primary no-underline hover:underline"
+  >
+    {text}
+    <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+  </a>
+);
 
 export default MoreLink;

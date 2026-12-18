@@ -41,7 +41,6 @@ interface SystemState {
   loadingConfigurations: boolean;
   loadingProgress: number;
   snackBar: snackBarMessage;
-  modalSnackBar: snackBarMessage;
   serverDiagnosticStatus: string;
   distributedSetup: boolean;
   siteReplicationInfo: SRInfoStateType;
@@ -69,11 +68,6 @@ const initialState: SystemState = {
   loadingConfigurations: true,
   loadingProgress: 100,
   snackBar: {
-    message: "",
-    detailedErrorMsg: "",
-    type: "message",
-  },
-  modalSnackBar: {
     message: "",
     detailedErrorMsg: "",
     type: "message",
@@ -132,23 +126,6 @@ const systemSlice = createSlice({
       action: PayloadAction<ErrorResponseHandler>,
     ) => {
       state.snackBar = {
-        message: action.payload.errorMessage,
-        detailedErrorMsg: action.payload.detailedError,
-        type: "error",
-      };
-    },
-    setModalSnackMessage: (state, action: PayloadAction<string>) => {
-      state.modalSnackBar = {
-        message: action.payload,
-        detailedErrorMsg: "",
-        type: "message",
-      };
-    },
-    setModalErrorSnackMessage: (
-      state,
-      action: PayloadAction<{ errorMessage: string; detailedError: string }>,
-    ) => {
-      state.modalSnackBar = {
         message: action.payload.errorMessage,
         detailedErrorMsg: action.payload.detailedError,
         type: "error",
@@ -216,8 +193,6 @@ export const {
   menuAutoResize,
   setSnackBarMessage,
   setErrorSnackMessage,
-  setModalErrorSnackMessage,
-  setModalSnackMessage,
   globalSetDistributedSetup,
   setOverrideStyles,
   setAnonymousMode,

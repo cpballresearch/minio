@@ -15,152 +15,68 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-
 import {
-  FileBookIcon,
-  FileCodeIcon,
-  FileConfigIcon,
-  FileDbIcon,
-  FileFontIcon,
-  FileImageIcon,
-  FileLockIcon,
-  FileMissingIcon,
-  FileMusicIcon,
-  FileNonType,
-  FilePdfIcon,
-  FilePptIcon,
-  FileTxtIcon,
-  FileVideoIcon,
-  FileXlsIcon,
-  FileZipIcon,
-  FolderBrowserIcon,
-} from "mds";
-import IconWithLabel from "./IconWithLabel";
+  BookOpen,
+  Database,
+  File,
+  FileArchive,
+  FileCode,
+  FileCog,
+  FileImage,
+  FileLock,
+  FileMusic,
+  FileSpreadsheet,
+  FileText,
+  FileType,
+  FileVideo,
+  Folder,
+  LucideIcon,
+  Presentation,
+} from "lucide-react";
+import { cn } from "../../../../../../components/ui/cn";
 
-interface IExtToIcon {
-  icon: any;
-  extensions: string[];
-}
-
-const extensionToIcon: IExtToIcon[] = [
-  {
-    icon: <FileVideoIcon />,
-    extensions: ["mp4", "mov", "avi", "mpeg", "mpg", "mkv", "webm"],
-  },
-  {
-    icon: <FileMusicIcon />,
-    extensions: ["mp3", "m4a", "aac", "wav", "flac", "ogg"],
-  },
-  {
-    icon: <FilePdfIcon />,
-    extensions: ["pdf"],
-  },
-  {
-    icon: <FilePptIcon />,
-    extensions: ["ppt", "pptx"],
-  },
-  {
-    icon: <FileXlsIcon />,
-    extensions: ["xls", "xlsx", "csv"],
-  },
-  {
-    icon: <FileLockIcon />,
-    extensions: ["cer", "crt", "pem"],
-  },
-  {
-    icon: <FileCodeIcon />,
-    extensions: [
-      "html",
-      "xml",
-      "css",
-      "py",
-      "go",
-      "php",
-      "cpp",
-      "h",
-      "java",
-      "js",
-      "jsx",
-      "ts",
-      "tsx",
-      "json",
-      "sh",
-    ],
-  },
-  {
-    icon: <FileConfigIcon />,
-    extensions: ["cfg", "yaml", "yml", "toml", "ini", "conf"],
-  },
-  {
-    icon: <FileDbIcon />,
-    extensions: ["sql", "db", "sqlite"],
-  },
-  {
-    icon: <FileFontIcon />,
-    extensions: ["ttf", "otf"],
-  },
-  {
-    icon: <FileTxtIcon />,
-    extensions: ["doc", "docx", "txt", "rtf", "md", "log"],
-  },
-  {
-    icon: <FileZipIcon />,
-    extensions: ["zip", "rar", "tar", "gz", "tgz", "7z"],
-  },
-  {
-    icon: <FileBookIcon />,
-    extensions: ["epub", "mobi", "azw", "azw3"],
-  },
-  {
-    icon: <FileImageIcon />,
-    extensions: [
-      "jpeg",
-      "jpg",
-      "gif",
-      "tiff",
-      "png",
-      "heic",
-      "dng",
-      "svg",
-      "webp",
-      "bmp",
-      "ico",
-    ],
-  },
+const EXTENSIONS: [LucideIcon, string][] = [
+  [FileVideo, "mp4 mov avi mpeg mpg mkv webm"],
+  [FileMusic, "mp3 m4a aac wav flac ogg"],
+  [Presentation, "ppt pptx"],
+  [FileSpreadsheet, "xls xlsx csv"],
+  [FileLock, "cer crt pem"],
+  [FileCode, "html xml css py go php cpp h java js jsx ts tsx json sh"],
+  [FileCog, "cfg yaml yml toml ini conf"],
+  [Database, "sql db sqlite"],
+  [FileType, "ttf otf"],
+  [FileText, "pdf doc docx txt rtf md log"],
+  [FileArchive, "zip rar tar gz tgz 7z"],
+  [BookOpen, "epub mobi azw azw3"],
+  [FileImage, "jpeg jpg gif tiff png heic dng svg webp bmp ico"],
 ];
 
-export const displayFileIconName = (
-  element: string,
-  returnOnlyIcon: boolean = false,
-) => {
-  let elementString = element;
-  let icon = <FileNonType />;
-  // Element is a folder
-  if (element.endsWith("/")) {
-    icon = <FolderBrowserIcon />;
-    elementString = element.slice(0, -1);
-  }
+const ICONS = Object.fromEntries(
+  EXTENSIONS.flatMap(([icon, list]) =>
+    list.split(" ").map((extension) => [extension, icon]),
+  ),
+);
 
-  const lowercaseElement = element.toLowerCase();
-  for (const etc of extensionToIcon) {
-    for (const ext of etc.extensions) {
-      if (lowercaseElement.endsWith(`.${ext}`)) {
-        icon = etc.icon;
-      }
-    }
-  }
+interface FileIconProps {
+  name: string; // a name that ends with "/" is a folder
+  className?: string;
+}
 
-  if (!element.endsWith("/") && element.indexOf(".") < 0) {
-    icon = <FileMissingIcon />;
-  }
-
-  const splitItem = elementString.split("/");
-
-  if (returnOnlyIcon) {
-    return icon;
-  }
-
-  return <IconWithLabel icon={icon} strings={splitItem} />;
+export const FileIcon = ({ name, className }: FileIconProps) => {
+  const folder = name.endsWith("/");
+  const Icon = folder
+    ? Folder
+    : ICONS[name.split(".").pop()!.toLowerCase()] || File;
+  return (
+    <Icon
+      aria-hidden
+      className={cn(
+        "h-5 w-5 shrink-0",
+        folder ? "fill-primary-soft text-primary" : "text-foreground-muted",
+        className,
+      )}
+    />
+  );
 };
 
 export const sanitizeFilePath = (filePath: string) => {

@@ -14,312 +14,136 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import styled from "styled-components";
-import get from "lodash/get";
-import {
-  AlertCloseIcon,
-  Box,
-  Button,
-  HelpIcon,
-  HelpIconFilled,
-  IconButton,
-  MinIOTierIcon,
-  TabItemProps,
-  Tabs,
-} from "mds";
+import { CircleHelp, X } from "lucide-react";
 import { useSelector } from "react-redux";
 import { AppState, useAppDispatch } from "../../store";
 import { setHelpTabName } from "../../systemSlice";
+import { IconButton } from "../../components/ui/button";
+import { Tabs } from "../../components/ui/tabs";
 import { DocItem } from "./HelpMenu.types";
 import HelpItem from "./HelpItem";
 import MoreLink from "../../common/MoreLink";
 
-const HelpMenuContainer = styled.div(({ theme }) => ({
-  backgroundColor: get(theme, "bgColor", "#FFF"),
-  position: "absolute",
-  zIndex: "10",
-  border: `${get(theme, "borderColor", "#E2E2E2")} 1px solid`,
-  borderRadius: 4,
-  boxShadow: "rgba(0, 0, 0, 0.1) 0px 0px 10px",
-  width: 754,
-  "& .tabsPanels": {
-    padding: "15px 0 0",
+const helpTopics: Record<
+  string,
+  Record<string, { header: string | null; links: DocItem[] } | undefined>
+> = require("../Console/helpTopics.json");
+
+const KINDS = [
+  {
+    id: "docs",
+    label: "Documentation",
+    more: "Visit MinIO Documentation",
+    link: "https://docs.min.io/?ref=con",
   },
-  "& .helpContainer": {
-    maxHeight: 400,
-    overflowY: "auto",
-    "& .helpItemBlock": {
-      padding: 5,
-      "&:hover": {
-        backgroundColor: get(
-          theme,
-          "buttons.regular.hover.background",
-          "#E6EAEB",
-        ),
-      },
-    },
+  {
+    id: "video",
+    label: "Video",
+    more: "Visit MinIO Videos",
+    link: "https://resources.min.io/l/library?contentType=video",
   },
-}));
+  {
+    id: "blog",
+    label: "Blog",
+    more: "Visit MinIO Blog",
+    link: "https://blog.min.io/?ref=con",
+  },
+];
 
 const HelpMenu = () => {
-  const helpTopics = require("../Console/helpTopics.json");
-
-  const [helpItems, setHelpItems] = useState<DocItem[]>([]);
-  const [headerDocs, setHeaderDocs] = useState<string | null>(null);
-  const [helpItemsVideo, setHelpItemsVideo] = useState<DocItem[]>([]);
-  const [headerVideo, setHeaderVideo] = useState<string | null>(null);
-  const [helpItemsBlog, setHelpItemsBlog] = useState<DocItem[]>([]);
-  const [headerBlog, setHeaderBlog] = useState<string | null>(null);
-  const [helpMenuOpen, setHelpMenuOpen] = useState<boolean>(false);
-
-  const systemHelpName = useSelector(
-    (state: AppState) => state.system.helpName,
-  );
-
-  const helpTabName = useSelector(
-    (state: AppState) => state.system.helpTabName,
-  );
-
-  const toggleHelpMenu = () => {
-    setHelpMenuOpen(!helpMenuOpen);
-  };
   const dispatch = useAppDispatch();
+  const [open, setOpen] = useState<boolean>(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-  function useOutsideAlerter(ref: any) {
-    useEffect(() => {
-      function handleClickOutside(event: any) {
-        if (ref.current && !ref.current.contains(event.target)) {
-          setHelpMenuOpen(false);
-        }
-      }
-
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }, [ref]);
-  }
-
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  useOutsideAlerter(wrapperRef);
+  const helpName = useSelector((state: AppState) => state.system.helpName);
+  const tabName = useSelector((state: AppState) => state.system.helpTabName);
 
   useEffect(() => {
-    let docsTotal = 0;
-    let blogTotal = 0;
-    let videoTotal = 0;
-    if (helpTopics[systemHelpName]) {
-      if (helpTopics[systemHelpName]["docs"]) {
-        setHeaderDocs(helpTopics[systemHelpName]["docs"]["header"]);
-        setHelpItems(helpTopics[systemHelpName]["docs"]["links"]);
-        docsTotal = helpTopics[systemHelpName]["docs"]["links"].length;
-      }
-
-      if (helpTopics[systemHelpName]["blog"]) {
-        setHeaderBlog(helpTopics[systemHelpName]["blog"]["header"]);
-        setHelpItemsBlog(helpTopics[systemHelpName]["blog"]["links"]);
-        blogTotal = helpTopics[systemHelpName]["blog"]["links"].length;
-      }
-
-      if (helpTopics[systemHelpName]["video"]) {
-        setHeaderVideo(helpTopics[systemHelpName]["video"]["header"]);
-        setHelpItemsVideo(helpTopics[systemHelpName]["video"]["links"]);
-        videoTotal = helpTopics[systemHelpName]["video"]["links"].length;
-      }
-
-      let autoSelect = "docs";
-      let hadToFlip = false;
-      // if no docs, eval video o blog
-      if (docsTotal === 0 && headerDocs === null && helpTabName === "docs") {
-        // if no blog, default video?
-        if (videoTotal !== 0 || headerVideo !== null) {
-          autoSelect = "video";
-        } else {
-          autoSelect = "blog";
-        }
-        hadToFlip = true;
-      }
-      if (videoTotal === 0 && headerVideo === null && helpTabName === "video") {
-        // if no blog, default video?
-        if (docsTotal !== 0 || headerDocs !== null) {
-          autoSelect = "docs";
-        } else {
-          autoSelect = "blog";
-        }
-        hadToFlip = true;
-      }
-      if (blogTotal === 0 && headerBlog === null && helpTabName === "blog") {
-        // if no blog, default video?
-        if (docsTotal !== 0 || headerDocs !== null) {
-          autoSelect = "docs";
-        } else {
-          autoSelect = "video";
-        }
-        hadToFlip = true;
-      }
-      if (hadToFlip) {
-        dispatch(setHelpTabName(autoSelect));
-      }
-    } else {
-      setHelpItems(helpTopics["help"]["docs"]["links"]);
-      setHelpItemsBlog([]);
-      setHelpItemsVideo([]);
+    if (!open) {
+      return;
     }
-  }, [
-    systemHelpName,
-    helpTabName,
-    dispatch,
-    helpTopics,
-    headerBlog,
-    headerDocs,
-    headerVideo,
-  ]);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        document.getElementById("help-button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
-  const helpContent = (
-    <Box className={"helpContainer"}>
-      {headerDocs && (
-        <div style={{ paddingLeft: 16, paddingRight: 16 }}>
-          <div>
-            <ReactMarkdown>{`${headerDocs}`}</ReactMarkdown>
+  const topic = helpTopics[helpName] || { docs: helpTopics.help.docs };
+  const tabs = KINDS.filter((kind) => topic[kind.id]?.links.length).map(
+    ({ id, label, more, link }) => ({
+      id,
+      label,
+      content: (
+        <div className="flex flex-col gap-4 p-card">
+          {topic[id]!.header && (
+            <div className="border-b pb-4">
+              <ReactMarkdown>{topic[id]!.header!}</ReactMarkdown>
+            </div>
+          )}
+          {topic[id]!.links.map((item) => (
+            <HelpItem
+              key={item.url + item.title}
+              item={item}
+              displayImage={id !== "docs"}
+            />
+          ))}
+          <div className="border-t pt-3">
+            <MoreLink text={more} link={link} />
           </div>
-          <div style={{ borderBottom: "1px solid #dedede" }} />
         </div>
-      )}
-      {helpItems &&
-        helpItems.map((aHelpItem, idx) => (
-          <Box className={"helpItemBlock"} key={`help-item-${aHelpItem}`}>
-            <HelpItem item={aHelpItem} displayImage={false} />
-          </Box>
-        ))}
-      <div style={{ padding: 16 }}>
-        <MoreLink
-          LeadingIcon={MinIOTierIcon}
-          text={"Visit MinIO Documentation"}
-          link={"https://docs.min.io/?ref=con"}
-          color={"#C5293F"}
-        />
-      </div>
-    </Box>
+      ),
+    }),
   );
-  const helpContentVideo = (
-    <Box className={"helpContainer"}>
-      {headerVideo && (
-        <Fragment>
-          <div style={{ paddingLeft: 16, paddingRight: 16 }}>
-            <ReactMarkdown>{`${headerVideo}`}</ReactMarkdown>
-          </div>
-          <div style={{ borderBottom: "1px solid #dedede" }} />
-        </Fragment>
-      )}
-      {helpItemsVideo &&
-        helpItemsVideo.map((aHelpItem, idx) => (
-          <Box className={"helpItemBlock"} key={`help-item-${aHelpItem}`}>
-            <HelpItem item={aHelpItem} />
-          </Box>
-        ))}
-      <div style={{ padding: 16 }}>
-        <MoreLink
-          LeadingIcon={MinIOTierIcon}
-          text={"Visit MinIO Videos"}
-          link={"https://resources.min.io/l/library?contentType=video"}
-          color={"#C5293F"}
-        />
-      </div>
-    </Box>
-  );
-  const helpContentBlog = (
-    <Box className={"helpContainer"}>
-      {headerBlog && (
-        <Fragment>
-          <div style={{ paddingLeft: 16, paddingRight: 16 }}>
-            <ReactMarkdown>{`${headerBlog}`}</ReactMarkdown>
-          </div>
-          <div style={{ borderBottom: "1px solid #dedede" }} />
-        </Fragment>
-      )}
-      {helpItemsBlog &&
-        helpItemsBlog.map((aHelpItem, idx) => (
-          <Box className={"helpItemBlock"} key={`help-item-${aHelpItem}`}>
-            <HelpItem item={aHelpItem} />
-          </Box>
-        ))}
-      <div style={{ padding: 16 }}>
-        <MoreLink
-          LeadingIcon={MinIOTierIcon}
-          text={"Visit MinIO Blog"}
-          link={"https://blog.min.io/?ref=con"}
-          color={"#C5293F"}
-        />
-      </div>
-    </Box>
-  );
-
-  const constructHMTabs = () => {
-    const helpMenuElements: TabItemProps[] = [];
-
-    if (helpItems.length !== 0) {
-      helpMenuElements.push({
-        tabConfig: { label: "Documentation", id: "docs" },
-        content: helpContent,
-      });
-    }
-
-    if (helpItemsVideo.length !== 0) {
-      helpMenuElements.push({
-        tabConfig: { label: "Video", id: "video" },
-        content: helpContentVideo,
-      });
-    }
-
-    if (helpItemsBlog.length !== 0) {
-      helpMenuElements.push({
-        tabConfig: { label: "Blog", id: "blog" },
-        content: helpContentBlog,
-      });
-    }
-
-    return helpMenuElements;
-  };
+  const current = tabs.some((tab) => tab.id === tabName)
+    ? tabName
+    : tabs[0]?.id;
 
   return (
-    <Fragment>
-      {helpMenuOpen && (
-        <HelpMenuContainer ref={wrapperRef}>
+    <div ref={ref} className="md:relative">
+      <IconButton
+        id="help-button"
+        icon={CircleHelp}
+        label="Help"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      />
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Help"
+          className="absolute inset-x-3 top-full z-40 mt-2 flex max-h-[70dvh] flex-col rounded-lg border bg-surface shadow-lg motion-safe:animate-fade-in md:left-auto md:right-0 md:w-[min(36rem,calc(100vw-22rem))]"
+        >
+          <div className="absolute right-1 top-0 z-10">
+            <IconButton
+              icon={X}
+              label="Close help"
+              onClick={() => setOpen(false)}
+            />
+          </div>
           <Tabs
-            options={constructHMTabs()}
-            currentTabOrPath={helpTabName}
-            onTabClick={(item) => dispatch(setHelpTabName(item))}
-            optionsInitialComponent={
-              <Box sx={{ margin: "10px 10px 10px 15px" }}>
-                <HelpIconFilled
-                  style={{ color: "#3874A6", width: 16, height: 16 }}
-                />
-              </Box>
-            }
-            optionsEndComponent={
-              <Box sx={{ marginRight: 15 }}>
-                <IconButton
-                  onClick={() => {
-                    setHelpMenuOpen(false);
-                  }}
-                  size="small"
-                >
-                  <AlertCloseIcon style={{ color: "#919191", width: 12 }} />
-                </IconButton>
-              </Box>
-            }
-            horizontalBarBackground
-            horizontal
+            label="Help"
+            value={current}
+            onChange={(id) => dispatch(setHelpTabName(id))}
+            tabs={tabs}
           />
-        </HelpMenuContainer>
+        </div>
       )}
-      <Button
-        id={systemHelpName ?? "help_button"}
-        icon={<HelpIcon />}
-        onClick={toggleHelpMenu}
-      ></Button>
-    </Fragment>
+    </div>
   );
 };
 

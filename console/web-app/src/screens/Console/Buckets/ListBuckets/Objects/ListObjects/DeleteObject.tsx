@@ -14,25 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useState } from "react";
-import { ErrorResponseHandler } from "../../../../../../common/types";
-import ConfirmDialog from "../../../../Common/ModalWrapper/ConfirmDialog";
-import useApi from "../../../../Common/Hooks/useApi";
-import { ConfirmDeleteIcon, Switch } from "mds";
-import { setErrorSnackMessage } from "../../../../../../systemSlice";
-import { AppState, useAppDispatch } from "../../../../../../store";
-import { hasPermission } from "../../../../../../common/SecureComponent";
-import { IAM_SCOPES } from "../../../../../../common/SecureComponent/permissions";
-import { useSelector } from "react-redux";
-import { isVersionedMode } from "../../../../../../utils/validationFunctions";
+import React, { useState } from "react";
+import { errorText } from "api/errors";
 import { BucketVersioningResponse } from "api/consoleApi";
+import { ErrorResponseHandler } from "../../../../../../common/types";
+import { isVersionedMode } from "../../../../../../utils/validationFunctions";
+import { Alert } from "../../../../../../components/ui/alert";
+import { ConfirmDialog } from "../../../../../../components/ui/dialog";
+import { Switch } from "../../../../../../components/ui/field";
+import useApi from "../../../../Common/Hooks/useApi";
+import BypassGovernance from "./BypassGovernance";
 
 interface IDeleteObjectProps {
   closeDeleteModalAndRefresh: (refresh: boolean) => void;
   deleteOpen: boolean;
   selectedObject: string;
   selectedBucket: string;
-
   versioningInfo: BucketVersioningResponse | undefined;
   selectedVersion?: string;
 }
@@ -45,36 +42,21 @@ const DeleteObject = ({
   versioningInfo,
   selectedVersion = "",
 }: IDeleteObjectProps) => {
-  const dispatch = useAppDispatch();
-  const onDelSuccess = () => closeDeleteModalAndRefresh(true);
-  const onDelError = (err: ErrorResponseHandler) => {
-    dispatch(setErrorSnackMessage(err));
-
-    // We close the modal box on access denied.
-    if (err.detailedError === "Access Denied.") {
-      closeDeleteModalAndRefresh(true);
-    }
-  };
-  const onClose = () => closeDeleteModalAndRefresh(false);
-
-  const [deleteLoading, invokeDeleteApi] = useApi(onDelSuccess, onDelError);
+  const [error, setError] = useState<string>("");
   const [deleteVersions, setDeleteVersions] = useState<boolean>(false);
   const [bypassGovernance, setBypassGovernance] = useState<boolean>(false);
 
-  const retentionConfig = useSelector(
-    (state: AppState) => state.objectBrowser.retentionConfig,
+  const [deleteLoading, invokeDeleteApi] = useApi(
+    () => closeDeleteModalAndRefresh(true),
+    (err: ErrorResponseHandler) => setError(errorText(err)),
   );
 
-  const canBypass =
-    hasPermission(
-      [selectedBucket],
-      [IAM_SCOPES.S3_BYPASS_GOVERNANCE_RETENTION],
-    ) && retentionConfig?.mode === "governance";
-
-  if (!selectedObject) {
+  if (!deleteOpen || !selectedObject) {
     return null;
   }
+
   const onConfirmDelete = () => {
+    setError("");
     const recursive = selectedObject.endsWith("/");
     invokeDeleteApi(
       "DELETE",
@@ -88,92 +70,48 @@ const DeleteObject = ({
 
   return (
     <ConfirmDialog
-      title={`Delete Object`}
-      confirmText={"Delete"}
-      isOpen={deleteOpen}
-      titleIcon={<ConfirmDeleteIcon />}
-      isLoading={deleteLoading}
+      title={selectedVersion ? "Delete Version" : "Delete Object"}
+      confirmLabel="Delete"
+      busy={deleteLoading}
+      error={error}
       onConfirm={onConfirmDelete}
-      onClose={onClose}
-      confirmationContent={
-        <Fragment>
-          Are you sure you want to delete: <br />
-          <b>{selectedObject}</b>{" "}
-          {selectedVersion !== "" ? (
-            <Fragment>
-              <br />
-              <br />
-              Version ID:
-              <br />
-              <strong>{selectedVersion}</strong>
-            </Fragment>
-          ) : (
-            ""
-          )}
-          ? <br />
-          <br />
-          {isVersionedMode(versioningInfo?.status) &&
-            selectedVersion === "" && (
-              <Fragment>
-                <Switch
-                  label={"Delete All Versions"}
-                  indicatorLabels={["Yes", "No"]}
-                  checked={deleteVersions}
-                  value={"delete_versions"}
-                  id="delete-versions"
-                  name="delete-versions"
-                  onChange={(e) => {
-                    setDeleteVersions(!deleteVersions);
-                  }}
-                  description=""
-                />
-              </Fragment>
-            )}
-          {canBypass && (deleteVersions || selectedVersion !== "") && (
-            <Fragment>
-              <div
-                style={{
-                  marginTop: 10,
-                }}
-              >
-                <Switch
-                  label={"Bypass Governance Mode"}
-                  indicatorLabels={["Yes", "No"]}
-                  checked={bypassGovernance}
-                  value={"bypass_governance"}
-                  id="bypass_governance"
-                  name="bypass_governance"
-                  onChange={(e) => {
-                    setBypassGovernance(!bypassGovernance);
-                  }}
-                  description=""
-                />
-              </div>
-            </Fragment>
-          )}
-          {deleteVersions && (
-            <Fragment>
-              <div
-                style={{
-                  marginTop: 10,
-                  border: "#c83b51 1px solid",
-                  borderRadius: 3,
-                  padding: 5,
-                  backgroundColor: "#c83b5120",
-                  color: "#c83b51",
-                }}
-              >
-                This will remove the object as well as all of its versions,{" "}
-                <br />
-                This action is irreversible.
-              </div>
-              <br />
-              Are you sure you want to continue?
-            </Fragment>
-          )}
-        </Fragment>
-      }
-    />
+      onClose={() => closeDeleteModalAndRefresh(false)}
+    >
+      <p>
+        Are you sure you want to delete{" "}
+        <strong className="text-foreground [overflow-wrap:anywhere]">
+          {selectedObject}
+        </strong>
+        ?
+      </p>
+      {selectedVersion && (
+        <p className="[overflow-wrap:anywhere]">
+          Version ID:{" "}
+          <strong className="text-foreground">{selectedVersion}</strong>
+        </p>
+      )}
+      {!selectedVersion && isVersionedMode(versioningInfo?.status) && (
+        <Switch
+          id="delete-versions"
+          label="Delete All Versions"
+          checked={deleteVersions}
+          onChange={setDeleteVersions}
+        />
+      )}
+      {(deleteVersions || selectedVersion) && (
+        <BypassGovernance
+          bucketName={selectedBucket}
+          checked={bypassGovernance}
+          onChange={setBypassGovernance}
+        />
+      )}
+      {deleteVersions && (
+        <Alert variant="danger">
+          This will remove the object as well as all of its versions. This
+          action is irreversible.
+        </Alert>
+      )}
+    </ConfirmDialog>
   );
 };
 

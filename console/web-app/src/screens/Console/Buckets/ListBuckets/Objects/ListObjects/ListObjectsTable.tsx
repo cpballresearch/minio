@@ -14,225 +14,351 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { useState } from "react";
-import { listModeColumns, rewindModeColumns } from "./ListObjectsHelpers";
-import useWindowWidth from "../../../../Common/Hooks/useWindowWidth";
+import React, { useMemo, useState } from "react";
+import { DateTime } from "luxon";
 import { useSelector } from "react-redux";
-import { AppState, useAppDispatch } from "../../../../../../store";
-import { selFeatures } from "../../../../consoleSlice";
+import { useNavigate, useParams } from "react-router-dom";
 import {
+  ArrowDown,
+  ArrowUp,
+  FolderOpen,
+  Lock,
+  SearchX,
+  WifiOff,
+} from "lucide-react";
+import { BucketObject } from "api/consoleApi";
+import { AppState, useAppDispatch } from "../../../../../../store";
+import { hasPermission } from "../../../../../../common/SecureComponent";
+import {
+  IAM_SCOPES,
+  permissionTooltipHelper,
+} from "../../../../../../common/SecureComponent/permissions";
+import { niceBytes, replaceUnicodeChar } from "../../../../../../common/utils";
+import { Badge } from "../../../../../../components/ui/badge";
+import { Button } from "../../../../../../components/ui/button";
+import { cn } from "../../../../../../components/ui/cn";
+import { Checkbox } from "../../../../../../components/ui/field";
+import {
+  EmptyState,
+  ListSkeleton,
+} from "../../../../../../components/ui/states";
+import useWindowWidth from "../../../../Common/Hooks/useWindowWidth";
+import VirtualizedList from "../../../../Common/VirtualizedList/VirtualizedList";
+import {
+  resetMessages,
   setLoadingVersions,
   setObjectDetailsView,
   setReloadObjectsList,
   setSelectedObjects,
   setSelectedObjectView,
 } from "../../../../ObjectBrowser/objectBrowserSlice";
-import { useNavigate, useParams } from "react-router-dom";
-import get from "lodash/get";
+import { downloadObject } from "../../../../ObjectBrowser/utils";
 import { sortListObjects } from "../utils";
 import { BucketObjectItem } from "./types";
-import {
-  IAM_SCOPES,
-  permissionTooltipHelper,
-} from "../../../../../../common/SecureComponent/permissions";
-import { hasPermission } from "../../../../../../common/SecureComponent";
-import { downloadObject } from "../../../../ObjectBrowser/utils";
-import { DataTable, ItemActions } from "mds";
-import { BucketObject } from "api/consoleApi";
+import { FileIcon } from "./utils";
+
+const isFolder = (object: BucketObjectItem) => object.name.endsWith("/");
+
+const objectDate = ({ last_modified }: BucketObjectItem) => {
+  const date = DateTime.fromISO(last_modified);
+  return date.hasSame(DateTime.now(), "day")
+    ? `Today, ${date.toFormat("HH:mm")}`
+    : date.toFormat("dd LLL yyyy, HH:mm");
+};
+
+const COLUMNS = [
+  { key: "name", label: "Name", className: "min-w-0 flex-1" },
+  { key: "last_modified", label: "Last modified", className: "w-44" },
+  { key: "size", label: "Size", className: "w-24" },
+];
 
 const ListObjectsTable = () => {
   const dispatch = useAppDispatch();
-  const params = useParams();
   const navigate = useNavigate();
-
-  const [sortDirection, setSortDirection] = useState<
-    "ASC" | "DESC" | undefined
-  >("ASC");
-  const [currentSortField, setCurrentSortField] = useState<string>("name");
-
+  const bucketName = useParams().bucketName || "";
   const windowWidth = useWindowWidth();
 
-  const bucketName = params.bucketName || "";
+  const [sort, setSort] = useState({ key: "name", ascending: true });
 
-  const detailsOpen = useSelector(
-    (state: AppState) => state.objectBrowser.objectDetailsOpen,
-  );
-
-  const requestInProgress = useSelector(
-    (state: AppState) => state.objectBrowser.requestInProgress,
-  );
-
-  const features = useSelector(selFeatures);
-  const obOnly = !!features?.includes("object-browser-only");
-
-  const rewindEnabled = useSelector(
-    (state: AppState) => state.objectBrowser.rewind.rewindEnabled,
-  );
-  const records = useSelector((state: AppState) => state.objectBrowser.records);
-  const searchObjects = useSelector(
-    (state: AppState) => state.objectBrowser.searchObjects,
-  );
-  const selectedObjects = useSelector(
-    (state: AppState) => state.objectBrowser.selectedObjects,
-  );
-  const connectionError = useSelector(
-    (state: AppState) => state.objectBrowser.connectionError,
-  );
+  const {
+    objectDetailsOpen: detailsOpen,
+    requestInProgress,
+    records,
+    searchObjects,
+    selectedObjects,
+    connectionError,
+    rewind: { rewindEnabled },
+  } = useSelector((state: AppState) => state.objectBrowser);
   const anonymousMode = useSelector(
     (state: AppState) => state.system.anonymousMode,
   );
 
-  const displayListObjects = hasPermission(bucketName, [
-    IAM_SCOPES.S3_LIST_BUCKET,
-    IAM_SCOPES.S3_ALL_LIST_BUCKET,
-  ]);
+  const canList =
+    anonymousMode ||
+    hasPermission(bucketName, [
+      IAM_SCOPES.S3_LIST_BUCKET,
+      IAM_SCOPES.S3_ALL_LIST_BUCKET,
+    ]);
 
-  const plSelect = records.filter((b: BucketObjectItem) => {
-    if (searchObjects === "") {
-      return true;
-    } else {
-      const objectName = b.name.toLowerCase();
-      return objectName.indexOf(searchObjects.toLowerCase()) >= 0;
+  const payload = useMemo(() => {
+    const filter = searchObjects.toLowerCase();
+    const sorted = records
+      .filter((item) => item.name.toLowerCase().includes(filter))
+      .sort(sortListObjects(sort.key));
+    if (!sort.ascending) {
+      sorted.reverse();
     }
-  });
-  const sortASC = plSelect.sort(sortListObjects(currentSortField));
+    // Folders stay on top whatever the sort order is
+    return [
+      ...sorted.filter(isFolder),
+      ...sorted.filter((item) => !isFolder(item)),
+    ];
+  }, [records, searchObjects, sort]);
 
-  const sorted = sortDirection === "ASC" ? sortASC : sortASC.reverse();
+  const selected = useMemo(() => new Set(selectedObjects), [selectedObjects]);
 
-  // Folders stay on top whatever the sort order is
-  const payload: BucketObjectItem[] = [
-    ...sorted.filter((item) => item.name.endsWith("/")),
-    ...sorted.filter((item) => !item.name.endsWith("/")),
-  ];
-
-  // Drop the date on tight layouts so file names stay readable
-  const compact = windowWidth < (detailsOpen ? 1280 : 700);
-  const columns = (rewindEnabled ? rewindModeColumns : listModeColumns).filter(
-    (column) => !compact || column.elementKey !== "last_modified",
-  );
+  // Date and size move under the name when there is no room for columns
+  // From 1024 px the details are beside the list and take some of its width
+  const compact =
+    windowWidth < 700 ||
+    (detailsOpen && windowWidth >= 1024 && windowWidth < 1280);
 
   const openPath = (object: BucketObject) => {
-    const idElement = object.name || "";
-    const newPath = `/browser/${encodeURIComponent(bucketName)}${
-      idElement ? `/${encodeURIComponent(idElement)}` : ``
-    }`;
+    const name = object.name || "";
 
-    // for anonymous start download
-    if (anonymousMode && !object.name?.endsWith("/")) {
-      downloadObject(dispatch, bucketName, idElement, object);
+    if (anonymousMode && !name.endsWith("/")) {
+      downloadObject(dispatch, bucketName, name, object);
       return;
     }
     dispatch(setSelectedObjects([]));
 
-    navigate(newPath);
+    navigate(
+      `/browser/${encodeURIComponent(bucketName)}${
+        name ? `/${encodeURIComponent(name)}` : ""
+      }`,
+    );
 
     if (!anonymousMode) {
       dispatch(setObjectDetailsView(true));
       dispatch(setLoadingVersions(true));
     }
-    dispatch(setSelectedObjectView(idElement));
+    dispatch(setSelectedObjectView(name));
   };
-  const tableActions: ItemActions[] = [
-    {
-      type: "view",
-      tooltip: "View",
-      onClick: openPath,
-      sendOnlyId: false,
-    },
-  ];
 
-  const sortChange = (sortData: any) => {
-    const newSortDirection = get(sortData, "sortDirection", "DESC");
-    setCurrentSortField(sortData.sortBy);
-    setSortDirection(newSortDirection);
+  const select = (names: string[]) => {
+    dispatch(setSelectedObjects(names));
+    dispatch(setSelectedObjectView(null));
+  };
+
+  const allSelected =
+    payload.length > 0 && selectedObjects.length === payload.length;
+
+  const reload = () => {
+    dispatch(resetMessages());
     dispatch(setReloadObjectsList(true));
   };
 
-  const selectAllItems = () => {
-    dispatch(setSelectedObjectView(null));
-
-    if (selectedObjects.length === payload.length) {
-      dispatch(setSelectedObjects([]));
-      return;
-    }
-
-    const elements = payload.map((item) => item.name);
-    dispatch(setSelectedObjects(elements));
+  const renderRow = (index: number) => {
+    const object = payload[index];
+    const folder = isFolder(object);
+    const name = replaceUnicodeChar(
+      object.name.replace(/\/$/, "").split("/").pop() || "/",
+    );
+    const size = folder ? "" : niceBytes(String(object.size || 0));
+    const date = folder ? "" : objectDate(object);
+    return (
+      <div
+        role="row"
+        aria-rowindex={index + 2}
+        onClick={() => openPath(object)}
+        className={cn(
+          "flex h-full cursor-pointer items-center gap-3 border-b px-4 transition-colors hover:bg-surface-muted/60",
+          selected.has(object.name) && "bg-primary-soft",
+        )}
+      >
+        {!anonymousMode && (
+          <div role="cell" onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              label={`Select ${name}`}
+              hideLabel
+              value={object.name}
+              checked={selected.has(object.name)}
+              onChange={(e) =>
+                select(
+                  e.target.checked
+                    ? [...selectedObjects, object.name]
+                    : selectedObjects.filter((item) => item !== object.name),
+                )
+              }
+            />
+          </div>
+        )}
+        <div
+          role="cell"
+          className={cn(
+            COLUMNS[0].className,
+            "flex items-center gap-3",
+            object.delete_flag && "opacity-80",
+          )}
+        >
+          <FileIcon name={object.name} />
+          <div className="min-w-0">
+            {/* The click goes up to the row */}
+            <button
+              type="button"
+              title={name}
+              className={cn(
+                "block max-w-full truncate whitespace-pre rounded-sm text-left font-medium",
+                object.delete_flag && "line-through",
+              )}
+            >
+              {name}
+            </button>
+            {compact && !folder && (
+              <span className="block truncate text-xs text-foreground-muted">
+                {size} · {date}
+              </span>
+            )}
+          </div>
+          {object.delete_flag && <Badge variant="danger">Deleted</Badge>}
+        </div>
+        {!compact && (
+          <>
+            <div
+              role="cell"
+              className={cn(COLUMNS[1].className, "text-foreground-muted")}
+            >
+              {date}
+            </div>
+            <div
+              role="cell"
+              className={cn(COLUMNS[2].className, "text-foreground-muted")}
+            >
+              {size || "-"}
+            </div>
+          </>
+        )}
+      </div>
+    );
   };
 
-  const selectListObjects = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const targetD = e.target;
-    const value = targetD.value;
-    const checked = targetD.checked;
-
-    let elements: string[] = [...selectedObjects]; // We clone the selectedBuckets array
-
-    if (checked) {
-      // If the user has checked this field we need to push this to selectedBucketsList
-      elements.push(value);
-    } else {
-      // User has unchecked this field, we need to remove it from the list
-      elements = elements.filter((element) => element !== value);
-    }
-    dispatch(setSelectedObjects(elements));
-    dispatch(setSelectedObjectView(null));
-
-    return elements;
-  };
-
-  let errorMessage =
-    !displayListObjects && !anonymousMode
-      ? permissionTooltipHelper(
-          [IAM_SCOPES.S3_LIST_BUCKET, IAM_SCOPES.S3_ALL_LIST_BUCKET],
-          "view Objects in this bucket",
-        )
-      : searchObjects !== ""
-        ? `No files match "${searchObjects}"`
-        : `This folder is empty.${
-            !rewindEnabled ? " Drag files here or use the Upload button." : ""
-          }`;
-
-  if (connectionError) {
-    errorMessage =
-      "Objects List unavailable. Please review your WebSockets configuration and try again";
+  if (requestInProgress) {
+    return (
+      <div className="p-4">
+        <ListSkeleton label="Loading files" />
+      </div>
+    );
   }
 
-  let customPaperHeight = "calc(100vh - 340px)";
-
-  if (obOnly) {
-    customPaperHeight = "calc(100vh - 315px)";
+  if (connectionError || payload.length === 0) {
+    return (
+      <div className="p-4">
+        {connectionError ? (
+          <EmptyState
+            icon={WifiOff}
+            title="Could not load the files"
+            action={
+              <Button variant="outline" onClick={reload}>
+                Try again
+              </Button>
+            }
+          >
+            Objects List unavailable. Please review your WebSockets
+            configuration and try again
+          </EmptyState>
+        ) : !canList ? (
+          <EmptyState icon={Lock} title="You cannot see these files">
+            {permissionTooltipHelper(
+              [IAM_SCOPES.S3_LIST_BUCKET, IAM_SCOPES.S3_ALL_LIST_BUCKET],
+              "view Objects in this bucket",
+            )}
+          </EmptyState>
+        ) : searchObjects ? (
+          <EmptyState
+            icon={SearchX}
+            title={`No files match "${searchObjects}"`}
+          />
+        ) : (
+          <EmptyState icon={FolderOpen} title="This folder is empty">
+            {rewindEnabled
+              ? undefined
+              : "Drag files here or use the Upload button."}
+          </EmptyState>
+        )}
+      </div>
+    );
   }
 
   return (
-    <DataTable
-      itemActions={tableActions}
-      columns={columns}
-      isLoading={requestInProgress}
-      entityName="Objects"
-      idField="name"
-      records={payload}
-      customPaperHeight={customPaperHeight}
-      selectedItems={selectedObjects}
-      onSelect={!anonymousMode ? selectListObjects : undefined}
-      customEmptyMessage={errorMessage}
-      sortEnabled={{
-        currentSort: currentSortField,
-        currentDirection: sortDirection,
-        onSortClick: sortChange,
-      }}
-      onSelectAll={selectAllItems}
-      rowStyle={({ index }) => {
-        if (payload[index]?.delete_flag) {
-          return "deleted";
-        }
-
-        return "";
-      }}
-      sx={{
-        minHeight: detailsOpen ? "100%" : "initial",
-      }}
-      noBackground
-    />
+    <div
+      id="objects-table"
+      role="table"
+      aria-label="Files"
+      aria-rowcount={payload.length + 1}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <div
+        role="row"
+        aria-rowindex={1}
+        className="flex items-center gap-3 overflow-hidden border-b bg-surface-muted px-4 [scrollbar-gutter:stable]"
+      >
+        {!anonymousMode && (
+          <div role="columnheader">
+            <Checkbox
+              id="select-all-objects"
+              label="Select all files"
+              hideLabel
+              checked={allSelected}
+              indeterminate={selectedObjects.length > 0 && !allSelected}
+              onChange={() =>
+                select(allSelected ? [] : payload.map((item) => item.name))
+              }
+            />
+          </div>
+        )}
+        {COLUMNS.map(({ key, label, className }) => {
+          const active = sort.key === key;
+          const Arrow = sort.ascending ? ArrowUp : ArrowDown;
+          return (
+            <div
+              key={key}
+              role="columnheader"
+              aria-sort={
+                active ? (sort.ascending ? "ascending" : "descending") : "none"
+              }
+              className={compact && key !== "name" ? undefined : className}
+            >
+              <button
+                type="button"
+                id={`sort-${key}`}
+                title={`Sort by ${label.toLowerCase()}`}
+                onClick={() =>
+                  setSort({ key, ascending: active ? !sort.ascending : true })
+                }
+                className={cn(
+                  "flex h-control items-center gap-1 whitespace-nowrap rounded-sm text-xs font-semibold hover:text-foreground",
+                  active ? "text-foreground" : "text-foreground-muted",
+                )}
+              >
+                {label}
+                <Arrow
+                  aria-hidden
+                  className={cn("h-3.5 w-3.5", !active && "invisible")}
+                />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <VirtualizedList
+          rowRenderFunction={renderRow}
+          totalItems={payload.length}
+          itemHeight={compact ? 60 : 48}
+        />
+      </div>
+    </div>
   );
 };
+
 export default ListObjectsTable;

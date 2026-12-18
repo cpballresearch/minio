@@ -17,10 +17,10 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import CopyToClipboard from "react-copy-to-clipboard";
-import styled from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
 import { safeDecodeURIComponent } from "../../../common/utils";
-import { Button, CopyIcon, NewPathIcon, Tooltip, Breadcrumbs, Box } from "mds";
+import { ArrowLeft, Copy, FolderPlus } from "lucide-react";
+import { Button, IconButton } from "../../../components/ui/button";
 import { hasPermission } from "../../../common/SecureComponent";
 import {
   IAM_SCOPES,
@@ -38,25 +38,16 @@ const CreatePathModal = withSuspense(
   ),
 );
 
-const BreadcrumbsMain = styled.div(() => ({
-  display: "flex",
-  "& .slashSpacingStyle": {
-    margin: "0 5px",
-  },
-}));
-
 interface IObjectBrowser {
   bucketName: string;
   internalPaths: string;
   hidePathButton?: boolean;
-  additionalOptions?: React.ReactNode;
 }
 
 const BrowserBreadcrumbs = ({
   bucketName,
   internalPaths,
   hidePathButton,
-  additionalOptions,
 }: IObjectBrowser) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -128,72 +119,24 @@ const BrowserBreadcrumbs = ({
     anonymousMode ||
     canCreateSubpath;
 
-  let breadcrumbsMap = splitPaths.map((objectItem: string, index: number) => {
-    const subSplit = `${splitPaths.slice(0, index + 1).join("/")}/`;
-    const route = `/browser/${encodeURIComponent(bucketName)}/${
-      subSplit ? `${encodeURIComponent(subSplit)}` : ``
-    }`;
+  const leaveVersions = () => {
+    dispatch(setVersionsModeEnabled({ status: false, objectName: "" }));
+  };
 
-    if (index === lastBreadcrumbsIndex && objectItem === versionedFile) {
-      return null;
-    }
-
-    return (
-      <Fragment key={`breadcrumbs-${index.toString()}`}>
-        <span className={"slashSpacingStyle"}>/</span>
-        {index === lastBreadcrumbsIndex ? (
-          <span style={{ cursor: "default", whiteSpace: "pre" }}>
-            {safeDecodeURIComponent(objectItem) /*Only for display*/}
-          </span>
-        ) : (
-          <Link
-            style={{
-              whiteSpace: "pre",
-            }}
-            to={route}
-            onClick={() => {
-              dispatch(
-                setVersionsModeEnabled({ status: false, objectName: "" }),
-              );
-            }}
-          >
-            {
-              safeDecodeURIComponent(
-                objectItem,
-              ) /*Only for display to preserve */
-            }
-          </Link>
-        )}
-      </Fragment>
-    );
-  });
-
-  let versionsItem: any[] = [];
-
-  if (versionsMode) {
-    versionsItem = [
-      <Fragment key={`breadcrumbs-versionedItem`}>
-        <span>
-          <span className={"slashSpacingStyle"}>/</span>
-          {versionedFile} - Versions
-        </span>
-      </Fragment>,
-    ];
-  }
-
-  const listBreadcrumbs: any[] = [
-    <Fragment key={`breadcrumbs-root-path`}>
-      <Link
-        to={`/browser/${bucketName}`}
-        onClick={() => {
-          dispatch(setVersionsModeEnabled({ status: false, objectName: "" }));
-        }}
-      >
-        {bucketName}
-      </Link>
-    </Fragment>,
-    ...breadcrumbsMap,
-    ...versionsItem,
+  const crumbs = [
+    { label: bucketName, to: `/browser/${encodeURIComponent(bucketName)}` },
+    ...splitPaths
+      .filter(
+        (path, index) =>
+          index !== lastBreadcrumbsIndex || path !== versionedFile,
+      )
+      .map((path, index) => ({
+        label: safeDecodeURIComponent(path), // Only for display
+        to: `/browser/${encodeURIComponent(bucketName)}/${encodeURIComponent(
+          `${splitPaths.slice(0, index + 1).join("/")}/`,
+        )}`,
+      })),
+    ...(versionsMode ? [{ label: `${versionedFile} - Versions`, to: "" }] : []),
   ];
 
   const closeAddFolderModal = () => {
@@ -202,7 +145,7 @@ const BrowserBreadcrumbs = ({
 
   const goBackFunction = () => {
     if (versionsMode) {
-      dispatch(setVersionsModeEnabled({ status: false, objectName: "" }));
+      leaveVersions();
     } else {
       if (splitPaths.length === 0) {
         return;
@@ -221,107 +164,94 @@ const BrowserBreadcrumbs = ({
   };
 
   return (
-    <Fragment>
-      <BreadcrumbsMain>
-        {createFolderOpen && (
-          <CreatePathModal
-            modalOpen={createFolderOpen}
-            bucketName={bucketName}
-            folderName={internalPaths}
-            onClose={closeAddFolderModal}
-            limitedSubPath={
-              canCreateSubpath &&
-              !(
-                hasPermission(
-                  [pathToCheckPerms, ...sessionGrantWildCards],
-                  putObjectPermScopes,
-                ) || anonymousMode
-              )
-            }
-          />
-        )}
-        <Breadcrumbs
-          sx={{
-            whiteSpace: "pre",
-          }}
-          goBackFunction={goBackFunction}
-          additionalOptions={
-            <Fragment>
-              <CopyToClipboard text={`${bucketName}/${splitPaths.join("/")}`}>
-                <Button
-                  id={"copy-path"}
-                  icon={
-                    <CopyIcon
-                      style={{
-                        width: "12px",
-                        height: "12px",
-                        fill: "#969FA8",
-                        marginTop: -1,
-                      }}
-                    />
-                  }
-                  variant={"regular"}
-                  onClick={() => {
-                    dispatch(setSnackBarMessage("Path copied to clipboard"));
-                  }}
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    color: "#969FA8",
-                    border: "#969FA8 1px solid",
-                    marginRight: 5,
-                  }}
-                />
-              </CopyToClipboard>
+    <div className="flex flex-wrap items-center gap-2">
+      {createFolderOpen && (
+        <CreatePathModal
+          modalOpen={createFolderOpen}
+          bucketName={bucketName}
+          folderName={internalPaths}
+          onClose={closeAddFolderModal}
+          limitedSubPath={
+            canCreateSubpath &&
+            !(
+              hasPermission(
+                [pathToCheckPerms, ...sessionGrantWildCards],
+                putObjectPermScopes,
+              ) || anonymousMode
+            )
+          }
+        />
+      )}
+      <IconButton
+        id="go-back"
+        label="Go back"
+        icon={ArrowLeft}
+        onClick={goBackFunction}
+        disabled={!versionsMode && splitPaths.length === 0}
+      />
+      <nav
+        aria-label="Folder path"
+        className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-x-1.5"
+      >
+        {crumbs.map(({ label, to }, index) => {
+          const last = index === crumbs.length - 1;
+          return (
+            <Fragment key={`${index}-${label}`}>
+              {index > 0 && (
+                <span aria-hidden className="text-foreground-muted">
+                  /
+                </span>
+              )}
+              {last ? (
+                <span
+                  aria-current="page"
+                  className="min-w-0 max-w-full truncate whitespace-pre font-semibold"
+                >
+                  {label}
+                </span>
+              ) : (
+                <Link
+                  to={to}
+                  onClick={leaveVersions}
+                  className="min-w-0 max-w-full truncate whitespace-pre rounded-sm py-1 text-primary hover:underline"
+                >
+                  {label}
+                </Link>
+              )}
             </Fragment>
+          );
+        })}
+      </nav>
+      <CopyToClipboard text={`${bucketName}/${splitPaths.join("/")}`}>
+        <IconButton
+          id="copy-path"
+          label="Copy path"
+          icon={Copy}
+          onClick={() => {
+            dispatch(setSnackBarMessage("Path copied to clipboard"));
+          }}
+        />
+      </CopyToClipboard>
+      {!hidePathButton && (
+        <Button
+          id="new-path"
+          variant="outline"
+          icon={FolderPlus}
+          onClick={() => setCreateFolderOpen(true)}
+          disabled={anonymousMode ? false : rewindEnabled || !canCreatePath}
+          tooltip={
+            canCreatePath
+              ? undefined
+              : permissionTooltipHelper(
+                  [IAM_SCOPES.S3_PUT_OBJECT, IAM_SCOPES.S3_PUT_ACTIONS],
+                  "create a folder",
+                )
           }
         >
-          {listBreadcrumbs}
-        </Breadcrumbs>
-        {!hidePathButton && (
-          <Tooltip
-            tooltip={
-              canCreatePath
-                ? "Create a folder here"
-                : permissionTooltipHelper(
-                    [IAM_SCOPES.S3_PUT_OBJECT, IAM_SCOPES.S3_PUT_ACTIONS],
-                    "create a folder",
-                  )
-            }
-          >
-            <Button
-              id={"new-path"}
-              onClick={() => {
-                setCreateFolderOpen(true);
-              }}
-              disabled={anonymousMode ? false : rewindEnabled || !canCreatePath}
-              icon={<NewPathIcon style={{ fill: "#969FA8" }} />}
-              style={{
-                whiteSpace: "nowrap",
-              }}
-              variant={"regular"}
-              label={"New folder"}
-            />
-          </Tooltip>
-        )}
-      </BreadcrumbsMain>
-      <Box
-        sx={{
-          display: additionalOptions ? "flex" : "none",
-          marginTop: 10,
-          marginBottom: 5,
-          justifyContent: "flex-start",
-          "& > div": {
-            fontSize: 12,
-            fontWeight: "normal",
-            flexDirection: "row",
-            flexWrap: "nowrap",
-          },
-        }}
-      >
-        {additionalOptions}
-      </Box>
-    </Fragment>
+          New folder
+        </Button>
+      )}
+    </div>
   );
 };
 

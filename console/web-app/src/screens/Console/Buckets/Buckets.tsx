@@ -16,16 +16,8 @@
 
 import React, { Fragment, useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import {
-  AddIcon,
-  Box,
-  Button,
-  DataTable,
-  InformativeMessage,
-  PageLayout,
-  UsersIcon,
-} from "mds";
+import { Link, useNavigate } from "react-router-dom";
+import { Package, Plus, RefreshCw, Trash2, UserCog } from "lucide-react";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import {
@@ -39,14 +31,20 @@ import { AppState, useAppDispatch } from "../../../store";
 import { setSnackBarMessage } from "../../../systemSlice";
 import useWindowWidth from "../Common/Hooks/useWindowWidth";
 import PageHeaderWrapper from "../Common/PageHeaderWrapper/PageHeaderWrapper";
+import { Alert } from "../../../components/ui/alert";
+import { Badge, BadgeList } from "../../../components/ui/badge";
+import { Button, IconButton } from "../../../components/ui/button";
+import { cn } from "../../../components/ui/cn";
+import { EmptyState, ListSkeleton } from "../../../components/ui/states";
+import { Table, Td, Th, Tr } from "../../../components/ui/table";
 import { setAddBucketOpen } from "./ListBuckets/AddBucket/addBucketsSlice";
 import DeleteBucketModal from "./ListBuckets/DeleteBucketModal";
 import BucketAccessModal from "./BucketAccessModal";
 
 const Buckets = () => {
   const dispatch = useAppDispatch();
-  const narrow = useWindowWidth() <= 600;
   const navigate = useNavigate();
+  const narrow = useWindowWidth() < 1024;
   const [buckets, setBuckets] = useState<Bucket[]>([]);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [publicAccess, setPublicAccess] = useState<
@@ -94,151 +92,217 @@ const Buckets = () => {
     }
   }, [loadingSidebar, load]);
 
-  const publicLabel = (bucket: Bucket) =>
-    ({
-      private: "Private",
-      view: "Public",
-      custom: "Custom",
-      unknown: "Unknown",
-    })[publicAccess[bucket.name]] || "";
+  const visibility = (bucket: Bucket) => {
+    switch (publicAccess[bucket.name]) {
+      case "private":
+        return <Badge>Private</Badge>;
+      case "view":
+        return <Badge variant="warning">Public</Badge>;
+      case "custom":
+        return <Badge variant="warning">Custom</Badge>;
+      case "unknown":
+        return <Badge>Unknown</Badge>;
+      default:
+        return null; // still loading
+    }
+  };
 
-  const sharedWith = (bucket: Bucket) =>
-    users
+  const sharedWith = (bucket: Bucket) => {
+    const names = users
       .filter(
         (u) =>
           u.role === ManagedUserRole.User &&
           u.buckets?.some((g) => g.bucket === bucket.name),
       )
-      .map((u) => u.name)
-      .join(", ") || "Admins only";
+      .map((u) => u.name || "");
+    return names.length > 0 ? (
+      <BadgeList items={names} />
+    ) : (
+      <span className="text-foreground-muted">Admins only</span>
+    );
+  };
+
+  const files = (bucket: Bucket) => (bucket.objects || 0).toLocaleString();
+
+  const createButton = (id: string) => (
+    <Button
+      id={id}
+      icon={Plus}
+      onClick={() => dispatch(setAddBucketOpen(true))}
+    >
+      Create bucket
+    </Button>
+  );
+
+  const openLink = (bucket: Bucket) => (
+    <Link
+      to={`/browser/${bucket.name}`}
+      className={cn(
+        "break-words text-foreground no-underline hover:text-primary",
+        // On a card the link covers everything, so a tap anywhere opens the bucket
+        narrow && "after:absolute after:inset-0 after:content-['']",
+      )}
+    >
+      {bucket.name}
+    </Link>
+  );
+
+  const actions = (bucket: Bucket) => (
+    <span className="relative z-10 flex items-center justify-end gap-1">
+      <Button
+        id={`manage-access-${bucket.name}`}
+        variant="outline"
+        icon={UserCog}
+        aria-label={`Manage access to ${bucket.name}`}
+        onClick={() => setSharing(bucket.name)}
+      >
+        Manage access
+      </Button>
+      <IconButton
+        icon={Trash2}
+        tooltip="Delete"
+        label={`Delete ${bucket.name}`}
+        variant="dangerGhost"
+        onClick={() => setDeleting(bucket.name)}
+      />
+    </span>
+  );
+
+  const list = () => {
+    if (loading) {
+      return <ListSkeleton label="Loading buckets" />;
+    }
+    if (buckets.length === 0) {
+      // After a failed load only the error is shown
+      return error === "" ? (
+        <EmptyState
+          icon={Package}
+          title="No buckets yet"
+          action={createButton("create-first-bucket")}
+        >
+          A bucket is a place for files. Create one to start uploading.
+        </EmptyState>
+      ) : null;
+    }
+    if (narrow) {
+      return (
+        <ul className="flex flex-col gap-3">
+          {buckets.map((bucket) => (
+            <li
+              key={bucket.name}
+              className="relative flex flex-col gap-3 rounded-lg border bg-surface p-card shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="min-w-0 text-base font-semibold">
+                  {openLink(bucket)}
+                </h2>
+                {visibility(bucket)}
+              </div>
+              <p className="text-foreground-muted">
+                {files(bucket)} files, {niceBytesInt(bucket.size || 0)}
+              </p>
+              <div>
+                <p className="mb-1 text-xs text-foreground-muted">
+                  Users with access
+                </p>
+                {sharedWith(bucket)}
+              </div>
+              {actions(bucket)}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    return (
+      <Table>
+        <thead>
+          <tr>
+            <Th>Name</Th>
+            <Th className="text-right">Files</Th>
+            <Th className="text-right">Size</Th>
+            <Th>Visibility</Th>
+            <Th>Users with access</Th>
+            <Th>
+              <span className="sr-only">Actions</span>
+            </Th>
+          </tr>
+        </thead>
+        <tbody>
+          {buckets.map((bucket) => (
+            <Tr
+              key={bucket.name}
+              className="cursor-pointer"
+              onClick={(e) => {
+                if (!(e.target as Element).closest("a, button")) {
+                  navigate(`/browser/${bucket.name}`);
+                }
+              }}
+            >
+              <Td className="font-medium">{openLink(bucket)}</Td>
+              <Td className="text-right tabular-nums">{files(bucket)}</Td>
+              <Td className="whitespace-nowrap text-right tabular-nums">
+                {niceBytesInt(bucket.size || 0)}
+              </Td>
+              <Td>{visibility(bucket)}</Td>
+              <Td>{sharedWith(bucket)}</Td>
+              <Td>{actions(bucket)}</Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
+    );
+  };
 
   return (
     <Fragment>
       <PageHeaderWrapper label="Buckets" />
-      <PageLayout>
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            marginBottom: 16,
-          }}
-        >
-          <span>Choose who can open each bucket.</span>
-          <Button
-            id="create-bucket-page"
-            variant="callAction"
-            icon={<AddIcon />}
-            label="Create Bucket"
-            onClick={() => dispatch(setAddBucketOpen(true))}
-          />
-        </Box>
+      <div className="flex flex-1 flex-col gap-5 bg-background p-page">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-prose text-foreground-muted">
+            Choose who can open each bucket.
+          </p>
+          {createButton("create-bucket-page")}
+        </div>
         {error !== "" && (
-          <Box sx={{ marginBottom: 16 }}>
-            <InformativeMessage
-              variant="error"
-              title="Something went wrong"
-              message={error}
-            />
-          </Box>
+          <Alert
+            variant="danger"
+            title="Buckets could not be loaded"
+            action={
+              <Button
+                variant="outline"
+                icon={RefreshCw}
+                onClick={() => {
+                  setLoading(true);
+                  load();
+                }}
+              >
+                Try again
+              </Button>
+            }
+          >
+            {error}
+          </Alert>
         )}
-        <DataTable
-          idField="name"
-          entityName="Buckets"
-          isLoading={loading}
-          records={buckets}
-          customEmptyMessage="No buckets yet."
-          customPaperHeight="calc(100vh - 260px)"
-          itemActions={[
-            {
-              type: "view",
-              tooltip: "Open",
-              onClick: (b) => navigate(`/browser/${b.name}`),
-            },
-            // Phones have no room for the labelled button
-            ...(narrow
-              ? [
-                  {
-                    type: <UsersIcon />,
-                    tooltip: "Manage access",
-                    onClick: (b: Bucket) => setSharing(b.name),
-                  },
-                ]
-              : []),
-            {
-              type: "delete",
-              tooltip: "Delete",
-              onClick: (b) => setDeleting(b.name),
-            },
-          ]}
-          columns={[
-            { label: "Name", elementKey: "name" },
-            {
-              label: "Files",
-              elementKey: "objects",
-              width: 90,
-              renderFunction: (n: number) => (n || 0).toLocaleString(),
-            },
-            {
-              label: "Size",
-              elementKey: "size",
-              width: 100,
-              renderFunction: (n: number) => niceBytesInt(n || 0),
-            },
-            {
-              label: "Visibility",
-              elementKey: "access",
-              width: 100,
-              renderFullObject: true,
-              renderFunction: publicLabel,
-            },
-            {
-              label: "Users",
-              elementKey: "access",
-              renderFullObject: true,
-              renderFunction: sharedWith,
-            },
-            {
-              label: "",
-              elementKey: "access",
-              width: 160,
-              renderFullObject: true,
-              renderFunction: (b: Bucket) => (
-                <Button
-                  id={`manage-access-${b.name}`}
-                  variant="regular"
-                  label="Manage access"
-                  sx={{ height: 30, padding: "0 10px" }}
-                  onClick={(e) => {
-                    e.stopPropagation(); // a click on the row opens the bucket
-                    setSharing(b.name);
-                  }}
-                />
-              ),
-            },
-          ].slice(0, narrow ? 1 : undefined)}
+        {list()}
+      </div>
+      {sharing !== "" && (
+        <BucketAccessModal
+          bucketName={sharing}
+          onClose={() => setSharing("")}
+          onSaved={() => {
+            dispatch(setSnackBarMessage(`Access to "${sharing}" saved`));
+            setSharing("");
+            load();
+          }}
         />
-        {sharing !== "" && (
-          <BucketAccessModal
-            bucketName={sharing}
-            onClose={() => setSharing("")}
-            onSaved={() => {
-              dispatch(setSnackBarMessage(`Access to "${sharing}" saved`));
-              setSharing("");
-              load();
-            }}
-          />
-        )}
-        {deleting !== "" && (
-          <DeleteBucketModal
-            bucketName={deleting}
-            returnTo="/buckets"
-            onClose={() => setDeleting("")}
-          />
-        )}
-      </PageLayout>
+      )}
+      {deleting !== "" && (
+        <DeleteBucketModal
+          bucketName={deleting}
+          returnTo="/buckets"
+          onClose={() => setDeleting("")}
+        />
+      )}
     </Fragment>
   );
 };

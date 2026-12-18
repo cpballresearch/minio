@@ -16,7 +16,9 @@
 
 import React, { Fragment, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { Box, Button, InformativeMessage } from "mds";
+import { Download } from "lucide-react";
+import { Alert } from "../../../../../../components/ui/alert";
+import { Button } from "../../../../../../components/ui/button";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "./scripts/pdf.worker.min.mjs";
 
@@ -43,74 +45,33 @@ const PreviewPDF = ({
   const renderPages = totalPages > 5 ? 5 : totalPages;
   const arrayCreate = Array.from(Array(renderPages).keys());
 
+  const download = (
+    <Button
+      id="download-preview"
+      variant="outline"
+      icon={Download}
+      onClick={downloadFile}
+    >
+      Download File
+    </Button>
+  );
+
   return (
     <Fragment>
       {errorState && totalPages === 0 && (
-        <InformativeMessage
-          variant={"error"}
-          title={"Error"}
-          message={
-            <Fragment>
-              File preview couldn't be displayed, Please try Download instead.
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginTop: 12,
-                }}
-              >
-                <Button
-                  id={"download-preview"}
-                  onClick={downloadFile}
-                  variant={"callAction"}
-                >
-                  Download File
-                </Button>
-              </Box>
-            </Fragment>
-          }
-          sx={{ marginBottom: 10 }}
-        />
+        <Alert variant="danger" title="Error" action={download}>
+          File preview couldn't be displayed, Please try Download instead.
+        </Alert>
       )}
       {!loading && !errorState && (
-        <InformativeMessage
-          variant={"warning"}
-          title={"File Preview"}
-          message={
-            <Fragment>
-              This is a File Preview for the first {arrayCreate.length} pages of
-              the document, if you wish to work with the full document please
-              download instead.
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginTop: 12,
-                }}
-              >
-                <Button
-                  id={"download-preview"}
-                  onClick={downloadFile}
-                  variant={"callAction"}
-                >
-                  Download File
-                </Button>
-              </Box>
-            </Fragment>
-          }
-          sx={{ marginBottom: 10 }}
-        />
+        <Alert variant="warning" title="File Preview" action={download}>
+          This is a File Preview for the first {arrayCreate.length} pages of the
+          document, if you wish to work with the full document please download
+          instead.
+        </Alert>
       )}
       {!errorState && (
-        <Box
-          sx={{
-            overflowY: "auto",
-            "& .react-pdf__Page__canvas": {
-              margin: "0 auto",
-              backgroundColor: "transparent",
-            },
-          }}
-        >
+        <div className="[&_canvas]:mx-auto [&_canvas]:!h-auto [&_canvas]:max-w-full">
           <Document
             file={path}
             onLoadSuccess={({ _pdfInfo }) => {
@@ -134,7 +95,7 @@ const PreviewPDF = ({
               />
             ))}
           </Document>
-        </Box>
+        </div>
       )}
     </Fragment>
   );

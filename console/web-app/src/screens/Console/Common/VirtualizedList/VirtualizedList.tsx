@@ -14,71 +14,51 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, ReactElement } from "react";
-import { FixedSizeList as List } from "react-window";
-import InfiniteLoader from "react-window-infinite-loader";
-import { AutoSizer } from "react-virtualized";
+import React, { ReactElement, useEffect, useRef, useState } from "react";
+import { FixedSizeList, ListChildComponentProps } from "react-window";
 
-interface IVirtualizedList {
-  rowRenderFunction: (index: number) => ReactElement | null;
+type RenderRow = (index: number) => ReactElement | null;
+
+interface VirtualizedListProps {
+  rowRenderFunction: RenderRow;
   totalItems: number;
-  defaultHeight?: number;
+  itemHeight: number;
 }
 
-let itemStatusMap: any = {};
-const LOADING = 1;
-const LOADED = 2;
+const Row = ({ index, style, data }: ListChildComponentProps<RenderRow>) => (
+  <div style={style}>{data(index)}</div>
+);
 
+// Fills its parent, which needs a height and "relative"
 const VirtualizedList = ({
   rowRenderFunction,
   totalItems,
-  defaultHeight,
-}: IVirtualizedList) => {
-  const isItemLoaded = (index: any) => !!itemStatusMap[index];
+  itemHeight,
+}: VirtualizedListProps) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>(0);
 
-  const loadMoreItems = (startIndex: number, stopIndex: number) => {
-    for (let index = startIndex; index <= stopIndex; index++) {
-      itemStatusMap[index] = LOADING;
-    }
-
-    for (let index = startIndex; index <= stopIndex; index++) {
-      itemStatusMap[index] = LOADED;
-    }
-  };
-
-  const RenderItemLine = ({ index, style }: any) => {
-    return <div style={style}>{rowRenderFunction(index)}</div>;
-  };
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      setHeight(entry.contentRect.height),
+    );
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <Fragment>
-      <InfiniteLoader
-        isItemLoaded={isItemLoaded}
-        loadMoreItems={loadMoreItems}
+    <div ref={box} className="absolute inset-0 overflow-hidden">
+      <FixedSizeList
+        className="[scrollbar-gutter:stable]"
+        itemSize={itemHeight}
+        height={height}
+        width="100%"
         itemCount={totalItems}
+        itemData={rowRenderFunction}
       >
-        {({ onItemsRendered, ref }) => (
-          // @ts-ignore
-          <AutoSizer>
-            {({ width, height }) => {
-              return (
-                <List
-                  itemSize={defaultHeight || 220}
-                  height={height}
-                  itemCount={totalItems}
-                  width={width}
-                  ref={ref}
-                  onItemsRendered={onItemsRendered}
-                  className={"bucketsListing"}
-                >
-                  {RenderItemLine}
-                </List>
-              );
-            }}
-          </AutoSizer>
-        )}
-      </InfiniteLoader>
-    </Fragment>
+        {Row}
+      </FixedSizeList>
+    </div>
   );
 };
 

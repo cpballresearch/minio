@@ -17,8 +17,7 @@
 import React, { Fragment, useEffect } from "react";
 import { IAM_SCOPES } from "../../../common/SecureComponent/permissions";
 import { SecureComponent } from "../../../common/SecureComponent";
-import { Grid } from "mds";
-import AutoColorIcon from "../Common/Components/AutoColorIcon";
+import Brand from "../../../common/Brand";
 import { useSelector } from "react-redux";
 import { selFeatures } from "../consoleSlice";
 import SearchBox from "../Common/SearchBox";
@@ -92,27 +91,11 @@ const OBHeader = ({ bucketName }: IOBHeader) => {
           middleComponent={searchBar}
         />
       ) : (
-        <Grid
-          container
-          sx={{
-            padding: "20px 32px 0",
-          }}
-        >
-          <Grid>
-            <AutoColorIcon marginRight={30} marginTop={10} />
-          </Grid>
-          <Grid
-            item
-            xs
-            sx={{
-              display: "flex",
-              gap: 10,
-            }}
-          >
-            {searchBar}
-            <ObjectManagerButton />
-          </Grid>
-        </Grid>
+        <header className="flex shrink-0 items-center gap-4 px-page pt-5">
+          <Brand />
+          <div className="min-w-0 flex-1">{searchBar}</div>
+          <ObjectManagerButton />
+        </header>
       )}
     </Fragment>
   );

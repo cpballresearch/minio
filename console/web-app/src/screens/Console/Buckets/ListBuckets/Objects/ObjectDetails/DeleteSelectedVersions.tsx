@@ -14,16 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
-import ConfirmDialog from "../../../../Common/ModalWrapper/ConfirmDialog";
-import { ConfirmDeleteIcon, Switch } from "mds";
-import { setErrorSnackMessage } from "../../../../../../systemSlice";
-import { AppState, useAppDispatch } from "../../../../../../store";
-import { hasPermission } from "../../../../../../common/SecureComponent";
-import { IAM_SCOPES } from "../../../../../../common/SecureComponent/permissions";
-import { useSelector } from "react-redux";
+import React, { useState } from "react";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
+import { errorText, errorToHandler } from "api/errors";
+import { ConfirmDialog } from "../../../../../../components/ui/dialog";
+import BypassGovernance from "../ListObjects/BypassGovernance";
 
 interface IDeleteSelectedVersionsProps {
   closeDeleteModalAndRefresh: (refresh: boolean) => void;
@@ -33,111 +28,66 @@ interface IDeleteSelectedVersionsProps {
   selectedBucket: string;
 }
 
-const DeleteObject = ({
+const DeleteSelectedVersions = ({
   closeDeleteModalAndRefresh,
   deleteOpen,
   selectedBucket,
   selectedVersions,
   selectedObject,
 }: IDeleteSelectedVersionsProps) => {
-  const dispatch = useAppDispatch();
   const [deleteLoading, setDeleteLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
   const [bypassGovernance, setBypassGovernance] = useState<boolean>(false);
 
-  const retentionConfig = useSelector(
-    (state: AppState) => state.objectBrowser.retentionConfig,
-  );
-
-  const canBypass =
-    hasPermission(
-      [selectedBucket],
-      [IAM_SCOPES.S3_BYPASS_GOVERNANCE_RETENTION],
-    ) && retentionConfig?.mode === "governance";
-
-  const onClose = () => closeDeleteModalAndRefresh(false);
   const onConfirmDelete = () => {
+    setError("");
     setDeleteLoading(true);
+    api.buckets
+      .deleteMultipleObjects(
+        selectedBucket,
+        selectedVersions.map((versionID) => ({
+          path: selectedObject,
+          versionID,
+          recursive: false,
+        })),
+        { all_versions: false, bypass: bypassGovernance },
+        { format: "json" }, // keeps the server error message
+      )
+      .then(() => closeDeleteModalAndRefresh(true))
+      .catch((err) => {
+        setError(errorText(errorToHandler(err.error)));
+        setDeleteLoading(false);
+      });
   };
 
-  useEffect(() => {
-    if (deleteLoading) {
-      const selectedObjectsRequest = selectedVersions.map((versionID) => {
-        return {
-          path: selectedObject,
-          versionID: versionID,
-          recursive: false,
-        };
-      });
-
-      if (selectedObjectsRequest.length > 0) {
-        api.buckets
-          .deleteMultipleObjects(selectedBucket, selectedObjectsRequest, {
-            all_versions: false,
-            bypass: bypassGovernance,
-          })
-          .then(() => {
-            setDeleteLoading(false);
-            closeDeleteModalAndRefresh(true);
-          })
-          .catch((err) => {
-            dispatch(setErrorSnackMessage(errorToHandler(err.error)));
-            setDeleteLoading(false);
-          });
-      }
-    }
-  }, [
-    deleteLoading,
-    closeDeleteModalAndRefresh,
-    selectedBucket,
-    selectedObject,
-    selectedVersions,
-    bypassGovernance,
-    dispatch,
-  ]);
-
-  if (!selectedVersions) {
+  if (!deleteOpen) {
     return null;
   }
 
   return (
     <ConfirmDialog
-      title={`Delete Selected Versions`}
-      confirmText={"Delete"}
-      isOpen={deleteOpen}
-      titleIcon={<ConfirmDeleteIcon />}
-      isLoading={deleteLoading}
+      title="Delete Selected Versions"
+      confirmLabel="Delete"
+      busy={deleteLoading}
+      error={error}
       onConfirm={onConfirmDelete}
-      onClose={onClose}
-      confirmationContent={
-        <Fragment>
-          Are you sure you want to delete the selected {selectedVersions.length}{" "}
-          versions for <strong>{selectedObject}</strong>?
-          {canBypass && (
-            <Fragment>
-              <div
-                style={{
-                  marginTop: 10,
-                }}
-              >
-                <Switch
-                  label={"Bypass Governance Mode"}
-                  indicatorLabels={["Yes", "No"]}
-                  checked={bypassGovernance}
-                  value={"bypass_governance"}
-                  id="bypass_governance"
-                  name="bypass_governance"
-                  onChange={(e) => {
-                    setBypassGovernance(!bypassGovernance);
-                  }}
-                  description=""
-                />
-              </div>
-            </Fragment>
-          )}
-        </Fragment>
-      }
-    />
+      onClose={() => closeDeleteModalAndRefresh(false)}
+    >
+      <p>
+        Are you sure you want to delete the selected {selectedVersions.length}{" "}
+        version{selectedVersions.length === 1 ? "" : "s"} for{" "}
+        <strong className="text-foreground [overflow-wrap:anywhere]">
+          {selectedObject}
+        </strong>
+        ?
+      </p>
+      <BypassGovernance
+        bucketName={selectedBucket}
+        checked={bypassGovernance}
+        onChange={setBypassGovernance}
+      />
+    </ConfirmDialog>
   );
 };
 
-export default DeleteObject;
+export default DeleteSelectedVersions;

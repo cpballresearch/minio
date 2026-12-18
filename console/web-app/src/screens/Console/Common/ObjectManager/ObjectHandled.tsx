@@ -14,243 +14,109 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment } from "react";
-import { IFileItem } from "../../ObjectBrowser/types";
-import ProgressBarWrapper from "../ProgressBarWrapper/ProgressBarWrapper";
+import React from "react";
 import {
-  Box,
-  CancelledIcon,
-  DisabledIcon,
-  DownloadStatIcon,
-  EnabledIcon,
-  UploadStatIcon,
-  Tooltip,
-} from "mds";
-import clsx from "clsx";
+  Ban,
+  CircleAlert,
+  CircleCheck,
+  Download,
+  Upload,
+  X,
+} from "lucide-react";
+import { IFileItem } from "../../ObjectBrowser/types";
 import { callForObjectID } from "../../ObjectBrowser/transferManager";
-import styled from "styled-components";
-import get from "lodash/get";
+import { Button } from "../../../../components/ui/button";
+import { cn } from "../../../../components/ui/cn";
+import { Progress } from "../../../../components/ui/progress";
 
 interface IObjectHandled {
   objectToDisplay: IFileItem;
   deleteFromList: (instanceID: string) => void;
 }
 
-const ObjectHandledCloseButton = styled.button(({ theme }) => ({
-  backgroundColor: "transparent",
-  border: 0,
-  right: 0,
-  top: 5,
-  marginTop: 15,
-  position: "absolute",
-  cursor: "pointer",
-  "& .closeIcon": {
-    backgroundColor: get(theme, "buttons.regular.hover.background", "#E6EAEB"),
-    display: "block",
-    width: 18,
-    height: 18,
-    borderRadius: "100%",
-    "&:hover": {
-      backgroundColor: get(theme, "mutedText", "#E9EDEE"),
-    },
-    "&::before": {
-      width: 1,
-      height: 9,
-      top: "50%",
-      content: "' '",
-      position: "absolute",
-      transform: "translate(-50%, -50%) rotate(45deg)",
-      borderLeft: `${get(theme, "fontColor", "#000")} 2px solid`,
-    },
-    "&::after": {
-      width: 1,
-      height: 9,
-      top: "50%",
-      content: "' '",
-      position: "absolute",
-      transform: "translate(-50%, -50%) rotate(-45deg)",
-      borderLeft: `${get(theme, "fontColor", "#000")} 2px solid`,
-    },
-  },
-}));
-
-const ObjectInformation = styled.div(({ theme }) => ({
-  display: "flex",
-  alignItems: "center",
-  width: "100%",
-  "span.headItem": {
-    fontSize: 14,
-    fontWeight: "bold",
-    width: 270,
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-  },
-  "& .iconContainer": {
-    paddingTop: 5,
-    marginRight: 5,
-    "& svg": {
-      width: 16,
-      height: 16,
-    },
-  },
-  "& .completedSuccess": {
-    color: get(theme, "signalColors.good", "#4CCB92"),
-  },
-  "& .inProgress": {
-    color: get(theme, "signalColors.main", "#2781B0"),
-  },
-  "& .completedError": {
-    color: get(theme, "signalColors.danger", "#C83B51"),
-  },
-  "& .cancelledAction": {
-    color: get(theme, "signalColors.warning", "#FFBD62"),
-  },
-}));
+const statusOf = (item: IFileItem) => {
+  const name = item.type === "download" ? "Download" : "Upload";
+  if (item.cancelled) {
+    return { text: "Cancelled", icon: Ban, color: "text-foreground-muted" };
+  }
+  if (item.failed) {
+    return {
+      text: `Error: ${item.errorMessage || "unknown"}`,
+      icon: CircleAlert,
+      color: "text-danger",
+    };
+  }
+  if (item.done) {
+    return {
+      text: `${name} finished`,
+      icon: CircleCheck,
+      color: "text-success",
+    };
+  }
+  return {
+    text: item.waitingForFile
+      ? `${name} is starting`
+      : `${Math.round(item.percentage)}%`,
+    icon: item.type === "download" ? Download : Upload,
+    color: "text-primary",
+  };
+};
 
 const ObjectHandled = ({ objectToDisplay, deleteFromList }: IObjectHandled) => {
-  const prefix = `${objectToDisplay.prefix}`;
+  const item = objectToDisplay;
+  const name = `${item.prefix}`;
+  const { text, icon: Icon, color } = statusOf(item);
+  const waiting = item.waitingForFile && !item.done && !item.cancelled;
+  const finished = item.done && !item.failed && !item.cancelled;
+
   return (
-    <Fragment>
-      <Box
-        sx={{
-          borderBottom: "#E2E2E2 1px solid",
-          padding: "15px 5px",
-          margin: "0 30px",
-          position: "relative",
-          "& .showOnHover": {
-            opacity: 1,
-            transitionDuration: "0.2s",
-          },
-          "&:hover": {
-            "& .showOnHover": {
-              opacity: 1,
-            },
-          },
-        }}
-        className={objectToDisplay.percentage !== 100 ? "inProgress" : ""}
-      >
-        <Box
-          sx={{
-            "& .closeButton": {
-              backgroundColor: "transparent",
-              border: 0,
-              right: 0,
-              top: 5,
-              marginTop: 15,
-              position: "absolute",
-            },
-          }}
-        >
-          <ObjectHandledCloseButton
-            onClick={() => {
-              if (!objectToDisplay.done) {
-                const call = callForObjectID(objectToDisplay.ID);
-                if (call) {
-                  call.abort();
-                }
-              } else {
-                deleteFromList(objectToDisplay.instanceID);
-              }
-            }}
-            className={`closeButton hideOnProgress`}
-          >
-            <span className={"closeIcon"} />
-          </ObjectHandledCloseButton>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <Box
-            sx={{
-              width: 295,
-              "& .bucketName": {
-                fontSize: 12,
-              },
-            }}
-          >
-            <Tooltip tooltip={prefix} placement="top">
-              <ObjectInformation>
-                <span
-                  className={clsx("iconContainer", {
-                    inProgress:
-                      !objectToDisplay.done &&
-                      !objectToDisplay.failed &&
-                      !objectToDisplay.cancelled,
-                    completedSuccess:
-                      objectToDisplay.done &&
-                      !objectToDisplay.failed &&
-                      !objectToDisplay.cancelled,
-                    completedError: objectToDisplay.failed,
-                    cancelledAction: objectToDisplay.cancelled,
-                  })}
-                >
-                  {objectToDisplay.cancelled ? (
-                    <CancelledIcon />
-                  ) : (
-                    <Fragment>
-                      {objectToDisplay.failed ? (
-                        <DisabledIcon />
-                      ) : (
-                        <Fragment>
-                          {objectToDisplay.done ? (
-                            <EnabledIcon />
-                          ) : (
-                            <Fragment>
-                              {objectToDisplay.type === "download" ? (
-                                <DownloadStatIcon />
-                              ) : (
-                                <UploadStatIcon />
-                              )}
-                            </Fragment>
-                          )}
-                        </Fragment>
-                      )}
-                    </Fragment>
-                  )}
-                </span>
-                <span
-                  className={`headItem ${
-                    objectToDisplay.failed ? "completedError" : ""
-                  }`}
-                >
-                  {prefix}
-                </span>
-              </ObjectInformation>
-            </Tooltip>
-            <Box className={"muted bucketName"}>
-              <strong>Bucket: </strong>
-              {objectToDisplay.bucketName}
-            </Box>
-          </Box>
-        </Box>
-        <Box
-          sx={{
-            marginTop: 5,
-          }}
-        >
-          {objectToDisplay.waitingForFile ? (
-            <ProgressBarWrapper indeterminate value={0} ready={false} />
-          ) : (
-            <ProgressBarWrapper
-              value={objectToDisplay.percentage}
-              ready={objectToDisplay.done}
-              error={objectToDisplay.failed}
-              cancelled={objectToDisplay.cancelled}
-              withLabel
-              notificationLabel={
-                objectToDisplay.errorMessage !== ""
-                  ? objectToDisplay.errorMessage
-                  : ""
-              }
-            />
+    <div className="flex h-full items-start gap-3 border-b py-3 pl-4 pr-1">
+      <Icon aria-hidden className={cn("mt-0.5 h-4 w-4", color)} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium" title={name}>
+          {name}
+        </p>
+        <p className="truncate text-xs text-foreground-muted">
+          Bucket: {item.bucketName}
+        </p>
+        <p
+          title={text}
+          className={cn(
+            "truncate text-xs text-foreground-muted",
+            item.failed && color,
           )}
-        </Box>
-      </Box>
-    </Fragment>
+        >
+          {text}
+        </p>
+        <Progress
+          className="mt-1.5"
+          label={`Progress of ${name}`}
+          value={waiting ? undefined : finished ? 100 : item.percentage}
+          variant={
+            item.failed && !item.cancelled
+              ? "danger"
+              : finished
+                ? "success"
+                : "primary"
+          }
+        />
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        icon={X}
+        aria-label={
+          item.done ? `Remove ${name} from the list` : `Cancel ${name}`
+        }
+        onClick={() => {
+          if (!item.done) {
+            callForObjectID(item.ID)?.abort();
+          } else {
+            deleteFromList(item.instanceID);
+          }
+        }}
+      />
+    </div>
   );
 };
 

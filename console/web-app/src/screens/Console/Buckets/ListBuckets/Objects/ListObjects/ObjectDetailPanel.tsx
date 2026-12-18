@@ -17,23 +17,12 @@
 import React, { Fragment, useEffect, useState } from "react";
 import get from "lodash/get";
 import { useSelector } from "react-redux";
-import {
-  ActionsList,
-  Box,
-  Button,
-  DeleteIcon,
-  DownloadIcon,
-  Grid,
-  Loader,
-  MetadataIcon,
-  ObjectInfoIcon,
-  PreviewIcon,
-  ShareIcon,
-  SimpleHeader,
-  TagsIcon,
-  VersionsIcon,
-} from "mds";
+import { Download, Eye, Layers, Share2, Tag, Trash2 } from "lucide-react";
+import { Alert } from "../../../../../../components/ui/alert";
+import { Button } from "../../../../../../components/ui/button";
+import { ListSkeleton } from "../../../../../../components/ui/states";
 import { api } from "api";
+import { errorToHandler } from "api/errors";
 import { downloadObject } from "../../../../ObjectBrowser/utils";
 import { BucketObject, BucketVersioningResponse } from "api/consoleApi";
 import { AllowedPreviews, previewObjectType } from "../utils";
@@ -41,31 +30,30 @@ import {
   niceBytes,
   niceBytesInt,
   niceDaysInt,
+  safeDecodeURIComponent,
 } from "../../../../../../common/utils";
 import {
   IAM_SCOPES,
   permissionTooltipHelper,
 } from "../../../../../../common/SecureComponent/permissions";
 import { AppState, useAppDispatch } from "../../../../../../store";
-import {
-  hasPermission,
-  SecureComponent,
-} from "../../../../../../common/SecureComponent";
+import { hasPermission } from "../../../../../../common/SecureComponent";
 import { selDistSet } from "../../../../../../systemSlice";
 import {
   setLoadingObjectInfo,
   setLoadingVersions,
+  setLongFileOpen,
   setSelectedVersion,
   setVersionsModeEnabled,
 } from "../../../../ObjectBrowser/objectBrowserSlice";
-import { displayFileIconName } from "./utils";
+import ActionsList from "./ActionsList";
+import DetailList from "./DetailList";
+import { FileIcon } from "./utils";
 import PreviewFileModal from "../Preview/PreviewFileModal";
-import ObjectMetaData from "../ObjectDetails/ObjectMetaData";
 import ShareFile from "../ObjectDetails/ShareFile";
 import DeleteObject from "../ListObjects/DeleteObject";
 import TagsModal from "../ObjectDetails/TagsModal";
 import RenameLongFileName from "../../../../ObjectBrowser/RenameLongFilename";
-import TooltipWrapper from "../../../../Common/TooltipWrapper/TooltipWrapper";
 
 const emptyFile: BucketObject = {
   is_latest: true,
@@ -105,6 +93,11 @@ const ObjectDetailPanel = ({
     (state: AppState) => state.objectBrowser.loadingObjectInfo,
   );
 
+  const longFileOpen = useSelector(
+    (state: AppState) => state.objectBrowser.longFileOpen,
+  );
+
+  const [loadError, setLoadError] = useState<string>("");
   const [shareFileModalOpen, setShareFileModalOpen] = useState<boolean>(false);
   const [tagModalOpen, setTagModalOpen] = useState<boolean>(false);
   const [actualInfo, setActualInfo] = useState<BucketObject | null>(null);
@@ -116,7 +109,6 @@ const ObjectDetailPanel = ({
   const [totalVersionsSize, setTotalVersionsSize] = useState<number>(0);
   const [moreVersionsThanLimit, setMoreVersionsThanLimit] =
     useState<boolean>(false);
-  const [longFileOpen, setLongFileOpen] = useState<boolean>(false);
   const [metaData, setMetaData] = useState<any | null>(null);
   const [loadMetadata, setLoadingMetadata] = useState<boolean>(false);
 
@@ -160,6 +152,7 @@ const ObjectDetailPanel = ({
         })
         .then((res) => {
           const result: BucketObject[] = res.data.objects || [];
+          setLoadError(result.length ? "" : "This file was not found.");
           if (distributedSetup) {
             setMoreVersionsThanLimit(result.length > 20);
             result.splice(20);
@@ -181,10 +174,10 @@ const ObjectDetailPanel = ({
           } else {
             const resInfo = result[0];
 
-            setActualInfo(resInfo);
+            setActualInfo(resInfo || null);
             setVersions([]);
 
-            if (!resInfo.is_delete_marker) {
+            if (resInfo && !resInfo.is_delete_marker) {
               setLoadingMetadata(true);
             }
           }
@@ -192,7 +185,11 @@ const ObjectDetailPanel = ({
           dispatch(setLoadingObjectInfo(false));
         })
         .catch((err) => {
-          console.error("Error loading object details", err.error);
+          setActualInfo(null);
+          setLoadError(
+            errorToHandler(err.error).errorMessage ||
+              "Could not load the file details.",
+          );
           dispatch(setLoadingObjectInfo(false));
         });
     }
@@ -225,12 +222,6 @@ const ObjectDetailPanel = ({
     }
   }, [bucketName, internalPaths, loadMetadata, actualInfo?.version_id]);
 
-  let tagKeys: string[] = [];
-
-  if (actualInfo && actualInfo.tags) {
-    tagKeys = Object.keys(actualInfo.tags);
-  }
-
   const shareObject = () => {
     setShareFileModalOpen(true);
   };
@@ -241,7 +232,7 @@ const ObjectDetailPanel = ({
   };
 
   const closeFileOpen = () => {
-    setLongFileOpen(false);
+    dispatch(setLongFileOpen(false));
   };
 
   const closeDeleteModal = (closeAndReload: boolean) => {
@@ -263,18 +254,33 @@ const ObjectDetailPanel = ({
     }
   };
 
-  const loaderForContainer = (
-    <div style={{ textAlign: "center", marginTop: 35 }}>
-      <Loader />
-    </div>
-  );
+  if (loadingObjectInfo) {
+    return (
+      <div className="p-4 pt-14">
+        <ListSkeleton label="Loading file details" />
+      </div>
+    );
+  }
 
   if (!actualInfo) {
-    if (loadingObjectInfo) {
-      return loaderForContainer;
-    }
-
-    return null;
+    return loadError ? (
+      <div className="p-4 pt-14">
+        <Alert
+          variant="danger"
+          title="Could not load the file details"
+          action={
+            <Button
+              variant="outline"
+              onClick={() => dispatch(setLoadingObjectInfo(true))}
+            >
+              Try again
+            </Button>
+          }
+        >
+          {loadError}
+        </Alert>
+      </div>
+    ) : null;
   }
 
   const objectName =
@@ -309,6 +315,17 @@ const ObjectDetailPanel = ({
 
   let objectType: AllowedPreviews = previewObjectType(metaData, currentItem);
 
+  const calculateLastModifyTime = (lastModified: string) => {
+    const currentTime = new Date();
+    const modifiedTime = new Date(lastModified);
+
+    const difTime = currentTime.getTime() - modifiedTime.getTime();
+
+    const formatTime = niceDaysInt(difTime, "ms");
+
+    return formatTime.trim() !== "" ? `${formatTime} ago` : "Just now";
+  };
+
   const multiActionButtons = [
     {
       action: () => {
@@ -316,7 +333,7 @@ const ObjectDetailPanel = ({
       },
       label: "Download",
       disabled: !!actualInfo.is_delete_marker || !canGetObject,
-      icon: <DownloadIcon />,
+      icon: Download,
       tooltip: canGetObject
         ? "Download this Object"
         : permissionTooltipHelper(
@@ -330,7 +347,7 @@ const ObjectDetailPanel = ({
       },
       label: "Share",
       disabled: !!actualInfo.is_delete_marker || !canGetObject,
-      icon: <ShareIcon />,
+      icon: Share2,
       tooltip: canGetObject
         ? "Share this File"
         : permissionTooltipHelper(
@@ -346,7 +363,7 @@ const ObjectDetailPanel = ({
       disabled:
         !!actualInfo.is_delete_marker ||
         (objectType === "none" && !canGetObject),
-      icon: <PreviewIcon />,
+      icon: Eye,
       tooltip: canGetObject
         ? "Preview this File"
         : permissionTooltipHelper(
@@ -361,7 +378,7 @@ const ObjectDetailPanel = ({
       label: "Tags",
       disabled:
         !!actualInfo.is_delete_marker || selectedVersion !== "" || !canSetTags,
-      icon: <TagsIcon />,
+      icon: Tag,
       tooltip: canSetTags
         ? "Change Tags for this File"
         : permissionTooltipHelper(
@@ -384,7 +401,7 @@ const ObjectDetailPanel = ({
         );
       },
       label: versionsMode ? "Hide Object Versions" : "Display Object Versions",
-      icon: <VersionsIcon />,
+      icon: Layers,
       disabled:
         !distributedSetup ||
         !(actualInfo.version_id && actualInfo.version_id !== "null") ||
@@ -406,16 +423,57 @@ const ObjectDetailPanel = ({
     },
   ];
 
-  const calculateLastModifyTime = (lastModified: string) => {
-    const currentTime = new Date();
-    const modifiedTime = new Date(lastModified);
+  const versioned = !!actualInfo.version_id && actualInfo.version_id !== "null";
+  const more = moreVersionsThanLimit ? "+" : "";
+  const tags = Object.entries(actualInfo.tags || {});
+  const canSee = (scope: string) =>
+    hasPermission(bucketName, [scope, IAM_SCOPES.S3_GET_ACTIONS]);
 
-    const difTime = currentTime.getTime() - modifiedTime.getTime();
-
-    const formatTime = niceDaysInt(difTime, "ms");
-
-    return formatTime.trim() !== "" ? `${formatTime} ago` : "Just now";
-  };
+  const info: [string, React.ReactNode][] = [
+    ["Name", objectName],
+    ...(selectedVersion
+      ? [["Version ID", selectedVersion] as [string, string]]
+      : []),
+    ["Size", niceBytes(`${actualInfo.size || "0"}`)],
+    ...(versioned && !selectedVersion
+      ? [
+          [
+            "Versions",
+            `${versions.length}${more} version${
+              versions.length !== 1 ? "s" : ""
+            }, ${niceBytesInt(totalVersionsSize)}${more}`,
+          ] as [string, string],
+        ]
+      : []),
+    ...(!selectedVersion
+      ? [
+          [
+            "Last Modified",
+            calculateLastModifyTime(actualInfo.last_modified || ""),
+          ] as [string, string],
+        ]
+      : []),
+    ["ETAG", actualInfo.etag || "N/A"],
+    ["Tags", tags.map(([key, value]) => `${key}:${value}`).join(", ") || "N/A"],
+    ...(canSee(IAM_SCOPES.S3_GET_OBJECT_LEGAL_HOLD)
+      ? [
+          ["Legal Hold", actualInfo.legal_hold_status ? "On" : "Off"] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(canSee(IAM_SCOPES.S3_GET_OBJECT_RETENTION)
+      ? [
+          [
+            "Retention Policy",
+            <span className="capitalize">
+              {actualInfo.retention_mode?.toLowerCase() || "None"}
+            </span>,
+          ] as [string, React.ReactNode],
+        ]
+      : []),
+  ];
 
   return (
     <Fragment>
@@ -466,207 +524,49 @@ const ObjectDetailPanel = ({
         />
       )}
 
-      {loadingObjectInfo ? (
-        <Fragment>{loaderForContainer}</Fragment>
-      ) : (
-        <Box
-          sx={{
-            "& .ObjectDetailsTitle": {
-              display: "flex",
-              alignItems: "center",
-              "& .min-icon": {
-                width: 26,
-                height: 26,
-                minWidth: 26,
-                minHeight: 26,
-              },
-            },
-            "& .objectNameContainer": {
-              whiteSpace: "nowrap",
-              textOverflow: "ellipsis",
-              overflow: "hidden",
-              alignItems: "center",
-              marginLeft: 10,
-            },
-            "& .capitalizeFirst": {
-              textTransform: "capitalize",
-            },
-            "& .detailContainer": {
-              padding: "0 22px",
-              marginBottom: 10,
-              fontSize: 14,
-            },
-          }}
+      <ActionsList
+        title={
+          <>
+            <FileIcon name={objectName || ""} />
+            <span className="min-w-0 truncate" title={objectName}>
+              {objectName}
+            </span>
+          </>
+        }
+        items={multiActionButtons}
+      />
+      <div className="px-4 pb-4">
+        <Button
+          id="delete-element-click"
+          variant="outline"
+          icon={Trash2}
+          onClick={() => setDeleteOpen(true)}
+          disabled={
+            !canDelete ||
+            (selectedVersion === "" && actualInfo.is_delete_marker)
+          }
+          tooltip={
+            canDelete
+              ? undefined
+              : permissionTooltipHelper(
+                  [IAM_SCOPES.S3_DELETE_OBJECT, IAM_SCOPES.S3_DELETE_ACTIONS],
+                  "delete this object",
+                )
+          }
+          className="w-full text-danger"
         >
-          <ActionsList
-            title={
-              <div className={"ObjectDetailsTitle"}>
-                {displayFileIconName(objectName || "", true)}
-                <span className={"objectNameContainer"}>{objectName}</span>
-              </div>
-            }
-            items={multiActionButtons}
-          />
-          <TooltipWrapper
-            tooltip={
-              canDelete
-                ? ""
-                : permissionTooltipHelper(
-                    [IAM_SCOPES.S3_DELETE_OBJECT, IAM_SCOPES.S3_DELETE_ACTIONS],
-                    "delete this object",
-                  )
-            }
-          >
-            <Grid
-              item
-              xs={12}
-              sx={{ justifyContent: "center", display: "flex" }}
-            >
-              <SecureComponent
-                resource={[
-                  bucketName,
-                  currentItem,
-                  [bucketName, actualInfo.name].join("/"),
-                ]}
-                scopes={[
-                  IAM_SCOPES.S3_DELETE_OBJECT,
-                  IAM_SCOPES.S3_DELETE_ACTIONS,
-                ]}
-                errorProps={{ disabled: true }}
-              >
-                <Button
-                  id={"delete-element-click"}
-                  icon={<DeleteIcon />}
-                  iconLocation={"start"}
-                  fullWidth
-                  variant={"secondary"}
-                  onClick={() => {
-                    setDeleteOpen(true);
-                  }}
-                  disabled={
-                    selectedVersion === "" && actualInfo.is_delete_marker
-                  }
-                  sx={{
-                    width: "calc(100% - 44px)",
-                    margin: "8px 0",
-                  }}
-                  label={`Delete${selectedVersion !== "" ? " version" : ""}`}
-                />
-              </SecureComponent>
-            </Grid>
-          </TooltipWrapper>
-          <SimpleHeader icon={<ObjectInfoIcon />} label={"Object Info"} />
-          <Box className={"detailContainer"}>
-            <strong>Name:</strong>
-            <br />
-            <div style={{ overflowWrap: "break-word" }}>{objectName}</div>
-          </Box>
-          {selectedVersion !== "" && (
-            <Box className={"detailContainer"}>
-              <strong>Version ID:</strong>
-              <br />
-              {selectedVersion}
-            </Box>
-          )}
-          <Box className={"detailContainer"}>
-            <strong>Size:</strong>
-            <br />
-            {niceBytes(`${actualInfo.size || "0"}`)}
-          </Box>
-          {actualInfo.version_id &&
-            actualInfo.version_id !== "null" &&
-            selectedVersion === "" && (
-              <Box className={"detailContainer"}>
-                <strong>Versions:</strong>
-                <br />
-                {versions.length}
-                {moreVersionsThanLimit ? "+" : ""} version
-                {versions.length !== 1 ? "s" : ""},{" "}
-                {niceBytesInt(totalVersionsSize)}
-                {moreVersionsThanLimit ? "+" : ""}
-              </Box>
-            )}
-          {selectedVersion === "" && (
-            <Box className={"detailContainer"}>
-              <strong>Last Modified:</strong>
-              <br />
-              {calculateLastModifyTime(actualInfo.last_modified || "")}
-            </Box>
-          )}
-          <Box className={"detailContainer"}>
-            <strong>ETAG:</strong>
-            <br />
-            {actualInfo.etag || "N/A"}
-          </Box>
-          <Box className={"detailContainer"}>
-            <strong>Tags:</strong>
-            <br />
-            {tagKeys.length === 0
-              ? "N/A"
-              : tagKeys.map((tagKey, index) => {
-                  return (
-                    <span key={`key-vs-${index.toString()}`}>
-                      {tagKey}:{get(actualInfo, `tags.${tagKey}`, "")}
-                      {index < tagKeys.length - 1 ? ", " : ""}
-                    </span>
-                  );
-                })}
-          </Box>
-          <Box className={"detailContainer"}>
-            <SecureComponent
-              scopes={[
-                IAM_SCOPES.S3_GET_OBJECT_LEGAL_HOLD,
-                IAM_SCOPES.S3_GET_ACTIONS,
-              ]}
-              resource={bucketName}
-            >
-              <Fragment>
-                <strong>Legal Hold:</strong>
-                <br />
-                {actualInfo.legal_hold_status ? "On" : "Off"}
-              </Fragment>
-            </SecureComponent>
-          </Box>
-          <Box className={"detailContainer"}>
-            <SecureComponent
-              scopes={[
-                IAM_SCOPES.S3_GET_OBJECT_RETENTION,
-                IAM_SCOPES.S3_GET_ACTIONS,
-              ]}
-              resource={bucketName}
-            >
-              <Fragment>
-                <strong>Retention Policy:</strong>
-                <br />
-                <span className={"capitalizeFirst"}>
-                  {actualInfo.version_id && actualInfo.version_id !== "null" ? (
-                    <Fragment>
-                      {actualInfo.retention_mode
-                        ? actualInfo.retention_mode.toLowerCase()
-                        : "None"}
-                    </Fragment>
-                  ) : (
-                    <Fragment>
-                      {actualInfo.retention_mode
-                        ? actualInfo.retention_mode.toLowerCase()
-                        : "None"}
-                    </Fragment>
-                  )}
-                </span>
-              </Fragment>
-            </SecureComponent>
-          </Box>
-          {!actualInfo.is_delete_marker && (
-            <Fragment>
-              <SimpleHeader label={"Metadata"} icon={<MetadataIcon />} />
-              <Box className={"detailContainer"}>
-                {actualInfo && metaData ? (
-                  <ObjectMetaData metaData={metaData} />
-                ) : null}
-              </Box>
-            </Fragment>
-          )}
-        </Box>
+          Delete{selectedVersion !== "" ? " version" : ""}
+        </Button>
+      </div>
+      <DetailList title="Object Info" items={info} />
+      {!actualInfo.is_delete_marker && metaData && (
+        <DetailList
+          title="Metadata"
+          items={Object.entries(metaData).map(([key, value]) => [
+            key,
+            [value].flat().map(safeDecodeURIComponent).join(", "),
+          ])}
+        />
       )}
     </Fragment>
   );

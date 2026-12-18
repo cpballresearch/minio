@@ -16,7 +16,7 @@
 
 import React, { useEffect, useState } from "react";
 import { DateTime } from "luxon";
-import { Box, InputBox, InputLabel, LinkIcon } from "mds";
+import { Input } from "../../../../../components/ui/field";
 
 const DAY_SECONDS = 86400;
 const HOUR_SECONDS = 3600;
@@ -135,150 +135,46 @@ const DaysSelector = ({
     selectedMinutes,
   ]);
 
-  const extraStyles = {
-    "& .textBoxContainer": {
-      minWidth: 0,
+  const units = [
+    { label: "Days", max: 7, value: selectedDays, set: setSelectedDays },
+    { label: "Hours", max: 23, value: selectedHours, set: setSelectedHours },
+    {
+      label: "Minutes",
+      max: 59,
+      value: selectedMinutes,
+      set: setSelectedMinutes,
     },
-    "& input": {
-      textAlign: "center" as const,
-      paddingRight: 10,
-      paddingLeft: 10,
-      width: 40,
-    },
-  };
+  ];
 
   return (
-    <Box className={"inputItem"}>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          marginBottom: 5,
-        }}
-      >
-        <InputLabel htmlFor={id}>{label}</InputLabel>
-      </Box>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-evenly",
-          gap: 10,
-          "& .reverseInput": {
-            flexFlow: "row-reverse",
-            "& > label": {
-              fontWeight: 400,
-              marginLeft: 15,
-              marginRight: 25,
-            },
-          },
-        }}
-      >
-        <Box>
-          <InputBox
-            id={id}
-            className={`reverseInput removeArrows`}
+    <fieldset className="m-0 border-0 p-0">
+      <legend className="mb-2 font-medium">{label}</legend>
+      <div className="grid grid-cols-3 gap-3">
+        {units.map((unit) => (
+          <Input
+            key={unit.label}
+            id={`${id}-${unit.label.toLowerCase()}`}
             type="number"
             min="0"
-            max="7"
-            label="Days"
-            name={id}
-            onChange={(e) => {
-              setSelectedDays(parseInt(e.target.value));
-            }}
-            value={selectedDays.toString()}
-            sx={extraStyles}
-            noLabelMinWidth
+            max={unit.max}
+            label={unit.label}
+            aria-invalid={!validDate}
+            value={isNaN(unit.value) ? "" : unit.value}
+            onChange={(e) => unit.set(parseInt(e.target.value))}
           />
-        </Box>
-        <Box>
-          <InputBox
-            id={id}
-            className={`reverseInput removeArrows`}
-            type="number"
-            min="0"
-            max="23"
-            label="Hours"
-            name={id}
-            onChange={(e) => {
-              setSelectedHours(parseInt(e.target.value));
-            }}
-            value={selectedHours.toString()}
-            sx={extraStyles}
-            noLabelMinWidth
-          />
-        </Box>
-        <Box>
-          <InputBox
-            id={id}
-            className={`reverseInput removeArrows`}
-            type="number"
-            min="0"
-            max="59"
-            label="Minutes"
-            name={id}
-            onChange={(e) => {
-              setSelectedMinutes(parseInt(e.target.value));
-            }}
-            value={selectedMinutes.toString()}
-            sx={extraStyles}
-            noLabelMinWidth
-          />
-        </Box>
-      </Box>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-          marginTop: 25,
-          marginLeft: 10,
-          marginBottom: 15,
-          "& .validityText": {
-            fontSize: 14,
-            marginTop: 15,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            "@media (max-width: 900px)": {
-              flexFlow: "column",
-            },
-            "& > .min-icon": {
-              color: "#5E5E5E",
-              width: 15,
-              height: 15,
-              marginRight: 10,
-            },
-          },
-          "& .validTill": {
-            fontWeight: "bold",
-            marginLeft: 15,
-          },
-          "& .invalidDurationText": {
-            marginTop: 15,
-            display: "flex",
-            color: "red",
-            fontSize: 11,
-          },
-        }}
+        ))}
+      </div>
+      <p
+        aria-live="polite"
+        className={`mt-2 ${validDate ? "text-foreground-muted" : "text-danger"}`}
       >
-        {validDate && dateSelected ? (
-          <div className={"validityText"}>
-            <LinkIcon />
-            <div>{entity} will be available until:</div>{" "}
-            <div className={"validTill"}>
-              {DateTime.fromISO(dateSelected).toFormat(
-                "MM/dd/yyyy HH:mm:ss ZZZZ",
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className={"invalidDurationText"}>
-            Please select a valid duration.
-          </div>
-        )}
-      </Box>
-    </Box>
+        {validDate && dateSelected
+          ? `${entity} will be available until: ${DateTime.fromISO(
+              dateSelected,
+            ).toFormat("MM/dd/yyyy HH:mm:ss ZZZZ")}`
+          : "Please select a valid duration."}
+      </p>
+    </fieldset>
   );
 };
 

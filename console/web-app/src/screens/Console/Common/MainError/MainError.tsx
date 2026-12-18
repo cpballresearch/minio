@@ -14,60 +14,34 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { useCallback, useEffect, useState } from "react";
-import { Snackbar } from "mds";
+import React, { useCallback, useEffect } from "react";
 import { useSelector } from "react-redux";
-import get from "lodash/get";
 import { AppState, useAppDispatch } from "../../../../store";
-import {
-  setErrorSnackMessage,
-  setModalSnackMessage,
-} from "../../../../systemSlice";
+import { setErrorSnackMessage } from "../../../../systemSlice";
+import { Toast } from "../../../../components/ui/toast";
 
-interface IMainErrorProps {
-  isModal?: boolean;
-}
-
-const MainError = ({ isModal = false }: IMainErrorProps) => {
+const MainError = () => {
   const dispatch = useAppDispatch();
-  const snackBar = useSelector((state: AppState) => {
-    return isModal ? state.system.modalSnackBar : state.system.snackBar;
-  });
-  const [displayErrorMsg, setDisplayErrorMsg] = useState<boolean>(false);
+  const { message, detailedErrorMsg, type } = useSelector(
+    (state: AppState) => state.system.snackBar,
+  );
 
-  const closeErrorMessage = useCallback(() => {
-    setDisplayErrorMsg(false);
-  }, []);
+  const clear = useCallback(() => {
+    dispatch(setErrorSnackMessage({ detailedError: "", errorMessage: "" }));
+  }, [dispatch]);
 
-  useEffect(() => {
-    if (!displayErrorMsg) {
-      dispatch(setErrorSnackMessage({ detailedError: "", errorMessage: "" }));
-      dispatch(setModalSnackMessage(""));
-    }
-  }, [dispatch, displayErrorMsg]);
+  // Drop an error that is left from the page before
+  useEffect(clear, [clear]);
 
-  useEffect(() => {
-    if (snackBar.message !== "" && snackBar.type === "error") {
-      //Error message received, we trigger the animation
-      setDisplayErrorMsg(true);
-    }
-  }, [closeErrorMessage, snackBar.message, snackBar.type]);
-
-  const message = get(snackBar, "message", "");
-  const messageDetails = get(snackBar, "detailedErrorMsg", "");
-
-  if (snackBar.type !== "error" || message === "") {
+  if (type !== "error" || !message) {
     return null;
   }
-
   return (
-    <Snackbar
-      onClose={closeErrorMessage}
-      open={displayErrorMsg}
-      variant={"error"}
-      message={messageDetails ? messageDetails : `${message}.`}
-      autoHideDuration={10}
-      closeButton
+    <Toast
+      variant="danger"
+      message={detailedErrorMsg || `${message}.`}
+      seconds={10}
+      onClose={clear}
     />
   );
 };

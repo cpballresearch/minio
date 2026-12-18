@@ -34,6 +34,7 @@ export const downloadObject = (
   bucketName: string,
   internalPaths: string,
   object: BucketObject,
+  newFileName?: string, // the user already chose a name for a long one
 ) => {
   const identityDownload = encodeURIComponent(
     `${bucketName}-${object.name}-${new Date().getTime()}-${Math.random()}`,
@@ -41,7 +42,7 @@ export const downloadObject = (
 
   const isWinOs = getClientOS().toLowerCase().includes("win");
 
-  if ((object.name?.length || 0) > 200 && isWinOs) {
+  if (!newFileName && (object.name?.length || 0) > 200 && isWinOs) {
     dispatch(setLongFileOpen(true));
     return;
   }
@@ -53,7 +54,7 @@ export const downloadObject = (
     internalPaths,
     object.version_id,
     object.size || 0,
-    null,
+    newFileName || null,
     ID,
     (progress) => {
       dispatch(

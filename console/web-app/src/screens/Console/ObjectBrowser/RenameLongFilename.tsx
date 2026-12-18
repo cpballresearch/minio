@@ -15,12 +15,17 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { useState } from "react";
-import { Button, EditIcon, FormLayout, Grid, InputBox, Switch } from "mds";
-import { modalStyleUtils } from "../Common/FormComponents/common/styleLibrary";
-import { useAppDispatch } from "../../../store";
-import { downloadObject } from "./utils";
+import { Download } from "lucide-react";
 import { BucketObject } from "api/consoleApi";
-import ModalWrapper from "../Common/ModalWrapper/ModalWrapper";
+import { useAppDispatch } from "../../../store";
+import { Button } from "../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../components/ui/dialog";
+import { Input, Switch } from "../../../components/ui/field";
+import { downloadObject } from "./utils";
 
 interface IRenameLongFilename {
   open: boolean;
@@ -31,6 +36,8 @@ interface IRenameLongFilename {
   closeModal: () => void;
 }
 
+const MAX_LENGTH = 200;
+
 const RenameLongFileName = ({
   open,
   closeModal,
@@ -40,80 +47,76 @@ const RenameLongFileName = ({
   bucketName,
 }: IRenameLongFilename) => {
   const dispatch = useAppDispatch();
-
   const [newFileName, setNewFileName] = useState<string>(currentItem);
   const [acceptLongName, setAcceptLongName] = useState<boolean>(false);
 
-  const doDownload = (e: React.FormEvent<HTMLFormElement>) => {
+  const invalid =
+    !newFileName.trim() || (newFileName.length > MAX_LENGTH && !acceptLongName);
+
+  const doDownload = (e: React.FormEvent) => {
     e.preventDefault();
-    downloadObject(dispatch, bucketName, internalPaths, actualInfo);
+    downloadObject(
+      dispatch,
+      bucketName,
+      internalPaths,
+      actualInfo,
+      newFileName,
+    );
     closeModal();
   };
 
+  if (!open) {
+    return null;
+  }
+
   return (
-    <ModalWrapper
-      title={`Rename Download`}
-      modalOpen={open}
+    <Dialog
+      title="Rename Download"
+      description="The file you are trying to download has a long name. This can cause issues on Windows Systems by trimming the file name after download. We recommend to rename the file download."
       onClose={closeModal}
-      titleIcon={<EditIcon />}
     >
-      <div>
-        The file you are trying to download has a long name.
-        <br />
-        This can cause issues on Windows Systems by trimming the file name after
-        download.
-        <br />
-        <br /> We recommend to rename the file download
-      </div>
-      <form
-        noValidate
-        autoComplete="off"
-        onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-          doDownload(e);
-        }}
-      >
-        <FormLayout withBorders={false} containerPadding={false}>
-          <InputBox
+      <form noValidate onSubmit={doDownload} className="contents">
+        <DialogBody>
+          <Input
             id="download-filename"
-            name="download-filename"
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              setNewFileName(event.target.value);
-            }}
-            label=""
-            type={"text"}
+            label="File name"
+            autoComplete="off"
             value={newFileName}
+            disabled={acceptLongName}
             error={
-              newFileName.length > 200 && !acceptLongName
+              newFileName.length > MAX_LENGTH && !acceptLongName
                 ? "Filename should be less than 200 characters long."
                 : ""
             }
+            onChange={(e) => setNewFileName(e.target.value)}
           />
           <Switch
-            value="acceptLongName"
             id="acceptLongName"
-            name="acceptLongName"
+            label="Use Original Name"
             checked={acceptLongName}
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              setAcceptLongName(event.target.checked);
-              if (event.target.checked) {
+            onChange={(checked) => {
+              setAcceptLongName(checked);
+              if (checked) {
                 setNewFileName(currentItem);
               }
             }}
-            label={"Use Original Name"}
           />
-          <Grid item xs={12} sx={modalStyleUtils.modalButtonBar}>
-            <Button
-              id={"download-file"}
-              type="submit"
-              variant="callAction"
-              color="primary"
-              disabled={newFileName.length > 200 && !acceptLongName}
-              label={"Download File"}
-            />
-          </Grid>
-        </FormLayout>
+        </DialogBody>
+        <DialogFooter>
+          <Button id="cancel" variant="outline" onClick={closeModal}>
+            Cancel
+          </Button>
+          <Button
+            id="download-file"
+            type="submit"
+            icon={Download}
+            disabled={invalid}
+          >
+            Download File
+          </Button>
+        </DialogFooter>
       </form>
-    </ModalWrapper>
+    </Dialog>
   );
 };
 

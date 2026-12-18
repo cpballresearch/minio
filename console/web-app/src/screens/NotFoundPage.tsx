@@ -15,47 +15,21 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { PageLayout, Box } from "mds";
+import { Link } from "react-router-dom";
 import Copyright from "../common/Copyright";
+import { buttonVariants } from "../components/ui/button";
 
-const NotFound: React.FC = () => {
-  return (
-    <PageLayout>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "100%",
-          textAlign: "center",
-          margin: "auto",
-          flexFlow: "column",
-        }}
-      >
-        <Box
-          sx={{
-            fontSize: "110%",
-            margin: "0 0 0.25rem",
-            color: "#909090",
-          }}
-        >
-          404 Error
-        </Box>
-        <Box
-          sx={{
-            fontStyle: "normal",
-            fontSize: "clamp(2rem,calc(2rem + 1.2vw),3rem)",
-            fontWeight: 700,
-          }}
-        >
-          Sorry, the page could not be found.
-        </Box>
-        <Box sx={{ marginTop: 20 }}>
-          <Copyright />
-        </Box>
-      </Box>
-    </PageLayout>
-  );
-};
+const NotFound: React.FC = () => (
+  <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-background p-page text-center">
+    <p className="text-foreground-muted">404 Error</p>
+    <h1 className="text-xl font-semibold">
+      Sorry, the page could not be found.
+    </h1>
+    <Link to="/browser" className={buttonVariants()}>
+      Go to the Object Browser
+    </Link>
+    <Copyright />
+  </div>
+);
 
 export default NotFound;

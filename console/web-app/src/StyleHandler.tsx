@@ -14,15 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment } from "react";
-import { GlobalStyles, ThemeHandler } from "mds";
-import "react-virtualized/styles.css";
-
-import { ThemeProvider } from "styled-components";
-import { generateOverrideTheme, refineTheme } from "./utils/stylesUtils";
-import "./index.css";
+import React, { useLayoutEffect } from "react";
 import { useSelector } from "react-redux";
 import { AppState } from "./store";
+import { customThemeVariables } from "./utils/stylesUtils";
+import "./theme.css";
 
 interface IStyleHandler {
   children: React.ReactNode;
@@ -34,26 +30,21 @@ const StyleHandler = ({ children }: IStyleHandler) => {
   );
   const darkMode = useSelector((state: AppState) => state.system.darkMode);
 
-  let thm = undefined;
+  // Tailwind reads the mode from this class
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
 
-  if (colorVariants) {
-    thm = generateOverrideTheme(colorVariants);
-  }
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    const variables = Object.entries(
+      colorVariants ? customThemeVariables(colorVariants) : {},
+    );
+    variables.forEach(([name, value]) => style.setProperty(name, value));
+    return () => variables.forEach(([name]) => style.removeProperty(name));
+  }, [colorVariants]);
 
-  return (
-    <Fragment>
-      <GlobalStyles />
-      <ThemeHandler darkMode={darkMode} customTheme={thm}>
-        {thm ? (
-          children
-        ) : (
-          <ThemeProvider theme={(base: any) => refineTheme(base, darkMode)}>
-            {children}
-          </ThemeProvider>
-        )}
-      </ThemeHandler>
-    </Fragment>
-  );
+  return <>{children}</>;
 };
 
 export default StyleHandler;

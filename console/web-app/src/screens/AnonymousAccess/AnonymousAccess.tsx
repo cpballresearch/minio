@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, Suspense } from "react";
-import { ApplicationLogo, Button } from "mds";
+import React, { Suspense } from "react";
+import Brand from "../../common/Brand";
+import { Button } from "../../components/ui/button";
 import { Route, Routes } from "react-router-dom";
 import { IAM_PAGES } from "../../common/SecureComponent/permissions";
 import { resetSession } from "../Console/consoleSlice";
 import { useAppDispatch } from "../../store";
 import { resetSystem } from "../../systemSlice";
-import { getLogoApplicationVariant, getLogoVar } from "../../config";
 import ObjectBrowser from "../Console/ObjectBrowser/ObjectBrowser";
 import LoadingComponent from "../../common/LoadingComponent";
 import ObjectManager from "../Console/Common/ObjectManager/ObjectManager";
@@ -31,42 +31,21 @@ const AnonymousAccess = () => {
   const dispatch = useAppDispatch();
 
   return (
-    <Fragment>
-      <div
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(16,47,81,1) 0%, rgba(13,28,64,1) 100%)",
-          height: 100,
-          width: "100%",
-          alignItems: "center",
-          display: "flex",
-          paddingLeft: 16,
-          paddingRight: 16,
-        }}
-      >
-        <div style={{ width: 200, flexShrink: 1 }}>
-          <ApplicationLogo
-            applicationName={getLogoApplicationVariant()}
-            subVariant={getLogoVar()}
-            inverse={true}
-          />
-        </div>
-        <div style={{ flexGrow: 1 }}></div>
-        <div style={{ flexShrink: 1, display: "flex", flexDirection: "row" }}>
-          <Button
-            id={"go-to-login"}
-            variant={"text"}
-            onClick={() => {
-              dispatch(resetSession());
-              dispatch(resetSystem());
-            }}
-            sx={{ color: "white", textTransform: "initial" }}
-          >
-            Login
-          </Button>
-          <ObjectManagerButton />
-        </div>
-      </div>
+    <div className="relative flex h-dvh flex-col overflow-auto bg-background">
+      <header className="flex min-h-16 shrink-0 items-center gap-2 border-b bg-surface px-page py-2">
+        <Brand className="flex-1" />
+        <ObjectManagerButton />
+        <Button
+          id="go-to-login"
+          variant="outline"
+          onClick={() => {
+            dispatch(resetSession());
+            dispatch(resetSystem());
+          }}
+        >
+          Login
+        </Button>
+      </header>
 
       <Suspense fallback={<LoadingComponent />}>
         <ObjectManager />
@@ -81,7 +60,7 @@ const AnonymousAccess = () => {
           }
         />
       </Routes>
-    </Fragment>
+    </div>
   );
 };
 export default AnonymousAccess;

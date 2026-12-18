@@ -14,8 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment } from "react";
-import { PageHeader } from "mds";
+import React from "react";
+import { Menu } from "lucide-react";
+import { useAppDispatch } from "../../../../store";
+import { menuAutoResize } from "../../../../systemSlice";
+import { Button } from "../../../../components/ui/button";
+import useWindowWidth from "../Hooks/useWindowWidth";
+import useMenuHidden from "../../Menu/useMenuHidden";
 import ObjectManagerButton from "../ObjectManager/ObjectManagerButton";
 import DarkModeActivator from "../DarkModeActivator/DarkModeActivator";
 
@@ -30,18 +35,35 @@ const PageHeaderWrapper = ({
   actions,
   middleComponent,
 }: IPageHeaderWrapper) => {
+  const dispatch = useAppDispatch();
+  const menuHidden = useMenuHidden();
+  const phone = useWindowWidth() < 768;
+
   return (
-    <PageHeader
-      label={label}
-      actions={
-        <Fragment>
-          {actions}
-          <DarkModeActivator />
-          <ObjectManagerButton />
-        </Fragment>
-      }
-      middleComponent={middleComponent}
-    />
+    <header className="relative z-30 flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b bg-surface px-page py-2">
+      {phone && !menuHidden && (
+        <Button
+          id="open-menu"
+          variant="ghost"
+          size="icon"
+          icon={Menu}
+          aria-label="Open menu"
+          className="-ml-2"
+          onClick={() => dispatch(menuAutoResize(true))}
+        />
+      )}
+      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{label}</h1>
+      {middleComponent && (
+        <div className="order-last w-full md:order-none md:w-72 lg:w-96">
+          {middleComponent}
+        </div>
+      )}
+      <div className="flex items-center gap-1">
+        {actions}
+        <DarkModeActivator />
+        <ObjectManagerButton />
+      </div>
+    </header>
   );
 };
 

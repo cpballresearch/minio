@@ -15,10 +15,12 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { Fragment, useCallback, useEffect, useState } from "react";
-import { ProgressBar, Grid, Box, InformativeMessage } from "mds";
+import { FileX } from "lucide-react";
 import get from "lodash/get";
 import { AllowedPreviews, previewObjectType } from "../utils";
 import { api } from "../../../../../../api";
+import { EmptyState } from "../../../../../../components/ui/states";
+import { Progress } from "../../../../../../components/ui/progress";
 import PreviewPDF from "./PreviewPDF";
 import { downloadObject } from "../../../../ObjectBrowser/utils";
 import { useAppDispatch } from "../../../../../../store";
@@ -27,17 +29,13 @@ import { BucketObject } from "../../../../../../api/consoleApi";
 interface IPreviewFileProps {
   bucketName: string;
   actualInfo: BucketObject;
-  isFullscreen?: boolean;
 }
 
-const PreviewFile = ({
-  bucketName,
-  actualInfo,
-  isFullscreen = false,
-}: IPreviewFileProps) => {
+const PreviewFile = ({ bucketName, actualInfo }: IPreviewFileProps) => {
   const dispatch = useAppDispatch();
 
   const [loading, setLoading] = useState<boolean>(true);
+  const [failed, setFailed] = useState<boolean>(false);
 
   const [metaData, setMetaData] = useState<any>(null);
   const [isMetaDataLoaded, setIsMetaDataLoaded] = useState(false);
@@ -89,135 +87,82 @@ const PreviewFile = ({
     setLoading(false);
   };
 
+  const previewFailed = () => {
+    setLoading(false);
+    setFailed(true);
+  };
+
+  if (failed || (isMetaDataLoaded && objectType === "none")) {
+    return (
+      <EmptyState icon={FileX} title="Preview unavailable">
+        File couldn't be previewed using file extension or mime type. Please try
+        Download instead
+      </EmptyState>
+    );
+  }
+
   return (
     <Fragment>
-      {objectType !== "none" && loading && (
-        <Grid item xs={12}>
-          <ProgressBar />
-        </Grid>
-      )}
-      {isMetaDataLoaded ? (
-        <Box
-          sx={{
-            textAlign: "center",
-            "& .iframeContainer": {
-              border: "0px",
-              flex: "1 1 auto",
-              width: "100%",
-              height: 250,
-              backgroundColor: "transparent",
-              borderRadius: 5,
-
-              "&.image": {
-                height: 500,
-              },
-              "&.audio": {
-                height: 150,
-              },
-              "&.video": {
-                height: 350,
-              },
-              "&.fullHeight": {
-                height: "calc(100vh - 185px)",
-              },
-            },
-            "& .iframeBase": {
-              backgroundColor: "#fff",
-            },
-            "& .iframeHidden": {
-              display: "none",
-            },
-          }}
-        >
+      {loading && <Progress label="Loading preview" />}
+      {isMetaDataLoaded && (
+        <Fragment>
           {objectType === "video" && (
             <video
-              style={{
-                width: "auto",
-                height: "auto",
-                maxWidth: "calc(100vw - 100px)",
-                maxHeight: "calc(100vh - 200px)",
-              }}
-              autoPlay={true}
-              controls={true}
-              muted={false}
-              playsInline={true}
-              onPlay={iframeLoaded}
+              className="mx-auto block max-h-[70dvh] max-w-full"
+              autoPlay
+              controls
+              playsInline
+              onLoadedData={iframeLoaded}
             >
-              <source src={path} type="video/mp4" />
+              <source src={path} type="video/mp4" onError={previewFailed} />
             </video>
           )}
           {objectType === "audio" && (
             <audio
-              style={{
-                width: "100%",
-                height: "auto",
-              }}
-              autoPlay={true}
-              controls={true}
-              muted={false}
-              playsInline={true}
-              onPlay={iframeLoaded}
+              className="block w-full"
+              autoPlay
+              controls
+              onLoadedData={iframeLoaded}
             >
-              <source src={path} type="audio/mpeg" />
+              <source src={path} type="audio/mpeg" onError={previewFailed} />
             </audio>
           )}
           {objectType === "image" && (
             <img
-              style={{
-                width: "auto",
-                height: "auto",
-                maxWidth: "100vw",
-                maxHeight: "100vh",
-              }}
+              className="mx-auto block max-h-[70dvh] max-w-full object-contain"
               src={path}
-              alt={"preview"}
+              alt={`Preview of ${objectName}`}
               onLoad={iframeLoaded}
+              onError={previewFailed}
             />
           )}
           {objectType === "pdf" && (
-            <Fragment>
-              <PreviewPDF
-                path={path}
-                onLoad={iframeLoaded}
-                loading={loading}
-                downloadFile={() => {
-                  downloadObject(dispatch, bucketName, objectName, actualInfo);
-                }}
-              />
-            </Fragment>
+            <PreviewPDF
+              path={path}
+              onLoad={iframeLoaded}
+              loading={loading}
+              downloadFile={() => {
+                downloadObject(dispatch, bucketName, objectName, actualInfo);
+              }}
+            />
           )}
-          {objectType === "none" && (
-            <div>
-              <InformativeMessage
-                message=" File couldn't be previewed using file extension or mime type. Please
-            try Download instead"
-                title="Preview unavailable"
-                sx={{ margin: "15px 0" }}
-              />
-            </div>
+          {!["video", "audio", "image", "pdf"].includes(objectType) && (
+            <iframe
+              src={path}
+              title="File Preview"
+              // The files have no colors of their own, so the page must be light
+              className={`h-[70dvh] w-full rounded-md border-0 bg-[white] [color-scheme:light] ${
+                loading ? "hidden" : ""
+              }`}
+              onLoad={iframeLoaded}
+            >
+              File couldn't be loaded. Please try Download instead
+            </iframe>
           )}
-          {objectType !== "none" &&
-            objectType !== "video" &&
-            objectType !== "audio" &&
-            objectType !== "image" &&
-            objectType !== "pdf" && (
-              <div className={`iframeBase ${loading ? "iframeHidden" : ""}`}>
-                <iframe
-                  src={path}
-                  title="File Preview"
-                  allowTransparency
-                  className={`iframeContainer ${
-                    isFullscreen ? "fullHeight" : objectType
-                  }`}
-                  onLoad={iframeLoaded}
-                >
-                  File couldn't be loaded. Please try Download instead
-                </iframe>
-              </div>
-            )}
-        </Box>
-      ) : null}
+        </Fragment>
+      )}
     </Fragment>
   );
 };
+
 export default PreviewFile;

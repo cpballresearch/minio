@@ -16,7 +16,8 @@
 
 import { IEmbeddedCustomStyles } from "../common/types";
 import get from "lodash/get";
-import merge from "lodash/merge";
+
+const tinycolor = require("tinycolor2");
 
 export const getOverrideColorVariants: (
   customStyles: string,
@@ -27,308 +28,6 @@ export const getOverrideColorVariants: (
     console.error("Error processing override styles, skipping.", e);
     return false;
   }
-};
-
-export const generateOverrideTheme = (overrideVars: IEmbeddedCustomStyles) => {
-  let retVal = undefined;
-
-  try {
-    retVal = {
-      bgColor: overrideVars.backgroundColor,
-      fontColor: overrideVars.fontColor,
-      borderColor: overrideVars.borderColor,
-      bulletColor: overrideVars.fontColor,
-      logoColor: "#C51B3F",
-      logoLabelColor: overrideVars.fontColor,
-      logoLabelInverse: "#FFF",
-      logoContrast: "#000",
-      logoContrastInverse: overrideVars.fontColor,
-      loaderColor: overrideVars.loaderColor,
-      boxBackground: overrideVars.boxBackground,
-      mutedText: "#9c9c9c",
-      secondaryText: "#9c9c9c",
-      buttons: {
-        regular: {
-          enabled: {
-            border: overrideVars.regularButtonStyles.textColor,
-            text: overrideVars.regularButtonStyles.textColor,
-            background: "transparent",
-            iconColor: overrideVars.regularButtonStyles.textColor,
-          },
-          disabled: {
-            border: overrideVars.regularButtonStyles.disabledText,
-            text: overrideVars.regularButtonStyles.disabledText,
-            background: "transparent",
-            iconColor: overrideVars.regularButtonStyles.disabledText,
-          },
-          hover: {
-            border: overrideVars.regularButtonStyles.hoverText,
-            text: overrideVars.regularButtonStyles.hoverText,
-            background: "transparent",
-            iconColor: overrideVars.regularButtonStyles.hoverText,
-          },
-          pressed: {
-            border: overrideVars.regularButtonStyles.activeText,
-            text: overrideVars.regularButtonStyles.activeText,
-            background: "transparent",
-            iconColor: overrideVars.regularButtonStyles.activeText,
-          },
-        },
-        callAction: {
-          enabled: {
-            border: overrideVars.buttonStyles.backgroundColor,
-            text: overrideVars.buttonStyles.textColor,
-            background: overrideVars.buttonStyles.backgroundColor,
-            iconColor: overrideVars.buttonStyles.textColor,
-          },
-          disabled: {
-            border: overrideVars.buttonStyles.disabledColor,
-            text: overrideVars.buttonStyles.disabledText,
-            background: overrideVars.buttonStyles.disabledColor,
-            iconColor: overrideVars.buttonStyles.disabledText,
-          },
-          hover: {
-            border: overrideVars.buttonStyles.hoverColor,
-            text: overrideVars.buttonStyles.hoverText,
-            background: overrideVars.buttonStyles.hoverColor,
-            iconColor: overrideVars.buttonStyles.hoverText,
-          },
-          pressed: {
-            border: overrideVars.buttonStyles.activeColor,
-            text: overrideVars.buttonStyles.activeText,
-            background: overrideVars.buttonStyles.activeColor,
-            iconColor: overrideVars.buttonStyles.activeText,
-          },
-        },
-        secondary: {
-          enabled: {
-            border: overrideVars.secondaryButtonStyles.textColor,
-            text: overrideVars.secondaryButtonStyles.textColor,
-            background: "transparent",
-            iconColor: overrideVars.secondaryButtonStyles.textColor,
-          },
-          disabled: {
-            border: overrideVars.secondaryButtonStyles.disabledText,
-            text: overrideVars.secondaryButtonStyles.disabledText,
-            background: "transparent",
-            iconColor: overrideVars.secondaryButtonStyles.disabledText,
-          },
-          hover: {
-            border: overrideVars.secondaryButtonStyles.hoverText,
-            text: overrideVars.secondaryButtonStyles.hoverText,
-            background: "transparent",
-            iconColor: overrideVars.secondaryButtonStyles.hoverText,
-          },
-          pressed: {
-            border: overrideVars.secondaryButtonStyles.activeText,
-            text: overrideVars.secondaryButtonStyles.activeText,
-            background: "transparent",
-            iconColor: overrideVars.secondaryButtonStyles.activeText,
-          },
-        },
-        text: {
-          enabled: {
-            border: "transparent",
-            text: overrideVars.fontColor,
-            background: "transparent",
-            iconColor: overrideVars.fontColor,
-          },
-          disabled: {
-            border: "transparent",
-            text: overrideVars.fontColor,
-            background: "transparent",
-            iconColor: overrideVars.fontColor,
-          },
-          hover: {
-            border: "transparent",
-            text: overrideVars.fontColor,
-            background: "transparent",
-            iconColor: overrideVars.fontColor,
-          },
-          pressed: {
-            border: "transparent",
-            text: overrideVars.fontColor,
-            background: "transparent",
-            iconColor: overrideVars.fontColor,
-          },
-        },
-      },
-      login: {
-        formBG: "#fff",
-        bgFilter: "none",
-        promoBG: "#000110",
-        promoHeader: "#fff",
-        promoText: "#A6DFEF",
-        footerElements: "#2781B0",
-        footerDivider: "#F2F2F2",
-      },
-      pageHeader: {
-        background: overrideVars.boxBackground,
-        border: overrideVars.borderColor,
-        color: overrideVars.fontColor,
-      },
-      tooltip: {
-        background: overrideVars.boxBackground,
-        color: overrideVars.fontColor,
-      },
-      commonInput: {
-        labelColor: overrideVars.fontColor,
-      },
-      checkbox: {
-        checkBoxBorder: overrideVars.borderColor,
-        checkBoxColor: overrideVars.okColor,
-        disabledBorder: overrideVars.buttonStyles.disabledColor,
-        disabledColor: overrideVars.buttonStyles.disabledColor,
-      },
-      iconButton: {
-        buttonBG: overrideVars.buttonStyles.backgroundColor,
-        activeBG: overrideVars.buttonStyles.activeColor,
-        hoverBG: overrideVars.buttonStyles.hoverColor,
-        disabledBG: overrideVars.buttonStyles.disabledColor,
-        color: overrideVars.buttonStyles.textColor,
-      },
-      dataTable: {
-        border: overrideVars.tableColors.border,
-        disabledBorder: overrideVars.tableColors.disabledBorder,
-        disabledBG: overrideVars.tableColors.disabledBG,
-        selected: overrideVars.tableColors.selected,
-        deletedDisabled: overrideVars.tableColors.deletedDisabled,
-        hoverColor: overrideVars.tableColors.hoverColor,
-      },
-      backLink: {
-        color: overrideVars.linkColor,
-        arrow: overrideVars.linkColor,
-        hover: overrideVars.hoverLinkColor,
-      },
-      inputBox: {
-        border: overrideVars.inputBox.border,
-        hoverBorder: overrideVars.inputBox.hoverBorder,
-        color: overrideVars.inputBox.textColor,
-        backgroundColor: overrideVars.inputBox.backgroundColor,
-        error: overrideVars.errorColor,
-        placeholderColor: overrideVars.inputBox.textColor,
-        disabledBorder: overrideVars.buttonStyles.disabledColor,
-        disabledBackground: overrideVars.inputBox.backgroundColor,
-        disabledPlaceholder: overrideVars.buttonStyles.disabledColor,
-        disabledText: overrideVars.buttonStyles.disabledColor,
-      },
-      breadcrumbs: {
-        border: overrideVars.borderColor,
-        linksColor: overrideVars.linkColor,
-        textColor: overrideVars.fontColor,
-        backgroundColor: overrideVars.boxBackground,
-        backButton: {
-          border: overrideVars.borderColor,
-          backgroundColor: overrideVars.boxBackground,
-        },
-      },
-      actionsList: {
-        containerBorderColor: overrideVars.boxBackground,
-        backgroundColor: overrideVars.boxBackground,
-        disabledOptionsTextColor: overrideVars.disabledLinkColor,
-        optionsBorder: overrideVars.borderColor,
-        optionsHoverTextColor: overrideVars.hoverLinkColor,
-        optionsTextColor: overrideVars.linkColor,
-        titleColor: overrideVars.fontColor,
-      },
-      screenTitle: {
-        border: overrideVars.borderColor,
-        subtitleColor: overrideVars.secondaryFontColor,
-        iconColor: overrideVars.fontColor,
-      },
-      modalBox: {
-        closeColor: overrideVars.regularButtonStyles.textColor,
-        closeHoverBG: overrideVars.regularButtonStyles.hoverColor,
-        closeHoverColor: overrideVars.regularButtonStyles.hoverText,
-        containerColor: overrideVars.backgroundColor,
-        overlayColor: "#00000050",
-        titleColor: overrideVars.fontColor,
-        iconColor: {
-          default: overrideVars.fontColor,
-          accept: overrideVars.okColor,
-          delete: overrideVars.errorColor,
-        },
-      },
-      switchButton: {
-        bulletBGColor: overrideVars.switch.bulletBGColor,
-        bulletBorderColor: overrideVars.switch.bulletBorderColor,
-        disabledBulletBGColor: overrideVars.switch.disabledBulletBGColor,
-        disabledBulletBorderColor:
-          overrideVars.switch.disabledBulletBorderColor,
-        offLabelColor: overrideVars.secondaryFontColor,
-        onLabelColor: overrideVars.fontColor,
-        onBackgroundColor: overrideVars.okColor,
-        switchBackground: overrideVars.switch.switchBackground,
-        disabledBackground: overrideVars.switch.disabledBackground,
-        disabledOnBackground: overrideVars.switch.disabledBackground,
-      },
-      dropdownSelector: {
-        hoverText: overrideVars.buttonStyles.hoverText,
-        backgroundColor: overrideVars.boxBackground,
-        hoverBG: overrideVars.buttonStyles.hoverColor,
-        selectedBGColor: overrideVars.buttonStyles.hoverColor,
-        selectedTextColor: overrideVars.buttonStyles.hoverText,
-        optionTextColor: overrideVars.fontColor,
-        disabledText: overrideVars.disabledLinkColor,
-      },
-      readBox: {
-        borderColor: overrideVars.borderColor,
-        backgroundColor: overrideVars.boxBackground,
-        textColor: overrideVars.fontColor,
-      },
-    };
-  } catch (e) {
-    console.warn("Invalid theme provided. Fallback to original theme.");
-  }
-
-  return retVal;
-};
-
-const buttonColors = (background: string, text: string) => ({
-  border: background,
-  background,
-  text,
-  iconColor: text,
-});
-
-// Softer borders, readable secondary text and one accent color on top of the mds themes
-export const refineTheme = (base: any, darkMode: boolean) => {
-  const line = darkMode ? "#343F51" : "#E2E6EB";
-  const muted = darkMode ? "#A2ADC0" : "#5B6472";
-  const accentText = darkMode ? "#0E1420" : "#FFFFFF";
-
-  return merge({}, base, {
-    borderColor: line,
-    mutedText: muted,
-    buttons: {
-      callAction: {
-        enabled: buttonColors(darkMode ? "#7DB0FF" : "#1D5FBF", accentText),
-        hover: buttonColors(darkMode ? "#9CC3FF" : "#174E9E", accentText),
-        pressed: buttonColors(darkMode ? "#5E99F2" : "#123F80", accentText),
-        ...(darkMode && { disabled: buttonColors("#343F51", "#8E98A9") }),
-      },
-    },
-    dataTable: {
-      border: line,
-      hoverColor: darkMode ? "#232D3C" : "#F3F6FA",
-    },
-    screenTitle: { border: line, subtitleColor: muted },
-    breadcrumbs: {
-      border: line,
-      textColor: muted,
-      linksColor: darkMode ? "#85B3EE" : "#1D5FBF",
-      backButton: { border: line },
-    },
-    inputBox: {
-      border: darkMode ? "#566377" : "#C5CBD3",
-      placeholderColor: darkMode ? "#8E98A9" : "#6B7380",
-    },
-    menu: {
-      vertical: {
-        ...(darkMode && { textColor: "#B4BDCB" }),
-      },
-    },
-  });
 };
 
 export const isDarkModeOn = () => {
@@ -344,4 +43,43 @@ export const isDarkModeOn = () => {
 
 export const storeDarkMode = (mode: "on" | "off") => {
   localStorage.setItem("dark-mode", mode);
+};
+
+// The same custom colors as CSS variables, for the Tailwind components
+export const customThemeVariables = (
+  styles: IEmbeddedCustomStyles,
+): Record<string, string> => {
+  const soft = (color?: string) =>
+    tinycolor.mix(styles.boxBackground, color, 15).toRgbString();
+  const colors: Record<string, string | undefined> = {
+    background: styles.backgroundColor,
+    surface: styles.boxBackground,
+    "surface-muted": styles.tableColors?.hoverColor,
+    foreground: styles.fontColor,
+    "foreground-muted": styles.secondaryFontColor,
+    border: styles.borderColor,
+    "border-control": styles.inputBox?.border,
+    primary: styles.buttonStyles?.backgroundColor,
+    "primary-hover": styles.buttonStyles?.hoverColor,
+    "primary-foreground": styles.buttonStyles?.textColor,
+    "primary-soft": soft(styles.buttonStyles?.backgroundColor),
+    danger: styles.errorColor,
+    "danger-hover": styles.errorColor,
+    "danger-foreground": tinycolor
+      .mostReadable(styles.errorColor, ["#fff", "#000"])
+      .toRgbString(),
+    "danger-soft": soft(styles.errorColor),
+    success: styles.okColor,
+    "success-soft": soft(styles.okColor),
+    warning: styles.warnColor,
+    "warning-soft": soft(styles.warnColor),
+  };
+  return Object.fromEntries(
+    Object.entries(colors)
+      .filter(([, value]) => tinycolor(value).isValid())
+      .map(([name, value]) => {
+        const { r, g, b } = tinycolor(value).toRgb();
+        return [`--${name}`, `${r} ${g} ${b}`];
+      }),
+  );
 };

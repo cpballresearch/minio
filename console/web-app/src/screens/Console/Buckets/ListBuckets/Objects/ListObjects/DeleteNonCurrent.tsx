@@ -14,17 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
-
-import { ConfirmDeleteIcon, Switch, Grid, InputBox } from "mds";
-import ConfirmDialog from "../../../../Common/ModalWrapper/ConfirmDialog";
-import { setErrorSnackMessage } from "../../../../../../systemSlice";
-import { AppState, useAppDispatch } from "../../../../../../store";
-import { hasPermission } from "../../../../../../common/SecureComponent";
-import { IAM_SCOPES } from "../../../../../../common/SecureComponent/permissions";
-import { useSelector } from "react-redux";
+import React, { useState } from "react";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
+import { errorText, errorToHandler } from "api/errors";
+import { ConfirmDialog } from "../../../../../../components/ui/dialog";
+import { Input } from "../../../../../../components/ui/field";
+import BypassGovernance from "./BypassGovernance";
 
 interface IDeleteNonCurrentProps {
   closeDeleteModalAndRefresh: (refresh: boolean) => void;
@@ -33,115 +28,77 @@ interface IDeleteNonCurrentProps {
   selectedBucket: string;
 }
 
+const CONFIRM_TEXT = "YES, PROCEED";
+
 const DeleteNonCurrentVersions = ({
   closeDeleteModalAndRefresh,
   deleteOpen,
   selectedBucket,
   selectedObject,
 }: IDeleteNonCurrentProps) => {
-  const dispatch = useAppDispatch();
   const [deleteLoading, setDeleteLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
   const [typeConfirm, setTypeConfirm] = useState<string>("");
   const [bypassGovernance, setBypassGovernance] = useState<boolean>(false);
 
-  const retentionConfig = useSelector(
-    (state: AppState) => state.objectBrowser.retentionConfig,
-  );
+  if (!deleteOpen || !selectedObject) {
+    return null;
+  }
 
-  const canBypass =
-    hasPermission(
-      [selectedBucket],
-      [IAM_SCOPES.S3_BYPASS_GOVERNANCE_RETENTION],
-    ) && retentionConfig?.mode === "governance";
-
-  useEffect(() => {
-    if (deleteLoading) {
-      api.buckets
-        .deleteObject(selectedBucket, {
+  const onConfirmDelete = () => {
+    setError("");
+    setDeleteLoading(true);
+    api.buckets
+      .deleteObject(
+        selectedBucket,
+        {
           prefix: selectedObject,
           non_current_versions: true,
           bypass: bypassGovernance,
-        })
-        .then(() => {
-          closeDeleteModalAndRefresh(true);
-        })
-        .catch((err) => {
-          dispatch(setErrorSnackMessage(errorToHandler(err.error)));
-          setDeleteLoading(false);
-        });
-    }
-  }, [
-    deleteLoading,
-    closeDeleteModalAndRefresh,
-    dispatch,
-    selectedObject,
-    selectedBucket,
-    bypassGovernance,
-  ]);
-
-  if (!selectedObject) {
-    return null;
-  }
-  const onConfirmDelete = () => {
-    setDeleteLoading(true);
+        },
+        { format: "json" }, // keeps the server error message
+      )
+      .then(() => closeDeleteModalAndRefresh(true))
+      .catch((err) => {
+        setError(errorText(errorToHandler(err.error)));
+        setDeleteLoading(false);
+      });
   };
 
   return (
     <ConfirmDialog
-      title={`Delete Non-Current versions`}
-      confirmText={"Delete"}
-      isOpen={deleteOpen}
-      titleIcon={<ConfirmDeleteIcon />}
-      isLoading={deleteLoading}
+      title="Delete Non-Current versions"
+      confirmLabel="Delete"
+      busy={deleteLoading}
+      disabled={typeConfirm !== CONFIRM_TEXT}
+      error={error}
       onConfirm={onConfirmDelete}
       onClose={() => closeDeleteModalAndRefresh(false)}
-      confirmButtonProps={{
-        disabled: typeConfirm !== "YES, PROCEED" || deleteLoading,
-      }}
-      confirmationContent={
-        <Fragment>
-          Are you sure you want to delete all the non-current versions for:{" "}
-          <b>{selectedObject}</b>? <br />
-          {canBypass && (
-            <Fragment>
-              <div
-                style={{
-                  marginTop: 10,
-                }}
-              >
-                <Switch
-                  label={"Bypass Governance Mode"}
-                  indicatorLabels={["Yes", "No"]}
-                  checked={bypassGovernance}
-                  value={"bypass_governance"}
-                  id="bypass_governance"
-                  name="bypass_governance"
-                  onChange={(e) => {
-                    setBypassGovernance(!bypassGovernance);
-                  }}
-                  description=""
-                />
-              </div>
-            </Fragment>
-          )}
-          <br />
-          To continue please type <b>YES, PROCEED</b> in the box.
-          <br />
-          <br />
-          <Grid item xs={12}>
-            <InputBox
-              id="type-confirm"
-              name="retype-tenant"
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setTypeConfirm(event.target.value);
-              }}
-              label=""
-              value={typeConfirm}
-            />
-          </Grid>
-        </Fragment>
-      }
-    />
+    >
+      <p>
+        Are you sure you want to delete all the non-current versions for{" "}
+        <strong className="text-foreground [overflow-wrap:anywhere]">
+          {selectedObject}
+        </strong>
+        ?
+      </p>
+      <BypassGovernance
+        bucketName={selectedBucket}
+        checked={bypassGovernance}
+        onChange={setBypassGovernance}
+      />
+      <Input
+        id="type-confirm"
+        label={
+          <>
+            To continue please type <strong>{CONFIRM_TEXT}</strong> in the box.
+          </>
+        }
+        autoComplete="off"
+        value={typeConfirm}
+        onChange={(e) => setTypeConfirm(e.target.value)}
+      />
+    </ConfirmDialog>
   );
 };
 

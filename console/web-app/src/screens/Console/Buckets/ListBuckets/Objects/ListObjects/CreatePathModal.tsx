@@ -14,185 +14,107 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { connect, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import { AppState } from "../../../../../../store";
+import { Button } from "../../../../../../components/ui/button";
 import {
-  Button,
-  CreateNewPathIcon,
-  InputBox,
-  Grid,
-  FormLayout,
-  Box,
-} from "mds";
-import ModalWrapper from "../../../../Common/ModalWrapper/ModalWrapper";
-import { modalStyleUtils } from "../../../../Common/FormComponents/common/styleLibrary";
-import { BucketObjectItem } from "./types";
-import { AppState, useAppDispatch } from "../../../../../../store";
-import { setModalErrorSnackMessage } from "../../../../../../systemSlice";
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../../../../components/ui/dialog";
+import { Input } from "../../../../../../components/ui/field";
 
 interface ICreatePath {
   modalOpen: boolean;
   bucketName: string;
   folderName: string;
   onClose: () => any;
-  simplePath: string | null;
   limitedSubPath?: boolean;
 }
 
 const CreatePathModal = ({
   modalOpen,
-  folderName,
   bucketName,
   onClose,
-  simplePath,
   limitedSubPath,
 }: ICreatePath) => {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-
-  const [pathUrl, setPathUrl] = useState("");
-  const [isFormValid, setIsFormValid] = useState<boolean>(false);
-  const [currentPath, setCurrentPath] = useState(bucketName);
+  const [pathUrl, setPathUrl] = useState<string>("");
+  const [error, setError] = useState<string>("");
 
   const records = useSelector((state: AppState) => state.objectBrowser.records);
+  const simplePath = useSelector(
+    (state: AppState) => state.objectBrowser.simplePath,
+  );
 
-  useEffect(() => {
-    if (simplePath) {
-      const newPath = `${bucketName}${
-        !bucketName.endsWith("/") && !simplePath.startsWith("/") ? "/" : ""
-      }${simplePath}`;
+  const parent = (simplePath || "").replace(/^\/+|\/+$/g, "");
+  const folderPath = parent ? `${parent}/` : "";
+  const cleanPath = pathUrl
+    .split("/")
+    .filter((part) => part.trim() !== "")
+    .join("/");
 
-      setCurrentPath(newPath);
-    }
-  }, [simplePath, bucketName]);
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    // The dialog is inside the file list, which must not get this event
+    e.stopPropagation();
 
-  const resetForm = () => {
-    setPathUrl("");
-  };
-
-  const createProcess = () => {
-    let folderPath = "/";
-
-    if (simplePath) {
-      folderPath = simplePath.endsWith("/") ? simplePath : `${simplePath}/`;
-    }
-
-    const sharesName = (record: BucketObjectItem) =>
-      record.name === folderPath + pathUrl;
-
-    if (records.findIndex(sharesName) !== -1) {
-      dispatch(
-        setModalErrorSnackMessage({
-          errorMessage: "Folder cannot have the same name as an existing file",
-          detailedError: "",
-        }),
-      );
+    if (records.some(({ name }) => name === folderPath + cleanPath)) {
+      setError("Folder cannot have the same name as an existing file");
       return;
     }
 
-    const cleanPathURL = pathUrl
-      .split("/")
-      .filter((splitItem) => splitItem.trim() !== "")
-      .join("/");
-
-    if (folderPath.slice(0, 1) === "/") {
-      folderPath = folderPath.slice(1); //trim '/'
-    }
-
-    const newPath = `/browser/${encodeURIComponent(bucketName)}/${encodeURIComponent(
-      `${folderPath}${cleanPathURL}/`,
-    )}`;
-
-    navigate(newPath);
+    navigate(
+      `/browser/${encodeURIComponent(bucketName)}/${encodeURIComponent(
+        `${folderPath}${cleanPath}/`,
+      )}`,
+    );
     onClose();
   };
 
-  useEffect(() => {
-    let valid = true;
-    if (pathUrl.trim().length === 0) {
-      valid = false;
-    }
-    setIsFormValid(valid);
-  }, [pathUrl]);
-
-  const inputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPathUrl(e.target.value);
-  };
-
-  const keyPressed = (e: any) => {
-    if (e.code === "Enter" && pathUrl !== "") {
-      createProcess();
-    }
-  };
+  if (!modalOpen) {
+    return null;
+  }
 
   return (
-    <React.Fragment>
-      <ModalWrapper
-        modalOpen={modalOpen}
-        title="New folder"
-        onClose={onClose}
-        titleIcon={<CreateNewPathIcon />}
-      >
-        <FormLayout withBorders={false} containerPadding={false}>
-          <Box className={"inputItem"} sx={{ display: "flex", gap: 8 }}>
-            <strong>Current Path:</strong> <br />
-            <Box
-              sx={{
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                fontSize: 14,
-                textAlign: "left",
-              }}
-              dir={"rtl"}
-            >
-              {currentPath}
-            </Box>
-          </Box>
-          <InputBox
-            value={pathUrl}
-            label={"New Folder Path"}
-            id={"folderPath"}
-            name={"folderPath"}
-            placeholder={"Enter the new Folder Path"}
-            onChange={inputChange}
-            onKeyPress={keyPressed}
-            required
-            tooltip={
-              (limitedSubPath &&
-                "You may only have write access on a limited set of subpaths within this path. Please carefully review your User permissions to understand the paths to which you may write.") ||
-              ""
+    <Dialog title="New folder" onClose={onClose}>
+      <form noValidate onSubmit={create} className="contents">
+        <DialogBody>
+          <p className="[overflow-wrap:anywhere]">
+            <span className="text-foreground-muted">Inside: </span>
+            {bucketName}/{folderPath}
+          </p>
+          <Input
+            id="folderPath"
+            label="Folder name"
+            hint={
+              limitedSubPath
+                ? "You may only have write access on a limited set of subpaths within this path. Please carefully review your User permissions to understand the paths to which you may write."
+                : "The folder is saved when you upload a file to it. Use / to make folders inside folders."
             }
+            error={error}
+            autoFocus
+            autoComplete="off"
+            value={pathUrl}
+            onChange={(e) => {
+              setPathUrl(e.target.value);
+              setError("");
+            }}
           />
-          <Grid item xs={12} sx={modalStyleUtils.modalButtonBar}>
-            <Button
-              id={"clear"}
-              type="button"
-              color="primary"
-              variant="regular"
-              onClick={resetForm}
-              label={"Clear"}
-            />
-            <Button
-              id={"create"}
-              type="submit"
-              variant="callAction"
-              disabled={!isFormValid}
-              onClick={createProcess}
-              label={"Create"}
-            />
-          </Grid>
-        </FormLayout>
-      </ModalWrapper>
-    </React.Fragment>
+        </DialogBody>
+        <DialogFooter>
+          <Button id="cancel" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button id="create" type="submit" disabled={!cleanPath}>
+            Create
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 };
 
-const mapStateToProps = ({ objectBrowser }: AppState) => ({
-  simplePath: objectBrowser.simplePath,
-});
-
-const connector = connect(mapStateToProps);
-
-export default connector(CreatePathModal);
+export default CreatePathModal;

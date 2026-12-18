@@ -31,3 +31,13 @@ export const errorToHandler = (e: ApiError): ErrorResponseHandler => {
     detailedError: e.detailedMessage || "",
   };
 };
+
+// Server text for an error message inside a page or dialog
+export const errorText = ({
+  errorMessage,
+  detailedError,
+}: ErrorResponseHandler): string =>
+  [...new Set([errorMessage, detailedError])]
+    .filter(Boolean)
+    .map((text) => text.replace(/\.$/, ""))
+    .join(". ") || "The server did not accept the request";

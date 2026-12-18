@@ -1,43 +1,33 @@
-//  This file is part of MinIO Console Server
-//  Copyright (c) 2021 MinIO, Inc.
+// This file is part of MinIO Console Server
+// Copyright (c) 2021 MinIO, Inc.
 //
-//  This program is free software: you can redistribute it and/or modify
-//  it under the terms of the GNU Affero General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
 //
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY; without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//  GNU Affero General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
 //
-//  You should have received a copy of the GNU Affero General Public License
-//  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { Loader, Grid } from "mds";
+import { LoaderCircle } from "lucide-react";
 
-const LoadingComponent = () => {
-  return (
-    <Grid
-      container
-      sx={{
-        height: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Grid
-        item
-        xs={3}
-        sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}
-      >
-        <Loader style={{ width: 35, height: 35 }} />
-      </Grid>
-    </Grid>
-  );
-};
+const LoadingComponent = () => (
+  <div
+    role="status"
+    className="flex min-h-[50dvh] flex-1 items-center justify-center"
+  >
+    <LoaderCircle
+      aria-hidden
+      className="h-8 w-8 text-primary motion-safe:animate-spin"
+    />
+    <span className="sr-only">Loading</span>
+  </div>
+);
 
 export default LoadingComponent;

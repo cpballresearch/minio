@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment } from "react";
-import ModalWrapper from "../../../../Common/ModalWrapper/ModalWrapper";
-import PreviewFileContent from "./PreviewFileContent";
-import { ObjectPreviewIcon } from "mds";
+import React from "react";
 import { BucketObject } from "../../../../../../api/consoleApi";
+import { Dialog, DialogBody } from "../../../../../../components/ui/dialog";
+import PreviewFileContent from "./PreviewFileContent";
 
 interface IPreviewFileProps {
   open: boolean;
@@ -32,20 +31,17 @@ const PreviewFileModal = ({
   bucketName,
   actualInfo,
   onClosePreview,
-}: IPreviewFileProps) => {
-  return (
-    <Fragment>
-      <ModalWrapper
-        modalOpen={open}
-        title={`Preview - ${actualInfo?.name}`}
-        onClose={onClosePreview}
-        wideLimit={false}
-        titleIcon={<ObjectPreviewIcon />}
-      >
+}: IPreviewFileProps) =>
+  open ? (
+    <Dialog
+      title={`Preview - ${actualInfo?.name}`}
+      onClose={onClosePreview}
+      className="max-w-5xl"
+    >
+      <DialogBody>
         <PreviewFileContent bucketName={bucketName} actualInfo={actualInfo} />
-      </ModalWrapper>
-    </Fragment>
-  );
-};
+      </DialogBody>
+    </Dialog>
+  ) : null;
 
 export default PreviewFileModal;

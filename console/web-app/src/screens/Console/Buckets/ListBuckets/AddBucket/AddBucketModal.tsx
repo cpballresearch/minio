@@ -14,106 +14,64 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect, useState } from "react";
-
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, FormLayout, Grid, ProgressBar } from "mds";
-import { AppState, useAppDispatch } from "../../../../../store";
 import { useSelector } from "react-redux";
+import { AppState, useAppDispatch } from "../../../../../store";
 import { setErrorSnackMessage, setHelpName } from "../../../../../systemSlice";
-import TooltipWrapper from "../../../Common/TooltipWrapper/TooltipWrapper";
-import {
-  resetForm,
-  setAddBucketOpen,
-  setIsDirty,
-  setName,
-} from "./addBucketsSlice";
+import { resetForm, setAddBucketOpen, setName } from "./addBucketsSlice";
 import { addBucketAsync } from "./addBucketThunks";
-import AddBucketName from "./AddBucketName";
 import { api } from "../../../../../api";
 import { errorToHandler } from "../../../../../api/errors";
-import ModalWrapper from "../../../Common/ModalWrapper/ModalWrapper";
+import { Alert } from "../../../../../components/ui/alert";
+import { Button } from "../../../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../../../components/ui/dialog";
+import { Input } from "../../../../../components/ui/field";
+
+const NAME_RULE =
+  "Use 3 to 63 characters: lowercase letters, numbers, dots and hyphens. Start and end with a letter or number.";
+
+const nameError = (name: string, existing: string[]) => {
+  if (existing.includes(name)) {
+    return "A bucket with this name already exists.";
+  }
+  const valid =
+    /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(name) &&
+    !/\.-|-\.|\.\./.test(name) &&
+    !/^(\d+\.){3}\d+$/.test(name) &&
+    !name.startsWith("xn--") &&
+    !name.endsWith("-s3alias");
+  return valid ? "" : `This name is not allowed. ${NAME_RULE}`;
+};
 
 const AddBucketModal = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const validBucketCharacters = new RegExp(
-    `^[a-z0-9][a-z0-9\\.\\-]{1,61}[a-z0-9]$`,
-  );
-  const ipAddressFormat = new RegExp(`^(\\d+\\.){3}\\d+$`);
-  const bucketName = useSelector((state: AppState) => state.addBucket.name);
-  const isDirty = useSelector((state: AppState) => state.addBucket.isDirty);
-  const [validationResult, setValidationResult] = useState<boolean[]>([]);
-  const errorList = validationResult.filter((v) => !v);
+  const {
+    name,
+    loading,
+    error: addError,
+    navigateTo,
+  } = useSelector((state: AppState) => state.addBucket);
+  const [existing, setExisting] = useState<string[]>([]);
 
-  const hasErrors = errorList.length > 0;
-  const [records, setRecords] = useState<string[]>([]);
-  const addLoading = useSelector((state: AppState) => state.addBucket.loading);
-  const addError = useSelector((state: AppState) => state.addBucket.error);
-  const modalOpen = useSelector(
-    (state: AppState) => state.addBucket.addBucketOpen,
-  );
-  const invalidFields = useSelector(
-    (state: AppState) => state.addBucket.invalidFields,
-  );
-  const navigateTo = useSelector(
-    (state: AppState) => state.addBucket.navigateTo,
-  );
+  const invalid = nameError(name, existing);
 
   useEffect(() => {
-    if (addError) {
-      dispatch(setErrorSnackMessage(errorToHandler(addError)));
-    }
-  }, [addError, dispatch]);
-
-  useEffect(() => {
-    const bucketNameErrors = [
-      !(isDirty && (bucketName.length < 3 || bucketName.length > 63)),
-      validBucketCharacters.test(bucketName),
-      !(
-        bucketName.includes(".-") ||
-        bucketName.includes("-.") ||
-        bucketName.includes("..")
-      ),
-      !ipAddressFormat.test(bucketName),
-      !bucketName.startsWith("xn--"),
-      !bucketName.endsWith("-s3alias"),
-      !records.includes(bucketName),
-    ];
-    setValidationResult(bucketNameErrors);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bucketName, isDirty]);
-
-  useEffect(() => {
-    dispatch(setName(""));
-    dispatch(setIsDirty(false));
-    const fetchRecords = () => {
-      api.buckets
-        .listBuckets()
-        .then((res) => {
-          if (res.data) {
-            var bucketList: string[] = [];
-            if (res.data.buckets != null && res.data.buckets.length > 0) {
-              res.data.buckets.forEach((bucket) => {
-                bucketList.push(bucket.name);
-              });
-            }
-            setRecords(bucketList);
-          } else if (res.error) {
-            dispatch(setErrorSnackMessage(errorToHandler(res.error)));
-          }
-        })
-        .catch((err) => {
-          dispatch(setErrorSnackMessage(errorToHandler(err)));
-        });
-    };
-    fetchRecords();
-  }, [dispatch]);
-
-  const resForm = () => {
     dispatch(resetForm());
-  };
+    dispatch(setHelpName("add_bucket"));
+    api.buckets
+      .listBuckets()
+      .then((res) => setExisting((res.data.buckets || []).map((b) => b.name)))
+      .catch((err) => {
+        dispatch(setErrorSnackMessage(errorToHandler(err.error)));
+      });
+  }, [dispatch]);
 
   useEffect(() => {
     if (navigateTo !== "") {
@@ -124,80 +82,62 @@ const AddBucketModal = () => {
     }
   }, [navigateTo, navigate, dispatch]);
 
-  useEffect(() => {
-    dispatch(setHelpName("add_bucket"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
-    <Fragment>
-      <ModalWrapper
-        onClose={() => {
-          dispatch(setAddBucketOpen(false));
+    <Dialog
+      title="Create bucket"
+      onClose={() => {
+        dispatch(setAddBucketOpen(false));
+      }}
+    >
+      <form
+        noValidate
+        autoComplete="off"
+        className="flex min-h-0 flex-col"
+        onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          if (invalid === "" && !loading) {
+            dispatch(addBucketAsync());
+          }
         }}
-        modalOpen={modalOpen}
-        title={"Create Bucket"}
       >
-        <FormLayout withBorders={false}>
-          <form
-            noValidate
-            autoComplete="off"
-            onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-              e.preventDefault();
-              dispatch(addBucketAsync());
-            }}
+        <DialogBody>
+          <Input
+            id="bucket-name"
+            label="Bucket name"
+            value={name}
+            autoFocus
+            required
+            hint={NAME_RULE}
+            error={name === "" ? "" : invalid}
+            onChange={(e) => dispatch(setName(e.target.value))}
+          />
+          {addError && (
+            <Alert variant="danger" title="Bucket not created">
+              {errorToHandler(addError).errorMessage ||
+                "The bucket could not be created"}
+            </Alert>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            id="clear"
+            variant="outline"
+            disabled={loading}
+            onClick={() => dispatch(resetForm())}
           >
-            <Box>
-              <AddBucketName hasErrors={hasErrors} />
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                gap: 10,
-                marginTop: 15,
-              }}
-            >
-              <Button
-                id={"clear"}
-                type="button"
-                variant={"regular"}
-                className={"clearButton"}
-                onClick={resForm}
-                label={"Clear"}
-              />
-              <TooltipWrapper
-                tooltip={
-                  invalidFields.length > 0 || !isDirty || hasErrors
-                    ? "You must apply a valid name to the bucket"
-                    : ""
-                }
-              >
-                <Button
-                  id={"create-bucket"}
-                  type="submit"
-                  variant="callAction"
-                  color="primary"
-                  disabled={
-                    addLoading ||
-                    invalidFields.length > 0 ||
-                    !isDirty ||
-                    hasErrors
-                  }
-                  label={"Create Bucket"}
-                />
-              </TooltipWrapper>
-            </Box>
-            {addLoading && (
-              <Grid item xs={12}>
-                <ProgressBar />
-              </Grid>
-            )}
-          </form>
-        </FormLayout>
-      </ModalWrapper>
-    </Fragment>
+            Clear
+          </Button>
+          <Button
+            id="create-bucket"
+            type="submit"
+            loading={loading}
+            disabled={invalid !== ""}
+          >
+            Create bucket
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 };
 

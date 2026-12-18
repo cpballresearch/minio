@@ -14,34 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useState } from "react";
-import get from "lodash/get";
-import styled from "styled-components";
-import {
-  AddNewTagIcon,
-  Button,
-  DisabledIcon,
-  EditTagIcon,
-  InputBox,
-  SectionTitle,
-  Box,
-  Grid,
-  Tag,
-  FormLayout,
-} from "mds";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { X } from "lucide-react";
 import { BucketObject } from "api/consoleApi";
 import { api } from "api";
-import { errorToHandler } from "api/errors";
-import { useSelector } from "react-redux";
-import ModalWrapper from "../../../../Common/ModalWrapper/ModalWrapper";
-import { modalStyleUtils } from "../../../../Common/FormComponents/common/styleLibrary";
+import { errorText, errorToHandler } from "api/errors";
+import { hasPermission } from "../../../../../../common/SecureComponent";
 import { IAM_SCOPES } from "../../../../../../common/SecureComponent/permissions";
-import { SecureComponent } from "../../../../../../common/SecureComponent";
+import { Alert } from "../../../../../../components/ui/alert";
+import { Button } from "../../../../../../components/ui/button";
 import {
-  selDistSet,
-  setModalErrorSnackMessage,
-} from "../../../../../../systemSlice";
-import { useAppDispatch } from "../../../../../../store";
+  ConfirmDialog,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../../../../components/ui/dialog";
+import { Input } from "../../../../../../components/ui/field";
+import { selDistSet } from "../../../../../../systemSlice";
 
 interface ITagModal {
   modalOpen: boolean;
@@ -50,278 +40,186 @@ interface ITagModal {
   onCloseAndUpdate: (refresh: boolean) => void;
 }
 
-const DeleteTag = styled.b(({ theme }) => ({
-  color: get(theme, "signalColors.danger", "#C83B51"),
-  marginLeft: 5,
-}));
-
 const AddTagModal = ({
   modalOpen,
   onCloseAndUpdate,
   bucketName,
   actualInfo,
 }: ITagModal) => {
-  const dispatch = useAppDispatch();
   const distributedSetup = useSelector(selDistSet);
   const [newKey, setNewKey] = useState<string>("");
   const [newLabel, setNewLabel] = useState<string>("");
   const [isSending, setIsSending] = useState<boolean>(false);
-  const [deleteEnabled, setDeleteEnabled] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
   const [deleteKey, setDeleteKey] = useState<string>("");
-  const [deleteLabel, setDeleteLabel] = useState<string>("");
 
-  const currentTags = actualInfo.tags;
-  const currTagKeys = Object.keys(currentTags || {});
+  const tags = actualInfo.tags || {};
+  const tagKeys = Object.keys(tags).filter((key) => tags[key] !== "");
+  const currentItem = actualInfo.name?.split("/").pop() || "";
 
-  const allPathData = actualInfo.name?.split("/");
-  const currentItem = allPathData?.pop() || "";
-
-  const resetForm = () => {
-    setNewLabel("");
-    setNewKey("");
-  };
-
-  const addTagProcess = () => {
-    setIsSending(true);
-    const newTag: any = {};
-
-    newTag[newKey] = newLabel;
-    const newTagList = { ...currentTags, ...newTag };
-
-    const verID = distributedSetup ? actualInfo.version_id || "" : "null";
-
-    api.buckets
-      .putObjectTags(
-        bucketName,
-        { prefix: actualInfo.name || "", version_id: verID },
-        { tags: newTagList },
-      )
-      .then(() => {
-        onCloseAndUpdate(true);
-        setIsSending(false);
-      })
-      .catch((err) => {
-        dispatch(setModalErrorSnackMessage(errorToHandler(err.error)));
-        setIsSending(false);
-      });
-  };
-
-  const deleteTagProcess = () => {
-    const cleanObject: any = { ...currentTags };
-    delete cleanObject[deleteKey];
-
-    const verID = distributedSetup ? actualInfo.version_id || "" : "null";
-
-    api.buckets
-      .putObjectTags(
-        bucketName,
-        { prefix: actualInfo.name || "", version_id: verID },
-        { tags: cleanObject },
-      )
-      .then(() => {
-        onCloseAndUpdate(true);
-        setIsSending(false);
-      })
-      .catch((err) => {
-        dispatch(setModalErrorSnackMessage(errorToHandler(err.error)));
-        setIsSending(false);
-      });
-  };
-
-  const onDeleteTag = (tagKey: string, tag: string) => {
-    setDeleteKey(tagKey);
-    setDeleteLabel(tag);
-    setDeleteEnabled(true);
-  };
-
-  const cancelDelete = () => {
-    setDeleteKey("");
-    setDeleteLabel("");
-    setDeleteEnabled(false);
-  };
-
-  const tagsFor = (plural: boolean) => (
-    <Box
-      sx={{
-        fontSize: 16,
-        margin: "20px 0 30px",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        width: "100%",
-      }}
-    >
-      Tag{plural ? "s" : ""} for: <strong>{currentItem}</strong>
-    </Box>
+  const can = (...scopes: string[]) => hasPermission(bucketName, scopes);
+  const canSee = can(
+    IAM_SCOPES.S3_GET_OBJECT_TAGGING,
+    IAM_SCOPES.S3_GET_ACTIONS,
+  );
+  const canAdd = can(
+    IAM_SCOPES.S3_PUT_OBJECT_TAGGING,
+    IAM_SCOPES.S3_PUT_ACTIONS,
+  );
+  const canDelete = can(
+    IAM_SCOPES.S3_DELETE_OBJECT_TAGGING,
+    IAM_SCOPES.S3_DELETE_ACTIONS,
   );
 
-  return (
-    <Fragment>
-      <ModalWrapper
-        modalOpen={modalOpen}
-        title={deleteEnabled ? "Delete Tag" : `Edit Tags`}
-        onClose={() => {
-          onCloseAndUpdate(true);
+  const saveTags = (newTags: Record<string, string>) => {
+    setError("");
+    setIsSending(true);
+    api.buckets
+      .putObjectTags(
+        bucketName,
+        {
+          prefix: actualInfo.name || "",
+          version_id: distributedSetup ? actualInfo.version_id || "" : "null",
+        },
+        { tags: newTags },
+        { format: "json" }, // keeps the server error message
+      )
+      .then(() => onCloseAndUpdate(true))
+      .catch((err) => {
+        setError(errorText(errorToHandler(err.error)));
+        setIsSending(false);
+      });
+  };
+
+  if (!modalOpen) {
+    return null;
+  }
+
+  if (deleteKey) {
+    return (
+      <ConfirmDialog
+        title="Delete Tag"
+        confirmLabel="Delete Tag"
+        busy={isSending}
+        error={error}
+        onConfirm={() => {
+          const { [deleteKey]: removed, ...rest } = tags;
+          saveTags(rest);
         }}
-        iconColor={deleteEnabled ? "delete" : "default"}
-        titleIcon={deleteEnabled ? <DisabledIcon /> : <EditTagIcon />}
+        onClose={() => {
+          setDeleteKey("");
+          setError("");
+        }}
       >
-        {deleteEnabled ? (
-          <Fragment>
-            <Grid container>
-              {tagsFor(false)}
-              Are you sure you want to delete the tag{" "}
-              <DeleteTag>
-                {deleteKey} : {deleteLabel}
-              </DeleteTag>{" "}
-              ?
-              <Grid item xs={12} sx={modalStyleUtils.modalButtonBar}>
-                <Button
-                  id={"cancel"}
-                  type="button"
-                  variant="regular"
-                  onClick={cancelDelete}
-                  label={"Cancel"}
-                />
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  onClick={deleteTagProcess}
-                  id={"deleteTag"}
-                  label={"Delete Tag"}
-                />
-              </Grid>
-            </Grid>
-          </Fragment>
-        ) : (
-          <Box>
-            <SecureComponent
-              scopes={[
-                IAM_SCOPES.S3_GET_OBJECT_TAGGING,
-                IAM_SCOPES.S3_GET_ACTIONS,
-              ]}
-              resource={bucketName}
+        <p className="[overflow-wrap:anywhere]">
+          Are you sure you want to delete the tag{" "}
+          <strong className="text-foreground">
+            {deleteKey} : {tags[deleteKey]}
+          </strong>{" "}
+          from {currentItem}?
+        </p>
+      </ConfirmDialog>
+    );
+  }
+
+  return (
+    <Dialog
+      title="Edit Tags"
+      description={
+        <span className="[overflow-wrap:anywhere]">
+          Tags for: <strong>{currentItem}</strong>
+        </span>
+      }
+      onClose={() => onCloseAndUpdate(true)}
+    >
+      <form
+        noValidate
+        className="contents"
+        onSubmit={(e) => {
+          e.preventDefault();
+          saveTags({ ...tags, [newKey]: newLabel });
+        }}
+      >
+        <DialogBody>
+          {canSee && (
+            <div>
+              <h3 className="mb-2 font-medium">Current Tags</h3>
+              {tagKeys.length === 0 ? (
+                <p className="text-foreground-muted">
+                  There are no tags for this object
+                </p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {tagKeys.map((key) => (
+                    <li
+                      key={key}
+                      className="flex min-h-[2rem] max-w-full items-center rounded-md bg-surface-muted pl-3"
+                    >
+                      <span className="min-w-0 py-1 [overflow-wrap:anywhere]">
+                        {key} : {tags[key]}
+                      </span>
+                      {canDelete ? (
+                        <Button
+                          variant="dangerGhost"
+                          size="icon"
+                          icon={X}
+                          aria-label={`Delete tag ${key}`}
+                          onClick={() => setDeleteKey(key)}
+                        />
+                      ) : (
+                        <span className="w-3" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {canAdd && (
+            <div className="flex flex-col gap-4">
+              <h3 className="font-medium">Add New Tag</h3>
+              <Input
+                id="newTagKey"
+                label="Tag Key"
+                placeholder="Enter Tag Key"
+                autoComplete="off"
+                value={newKey}
+                onChange={(e) => setNewKey(e.target.value)}
+              />
+              <Input
+                id="newTagLabel"
+                label="Tag Label"
+                placeholder="Enter Tag Label"
+                autoComplete="off"
+                value={newLabel}
+                onChange={(e) => setNewLabel(e.target.value)}
+              />
+            </div>
+          )}
+          {error && <Alert variant="danger">{error}</Alert>}
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            id="cancel"
+            variant="outline"
+            disabled={isSending}
+            onClick={() => onCloseAndUpdate(true)}
+          >
+            Close
+          </Button>
+          {canAdd && (
+            <Button
+              id="saveTag"
+              type="submit"
+              loading={isSending}
+              disabled={!newKey.trim() || !newLabel.trim()}
             >
-              <Box
-                sx={{
-                  display: "flex",
-                  flexFlow: "column",
-                  width: "100%",
-                }}
-              >
-                {tagsFor(true)}
-                <Box
-                  sx={{
-                    fontSize: 14,
-                    fontWeight: "normal",
-                  }}
-                >
-                  Current Tags:
-                  <br />
-                  {currTagKeys.length === 0 ? (
-                    <span className={"muted"}>
-                      There are no tags for this object
-                    </span>
-                  ) : (
-                    <Fragment />
-                  )}
-                  <Box sx={{ marginTop: "5px", marginBottom: "15px" }}>
-                    {currTagKeys.map((tagKey: string, index: number) => {
-                      const tag = get(currentTags, `${tagKey}`, "");
-                      if (tag !== "") {
-                        return (
-                          <SecureComponent
-                            key={`chip-${index}`}
-                            scopes={[
-                              IAM_SCOPES.S3_DELETE_OBJECT_TAGGING,
-                              IAM_SCOPES.S3_DELETE_ACTIONS,
-                            ]}
-                            resource={bucketName}
-                            errorProps={{
-                              deleteIcon: null,
-                              onDelete: null,
-                            }}
-                          >
-                            <Tag
-                              id={`${tagKey} : ${tag}`}
-                              label={`${tagKey} : ${tag}`}
-                              variant={"regular"}
-                              color={"default"}
-                              onDelete={() => {
-                                onDeleteTag(tagKey, tag);
-                              }}
-                            />
-                          </SecureComponent>
-                        );
-                      }
-                      return null;
-                    })}
-                  </Box>
-                </Box>
-              </Box>
-            </SecureComponent>
-            <SecureComponent
-              scopes={[
-                IAM_SCOPES.S3_PUT_OBJECT_TAGGING,
-                IAM_SCOPES.S3_PUT_ACTIONS,
-              ]}
-              resource={bucketName}
-              errorProps={{ disabled: true, onClick: null }}
-            >
-              <Box>
-                <SectionTitle icon={<AddNewTagIcon />} separator={false}>
-                  Add New Tag
-                </SectionTitle>
-                <FormLayout containerPadding={false} withBorders={false}>
-                  <InputBox
-                    value={newKey}
-                    label={"Tag Key"}
-                    id={"newTagKey"}
-                    name={"newTagKey"}
-                    placeholder={"Enter Tag Key"}
-                    onChange={(e) => {
-                      setNewKey(e.target.value);
-                    }}
-                  />
-                  <InputBox
-                    value={newLabel}
-                    label={"Tag Label"}
-                    id={"newTagLabel"}
-                    name={"newTagLabel"}
-                    placeholder={"Enter Tag Label"}
-                    onChange={(e) => {
-                      setNewLabel(e.target.value);
-                    }}
-                  />
-                  <Grid item xs={12} sx={modalStyleUtils.modalButtonBar}>
-                    <Button
-                      id={"clear"}
-                      type="button"
-                      variant="regular"
-                      color="primary"
-                      onClick={resetForm}
-                      label={"Clear"}
-                    />
-                    <Button
-                      type="submit"
-                      variant="callAction"
-                      disabled={
-                        newLabel.trim() === "" ||
-                        newKey.trim() === "" ||
-                        isSending
-                      }
-                      onClick={addTagProcess}
-                      id="saveTag"
-                      label={"Save"}
-                    />
-                  </Grid>
-                </FormLayout>
-              </Box>
-            </SecureComponent>
-          </Box>
-        )}
-      </ModalWrapper>
-    </Fragment>
+              Save
+            </Button>
+          )}
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 };
 

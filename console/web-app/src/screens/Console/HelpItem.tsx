@@ -14,70 +14,35 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment } from "react";
+import React from "react";
 import { DocItem } from "./HelpMenu.types";
 import MoreLink from "../../common/MoreLink";
 import placeholderImg from "../../placeholderimage.png";
 
 interface IHelpItemProps {
   item: DocItem;
-  displayImage?: boolean;
+  displayImage: boolean;
 }
 
-const HelpItem = ({ item, displayImage = true }: IHelpItemProps) => {
-  return (
-    <Fragment>
+const HelpItem = ({ item, displayImage }: IHelpItemProps) => (
+  <div className="flex gap-4">
+    {displayImage && (
       <div
+        aria-hidden
+        className="hidden h-24 w-40 shrink-0 rounded-md bg-cover bg-center sm:block"
         style={{
-          display: "flex",
-          flexDirection: "row",
+          backgroundImage: `url(${item.img}), url(${placeholderImg})`,
         }}
-      >
-        {displayImage && (
-          <div style={{ paddingLeft: 16 }}>
-            <a href={item.url} target={"_blank"}>
-              <img
-                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                alt={item.title}
-                style={{
-                  width: 208,
-                  height: 116,
-                  backgroundImage: `url(${item.img}), url(${placeholderImg})`,
-                  backgroundPosition: "center center",
-                  backgroundSize: "cover",
-                  backgroundRepeat: "no-repeat",
-                }}
-              />
-            </a>
-          </div>
-        )}
-        <div style={{ flexGrow: 1, flexBasis: "auto", paddingLeft: 16 }}>
-          <div
-            style={{
-              width: "100%",
-              font: "normal normal bold 16px/28px Inter",
-              whiteSpace: "pre-wrap",
-            }}
-          >
-            {item.title}
-          </div>
-          <div
-            style={{
-              width: "100%",
-              whiteSpace: "pre-line",
-              lineHeight: "1.5em",
-              height: "3em",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            {item.body}
-          </div>
-          <MoreLink text={"Learn more"} link={item.url} color={"#3874A6"} />
-        </div>
-      </div>
-    </Fragment>
-  );
-};
+      />
+    )}
+    <div className="min-w-0 flex-1">
+      <h3 className="font-semibold">{item.title}</h3>
+      <p className="line-clamp-3 whitespace-pre-line text-foreground-muted">
+        {item.body}
+      </p>
+      <MoreLink text="Learn more" link={item.url} />
+    </div>
+  </div>
+);
 
 export default HelpItem;

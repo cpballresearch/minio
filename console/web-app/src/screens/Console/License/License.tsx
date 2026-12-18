@@ -15,7 +15,6 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { Fragment, useEffect } from "react";
-import { PageLayout } from "mds";
 import LicensePlans from "./LicensePlans";
 import PageHeaderWrapper from "../Common/PageHeaderWrapper/PageHeaderWrapper";
 import { setHelpName } from "../../../systemSlice";
@@ -31,9 +30,9 @@ const License = () => {
   return (
     <Fragment>
       <PageHeaderWrapper label="Community and Enterprise Editions" />
-      <PageLayout>
+      <div className="flex-1 bg-background p-page">
         <LicensePlans />
-      </PageLayout>
+      </div>
     </Fragment>
   );
 };

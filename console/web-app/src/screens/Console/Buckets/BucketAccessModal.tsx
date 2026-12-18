@@ -15,14 +15,6 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Button,
-  InformativeMessage,
-  ModalBox,
-  RadioGroup,
-  UsersIcon,
-} from "mds";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import {
@@ -30,6 +22,15 @@ import {
   ManagedUserRole,
   PublicAccess,
 } from "../../../api/consoleApi";
+import { Alert } from "../../../components/ui/alert";
+import { Button } from "../../../components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogFooter,
+} from "../../../components/ui/dialog";
+import { RadioGroup } from "../../../components/ui/field";
+import { ListSkeleton } from "../../../components/ui/states";
 import BucketAccessList, { AccessLevel } from "../Users/BucketAccessList";
 
 interface IBucketAccessModal {
@@ -114,97 +115,89 @@ const BucketAccessModal = ({
   };
 
   return (
-    <ModalBox
-      open
-      onClose={onClose}
-      title={`Access to ${bucketName}`}
-      titleIcon={<UsersIcon />}
-      customMaxWidth={560}
-    >
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <Dialog title={`Access to ${bucketName}`} onClose={onClose}>
+      <DialogBody>
+        {!savedPublic && error === "" && (
+          <ListSkeleton label="Loading access" />
+        )}
         {savedPublic && (
-          <Box>
-            <Box sx={{ fontWeight: 600, marginBottom: 6 }}>
-              People without a login
-            </Box>
-            <Box role="group" aria-label="People without a login">
-              <RadioGroup
-                id="public-access"
-                name="public-access"
-                displayInColumn
-                currentValue={publicAccess}
-                selectorOptions={[
-                  { value: "private", label: "Private: no access" },
-                  {
-                    value: "view",
-                    label: "Public: anyone with a file link can open it",
-                  },
-                  ...(savedPublic === "custom"
-                    ? [{ value: "custom", label: "Custom rule: keep as it is" }]
-                    : []),
-                ]}
-                onChange={(e) =>
-                  setPublicAccess(e.target.value as PublicAccess["access"])
-                }
-              />
-            </Box>
+          <div className="flex flex-col gap-2">
+            <RadioGroup
+              name="public-access"
+              label="People without a login"
+              value={publicAccess}
+              options={[
+                { value: "private", label: "Private" },
+                { value: "view", label: "Public" },
+                ...(savedPublic === "custom"
+                  ? [{ value: "custom" as const, label: "Custom" }]
+                  : []),
+              ]}
+              onChange={setPublicAccess}
+            />
+            {publicAccess === "private" && (
+              <p className="text-xs text-foreground-muted">
+                No access without a login.
+              </p>
+            )}
             {publicAccess === "view" && (
-              <InformativeMessage
-                variant="warning"
-                title="Public bucket"
-                message="Anyone who knows or guesses a file name can open that file. They cannot list, upload or delete files."
-              />
+              <Alert variant="warning" title="Public bucket">
+                Anyone who knows or guesses a file name can open that file. They
+                cannot list, upload or delete files.
+              </Alert>
             )}
             {publicAccess === "custom" && (
-              <InformativeMessage
-                variant="warning"
-                title="Custom rule"
-                message="This rule was set outside this page. It may let strangers do more than open files."
-              />
+              <Alert variant="warning" title="Custom rule, kept as it is">
+                This rule was set outside this page. It may let strangers do
+                more than open files.
+              </Alert>
             )}
-          </Box>
+          </div>
         )}
-        <Box>
-          <Box sx={{ fontWeight: 600, marginBottom: 6 }}>Users</Box>
-          <span>Admins always have full access and are not listed.</span>
-        </Box>
-        {subUsers.length > 0 && (
-          <BucketAccessList
-            names={subUsers.map((u) => u.name || "")}
-            access={{
-              ...Object.fromEntries(subUsers.map((u) => [u.name, levelOf(u)])),
-              ...access,
-            }}
-            onChange={setAccess}
-          />
+        {users && (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="font-medium">Users</h3>
+            <p className="text-xs text-foreground-muted">
+              Admins always have full access and are not listed.
+            </p>
+            {subUsers.length > 0 ? (
+              <BucketAccessList
+                names={subUsers.map((u) => u.name || "")}
+                access={{
+                  ...Object.fromEntries(
+                    subUsers.map((u) => [u.name, levelOf(u)]),
+                  ),
+                  ...access,
+                }}
+                onChange={setAccess}
+              />
+            ) : (
+              <p>There are no sub users yet. Create one on the Users page.</p>
+            )}
+          </div>
         )}
-        {users && subUsers.length === 0 && (
-          <span>There are no sub users yet. Create one on the Users page.</span>
-        )}
+      </DialogBody>
+      <DialogFooter>
         {error !== "" && (
-          <InformativeMessage
-            variant="error"
-            title="Something went wrong"
-            message={error}
-          />
+          <div className="w-full">
+            <Alert variant="danger" title="Something went wrong">
+              {error}
+            </Alert>
+          </div>
         )}
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-          <Button
-            id="cancel-access"
-            variant="regular"
-            label="Cancel"
-            onClick={onClose}
-          />
-          <Button
-            id="save-access"
-            variant="callAction"
-            label="Save"
-            disabled={saving || !savedPublic}
-            onClick={save}
-          />
-        </Box>
-      </Box>
-    </ModalBox>
+        <Button id="cancel-access" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          id="save-access"
+          loading={saving}
+          disabled={!savedPublic}
+          onClick={save}
+        >
+          Save
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 };
 

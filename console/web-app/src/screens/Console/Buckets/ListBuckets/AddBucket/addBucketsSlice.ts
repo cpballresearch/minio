@@ -20,9 +20,7 @@ import { ApiError } from "api/consoleApi";
 
 interface AddBucketState {
   loading: boolean;
-  isDirty: boolean;
   addBucketOpen: boolean;
-  invalidFields: string[];
   name: string;
   navigateTo: string;
   error: ApiError | null;
@@ -30,9 +28,7 @@ interface AddBucketState {
 
 const initialState: AddBucketState = {
   loading: false,
-  isDirty: false,
   addBucketOpen: false,
-  invalidFields: [],
   name: "",
   navigateTo: "",
   error: null,
@@ -42,29 +38,15 @@ const addBucketsSlice = createSlice({
   name: "addBuckets",
   initialState,
   reducers: {
-    setIsDirty: (state, action: PayloadAction<boolean>) => {
-      state.isDirty = action.payload;
-    },
     setAddBucketOpen: (state, action: PayloadAction<boolean>) => {
       state.addBucketOpen = action.payload;
     },
     setName: (state, action: PayloadAction<string>) => {
       state.name = action.payload;
-
-      if (state.name.trim() === "") {
-        state.invalidFields = [...state.invalidFields, "name"];
-      } else {
-        state.invalidFields = state.invalidFields.filter(
-          (field) => field !== "name",
-        );
-      }
     },
     resetForm: (state) => {
       state.name = "";
       state.loading = false;
-      state.isDirty = false;
-      state.invalidFields = [];
-      state.name = "";
       state.navigateTo = "";
       state.error = null;
     },
@@ -91,7 +73,6 @@ const addBucketsSlice = createSlice({
   },
 });
 
-export const { setName, setAddBucketOpen, setIsDirty, resetForm } =
-  addBucketsSlice.actions;
+export const { setName, setAddBucketOpen, resetForm } = addBucketsSlice.actions;
 
 export default addBucketsSlice.reducer;

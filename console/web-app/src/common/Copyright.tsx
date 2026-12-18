@@ -15,14 +15,18 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { Box } from "mds";
 
 export default function Copyright() {
   return (
-    <Box className={"muted"} sx={{ textAlign: "center" }}>
+    <p className="text-foreground-muted">
       {"Copyright © "}
-      <a href="https://min.io/?ref=con">MinIO</a> {new Date().getFullYear()}
-      {"."}
-    </Box>
+      <a
+        href="https://min.io/?ref=con"
+        className="rounded-sm text-primary underline"
+      >
+        MinIO
+      </a>{" "}
+      {new Date().getFullYear()}.
+    </p>
   );
 }

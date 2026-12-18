@@ -15,42 +15,40 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { InputBox, SearchIcon } from "mds";
-import { CSSObject } from "styled-components";
+import { Search } from "lucide-react";
 
-type SearchBoxProps = {
-  placeholder?: string;
+interface SearchBoxProps {
+  placeholder: string;
   value: string;
   onChange: (value: string) => void;
-  overrideClass?: any;
   id?: string;
-  label?: string;
-  sx?: CSSObject;
-};
+  autoFocus?: boolean;
+}
 
 const SearchBox = ({
-  placeholder = "",
+  placeholder,
   onChange,
-  overrideClass,
   value,
   id = "search-resource",
-  label = "",
-  sx,
-}: SearchBoxProps) => {
-  return (
-    <InputBox
-      placeholder={placeholder}
-      className={overrideClass ? overrideClass : ""}
-      id={id}
-      label={label}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-      value={value}
-      startIcon={<SearchIcon />}
-      sx={sx}
+  autoFocus,
+}: SearchBoxProps) => (
+  <div className="relative w-full">
+    <Search
+      aria-hidden
+      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted"
     />
-  );
-};
+    <input
+      id={id}
+      type="search"
+      aria-label={placeholder}
+      placeholder={placeholder}
+      value={value}
+      autoFocus={autoFocus}
+      autoComplete="off"
+      onChange={(e) => onChange(e.target.value)}
+      className="h-control w-full rounded-md border border-border-control bg-surface pl-9 pr-3 text-base text-foreground placeholder:text-foreground-muted md:text-sm"
+    />
+  </div>
+);
 
 export default SearchBox;

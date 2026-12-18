@@ -15,7 +15,9 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { Box, Button, ClosePanelIcon } from "mds";
+import { X } from "lucide-react";
+import { IconButton } from "../../../../../../components/ui/button";
+import { cn } from "../../../../../../components/ui/cn";
 
 interface IDetailsListPanel {
   open: boolean;
@@ -27,61 +29,28 @@ interface IDetailsListPanel {
 const DetailsListPanel = ({
   open,
   closePanel,
-  className = "",
+  className,
   children,
-}: IDetailsListPanel) => {
-  return (
-    <Box
-      id={"details-panel"}
-      sx={{
-        borderColor: "#EAEDEE",
-        borderWidth: 0,
-        borderStyle: "solid",
-        borderRadius: 3,
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 0,
-        width: 0,
-        transitionDuration: "0.3s",
-        overflowX: "hidden",
-        overflowY: "auto",
-        position: "relative",
-        opacity: 0,
-        marginLeft: -1,
-        "&.open": {
-          width: 300,
-          minWidth: 300,
-          borderLeftWidth: 1,
-          opacity: 1,
-        },
-        "@media (max-width: 799px)": {
-          "&.open": {
-            width: "100%",
-            minWidth: "100%",
-            borderLeftWidth: 0,
-          },
-        },
-      }}
-      className={`${open ? "open" : ""} ${className}`}
+}: IDetailsListPanel) =>
+  open ? (
+    <div
+      id="details-panel"
+      role="region"
+      aria-label="File details"
+      className={cn(
+        "relative w-full overflow-y-auto overflow-x-hidden max-lg:border-t lg:w-80 lg:shrink-0 lg:border-l",
+        className,
+      )}
     >
-      <Button
-        variant={"text"}
-        id={"close-details-list"}
+      <IconButton
+        id="close-details-list"
+        label="Close details"
+        icon={X}
         onClick={closePanel}
-        icon={<ClosePanelIcon />}
-        sx={{
-          position: "absolute",
-          right: 5,
-          top: 18,
-          padding: 0,
-          height: 14,
-          "&:hover:not(:disabled)": {
-            backgroundColor: "transparent",
-          },
-        }}
+        className="absolute right-2 top-2.5"
       />
       {children}
-    </Box>
-  );
-};
+    </div>
+  ) : null;
 
 export default DetailsListPanel;

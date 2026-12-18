@@ -15,7 +15,7 @@
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Action } from "kbar/lib/types";
-import { BucketsIcon } from "mds";
+import { Package } from "lucide-react";
 import { Bucket } from "../../api/consoleApi";
 
 export const routesAsKbarActions = (
@@ -29,11 +29,11 @@ export const routesAsKbarActions = (
       initialActions.push({
         id: buck.name,
         name: buck.name,
-        section: "List of Buckets",
+        section: "Buckets",
         perform: () => {
           navigate(`/browser/${buck.name}`);
         },
-        icon: <BucketsIcon />,
+        icon: <Package aria-hidden className="h-4 w-4" />,
       }),
     ]);
   }

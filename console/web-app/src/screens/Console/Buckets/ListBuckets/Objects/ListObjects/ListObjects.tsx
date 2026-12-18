@@ -18,29 +18,22 @@ import React, {
   Fragment,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import get from "lodash/get";
 import {
-  AccessRuleIcon,
-  ActionsList,
-  Badge,
-  Box,
-  BucketsIcon,
-  Button,
-  Checkbox,
-  DeleteIcon,
-  DownloadIcon,
-  Grid,
-  HistoryIcon,
-  PageLayout,
-  PreviewIcon,
-  RefreshIcon,
-  ScreenTitle,
-  ShareIcon,
-} from "mds";
+  Download,
+  Eye,
+  Globe,
+  History,
+  RefreshCw,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import { Button, IconButton } from "../../../../../../components/ui/button";
+import { cn } from "../../../../../../components/ui/cn";
+import { Checkbox } from "../../../../../../components/ui/field";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import { BucketQuota } from "api/consoleApi";
@@ -57,10 +50,7 @@ import {
   IAM_SCOPES,
   permissionTooltipHelper,
 } from "../../../../../../common/SecureComponent/permissions";
-import {
-  hasPermission,
-  SecureComponent,
-} from "../../../../../../common/SecureComponent";
+import { hasPermission } from "../../../../../../common/SecureComponent";
 import {
   setErrorSnackMessage,
   setSnackBarMessage,
@@ -117,9 +107,9 @@ import DetailsListPanel from "./DetailsListPanel";
 import ObjectDetailPanel from "./ObjectDetailPanel";
 import VersionsNavigator from "../ObjectDetails/VersionsNavigator";
 import RenameLongFileName from "../../../../ObjectBrowser/RenameLongFilename";
-import TooltipWrapper from "../../../../Common/TooltipWrapper/TooltipWrapper";
 import ListObjectsTable from "./ListObjectsTable";
 import FilterObjectsSB from "../../../../ObjectBrowser/FilterObjectsSB";
+import ActionsList from "./ActionsList";
 import { sanitizeFilePath } from "./utils";
 
 const DeleteMultipleObjects = withSuspense(
@@ -132,25 +122,6 @@ const RewindEnable = withSuspense(React.lazy(() => import("./RewindEnable")));
 const PreviewFileModal = withSuspense(
   React.lazy(() => import("../Preview/PreviewFileModal")),
 );
-
-const baseDnDStyle = {
-  borderWidth: 2,
-  borderRadius: 2,
-  borderColor: "transparent",
-  outline: "none",
-};
-
-const activeDnDStyle = {
-  borderStyle: "dashed",
-  backgroundColor: "transparent",
-  borderColor: "#2196f3",
-};
-
-const acceptDnDStyle = {
-  borderStyle: "dashed",
-  backgroundColor: "transparent",
-  borderColor: "#00e676",
-};
 
 const ListObjects = () => {
   const dispatch = useAppDispatch();
@@ -216,7 +187,6 @@ const ListObjects = () => {
   const [canPreviewFile, setCanPreviewFile] = useState<boolean>(false);
   const [quota, setQuota] = useState<BucketQuota | null>(null);
   const [metaData, setMetaData] = useState<any>(null);
-  const [isMetaDataLoaded, setIsMetaDataLoaded] = useState(false);
 
   const isVersioningApplied = isVersionedMode(versioningConfig.status);
 
@@ -301,35 +271,34 @@ const ListObjects = () => {
 
   const isSelObjectDelMarker = checkForDelMarker();
 
-  const fetchMetadata = useCallback(() => {
-    const objectName = selectedObjects[0];
-
-    if (!isMetaDataLoaded && objectName) {
-      api.buckets
-        .getObjectMetadata(bucketName, {
-          prefix: objectName,
-        })
-        .then((res) => {
-          let metadata = get(res.data, "objectMetadata", {});
-          setIsMetaDataLoaded(true);
-          setMetaData(metadata);
-        })
-        .catch((err) => {
-          console.error(
-            "Error Getting Metadata Status: ",
-            err,
-            err?.detailedError,
-          );
-          setIsMetaDataLoaded(true);
-        });
-    }
-  }, [bucketName, selectedObjects, isMetaDataLoaded]);
+  // Only a single file has metadata. Asking for a folder is a server error.
+  const metadataFile =
+    selectedObjects.length === 1 &&
+    !selectedObjects[0].endsWith("/") &&
+    !isSelObjectDelMarker
+      ? selectedObjects[0]
+      : "";
 
   useEffect(() => {
-    if (bucketName && !isSelObjectDelMarker) {
-      fetchMetadata();
+    setMetaData(null);
+    if (!metadataFile) {
+      return;
     }
-  }, [bucketName, selectedObjects, fetchMetadata, isSelObjectDelMarker]);
+    let current = true;
+    api.buckets
+      .getObjectMetadata(bucketName, { prefix: metadataFile })
+      .then((res) => {
+        if (current) {
+          setMetaData(get(res.data, "objectMetadata", {}));
+        }
+      })
+      .catch((err) => {
+        console.error("Error Getting Metadata Status: ", err);
+      });
+    return () => {
+      current = false;
+    };
+  }, [bucketName, metadataFile]);
 
   useEffect(() => {
     if (rewindEnabled) {
@@ -744,20 +713,11 @@ const ListObjects = () => {
     [uploadObject],
   );
 
-  const { getRootProps, getInputProps, isDragActive, isDragAccept } =
-    useDropzone({
-      noClick: true,
-      onDrop,
-    });
-
-  const dndStyles = useMemo(
-    () => ({
-      ...baseDnDStyle,
-      ...(isDragActive ? activeDnDStyle : {}),
-      ...(isDragAccept ? acceptDnDStyle : {}),
-    }),
-    [isDragActive, isDragAccept],
-  );
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    noClick: true,
+    noKeyboard: true,
+    onDrop,
+  });
 
   const closeShareModal = () => {
     dispatch(setShareFileModalOpen(false));
@@ -773,10 +733,12 @@ const ListObjects = () => {
     dispatch(setSelectedPreview(null));
   };
 
+  const fileOpen = detailsOpen && selectedInternalPaths !== null;
+
   const onClosePanel = (forceRefresh: boolean) => {
     dispatch(setSelectedObjectView(null));
     dispatch(setVersionsModeEnabled({ status: false }));
-    if (detailsOpen && selectedInternalPaths !== null) {
+    if (fileOpen) {
       // We change URL to be the contained folder
 
       const splitURLS = internalPaths.split("/");
@@ -830,7 +792,7 @@ const ListObjects = () => {
       },
       label: "Download",
       disabled: !canDownload || isSelObjectDelMarker,
-      icon: <DownloadIcon />,
+      icon: Download,
       tooltip: canDownload
         ? downloadToolTip
         : permissionTooltipHelper(
@@ -845,7 +807,7 @@ const ListObjects = () => {
       label: "Share",
       disabled:
         selectedObjects.length !== 1 || !canShareFile || isSelObjectDelMarker,
-      icon: <ShareIcon />,
+      icon: Share2,
       tooltip: canShareFile ? "Share Selected File" : "Sharing unavailable",
     },
     {
@@ -855,7 +817,7 @@ const ListObjects = () => {
       label: "Preview",
       disabled:
         selectedObjects.length !== 1 || !canPreviewFile || isSelObjectDelMarker,
-      icon: <PreviewIcon />,
+      icon: Eye,
       tooltip: canPreviewFile ? "Preview Selected File" : "Preview unavailable",
     },
     {
@@ -867,7 +829,7 @@ const ListObjects = () => {
         selectedObjects.length !== 1 ||
         !selectedObjects[0].endsWith("/") ||
         !canSetAnonymousAccess,
-      icon: <AccessRuleIcon />,
+      icon: Globe,
       tooltip:
         selectedObjects.length === 1 && selectedObjects[0].endsWith("/")
           ? "Set Anonymous Access to this Folder"
@@ -878,7 +840,8 @@ const ListObjects = () => {
         setDeleteMultipleOpen(true);
       },
       label: "Delete",
-      icon: <DeleteIcon />,
+      icon: Trash2,
+      danger: true,
       disabled: !canDelete || selectedObjects.length === 0,
       tooltip: canDelete
         ? "Delete Selected Files"
@@ -954,328 +917,212 @@ const ListObjects = () => {
         />
       )}
 
-      <PageLayout
-        variant={"full"}
-        sx={{ "@media (max-width: 600px)": { padding: 10 } }}
-      >
-        {anonymousMode && (
-          <div style={{ paddingBottom: 16 }}>
-            <FilterObjectsSB />
-          </div>
-        )}
-        <Box withBorders sx={{ padding: "0 5px" }}>
-          <ScreenTitle
-            sx={{
-              "& div.stContainer": { flexWrap: "wrap", gap: 12 },
-              "& div.leftItems": {
-                minWidth: 0,
-                "@media (min-width: 769px)": { flex: "1 1 260px" },
-              },
-              "& div.titleColumn h1": { overflowWrap: "anywhere" },
-              "& div.rightItems": { flexWrap: "wrap" },
-            }}
-            icon={
-              <span>
-                <BucketsIcon style={{ width: 30 }} />
-              </span>
-            }
-            title={bucketName}
-            subTitle={
-              !anonymousMode ? (
-                <Box
-                  sx={{
-                    "& .detailsSpacer": {
-                      marginRight: 18,
-                      "@media (max-width: 600px)": {
-                        marginRight: 0,
-                        display: "block",
-                      },
-                    },
-                  }}
-                >
-                  <span className={"detailsSpacer"}>
-                    Created:&nbsp;
-                    <strong>
-                      {bucketInfo?.creation_date
-                        ? createdTime.toFormat("dd LLL yyyy, HH:mm")
-                        : ""}
-                    </strong>
+      <div className="flex flex-1 flex-col gap-4 bg-background p-page">
+        {anonymousMode && <FilterObjectsSB />}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold [overflow-wrap:anywhere]">
+              {bucketName}
+            </h2>
+            {!anonymousMode && bucketInfo && (
+              <p className="flex flex-wrap gap-x-4 text-foreground-muted">
+                {bucketInfo.creation_date && (
+                  <span>
+                    Created {createdTime.toFormat("dd LLL yyyy, HH:mm")}
                   </span>
-                  <span className={"detailsSpacer"}>
-                    Access:&nbsp;&nbsp;
-                    <strong>{bucketInfo?.access || ""}</strong>
-                  </span>
-                  {bucketInfo && (
-                    <Fragment>
-                      <span className={"detailsSpacer"}>
-                        {bucketInfo.size && (
-                          <Fragment>{niceBytesInt(bucketInfo.size)}</Fragment>
-                        )}
-                        {bucketInfo.size && quota && (
-                          <Fragment>
-                            {" "}
-                            / {niceBytesInt(quota.quota || 0)}
-                          </Fragment>
-                        )}
-                        {bucketInfo.size && bucketInfo.objects ? " - " : ""}
-                        {bucketInfo.objects && (
-                          <Fragment>
-                            {bucketInfo.objects}&nbsp;Object
-                            {bucketInfo.objects && bucketInfo.objects !== 1
-                              ? "s"
-                              : ""}
-                          </Fragment>
-                        )}
-                      </span>
-                    </Fragment>
-                  )}
-                </Box>
-              ) : null
-            }
-            actions={
-              <Fragment>
-                {!anonymousMode &&
-                  hasPermission(bucketName, [
-                    IAM_SCOPES.S3_DELETE_BUCKET,
-                    IAM_SCOPES.S3_DELETE_ACTIONS,
-                  ]) && (
-                    <TooltipWrapper tooltip={"Delete this bucket"}>
-                      <Button
-                        id={"delete-bucket"}
-                        aria-label={"Delete bucket"}
-                        icon={<DeleteIcon />}
-                        variant={"secondary"}
-                        onClick={() => setDeleteBucketOpen(true)}
-                      />
-                    </TooltipWrapper>
-                  )}
-                {!anonymousMode && (
-                  <TooltipWrapper
-                    tooltip={
-                      !isVersioningApplied
-                        ? "Rewind needs versioning, which is off for this bucket"
-                        : canRewind
-                          ? "See this bucket as it was at an earlier time"
-                          : permissionTooltipHelper(
-                              [
-                                IAM_SCOPES.S3_GET_OBJECT,
-                                IAM_SCOPES.S3_GET_ACTIONS,
-                                IAM_SCOPES.S3_GET_BUCKET_VERSIONING,
-                              ],
-                              "apply rewind in this bucket",
-                            )
-                    }
-                  >
-                    <Button
-                      id={"rewind-objects-list"}
-                      label={"Rewind"}
-                      icon={
-                        <Badge color="alert" dotOnly invisible={!rewindEnabled}>
-                          <HistoryIcon
-                            style={{
-                              minWidth: 16,
-                              minHeight: 16,
-                              width: 16,
-                              height: 16,
-                              marginTop: -3,
-                            }}
-                          />
-                        </Badge>
-                      }
-                      variant={"regular"}
-                      onClick={() => {
-                        setRewindSelect(true);
-                      }}
-                      disabled={!isVersioningApplied || !canRewind}
-                    />
-                  </TooltipWrapper>
                 )}
-                <TooltipWrapper tooltip={"Reload List"}>
-                  <Button
-                    id={"refresh-objects-list"}
-                    label={"Refresh"}
-                    icon={<RefreshIcon />}
-                    variant={"regular"}
-                    onClick={() => {
-                      if (versionsMode) {
-                        dispatch(setLoadingVersions(true));
-                      } else {
-                        dispatch(resetMessages());
-                        dispatch(setReloadObjectsList(true));
-                      }
-                    }}
-                    disabled={
-                      anonymousMode
-                        ? false
-                        : !hasPermission(bucketName, [
-                            IAM_SCOPES.S3_LIST_BUCKET,
-                            IAM_SCOPES.S3_ALL_LIST_BUCKET,
-                          ]) || rewindEnabled
-                    }
-                  />
-                </TooltipWrapper>
-                <input
-                  type="file"
-                  multiple
-                  accept={
-                    allowedFileExtensions ? allowedFileExtensions : undefined
-                  }
-                  onChange={handleUploadButton}
-                  style={{ display: "none" }}
-                  ref={fileUpload}
+                {bucketInfo.access && <span>Access: {bucketInfo.access}</span>}
+                {!!bucketInfo.size && (
+                  <span>
+                    {niceBytesInt(bucketInfo.size)}
+                    {quota && ` / ${niceBytesInt(quota.quota || 0)}`}
+                  </span>
+                )}
+                {!!bucketInfo.objects && (
+                  <span>
+                    {bucketInfo.objects} Object
+                    {bucketInfo.objects !== 1 ? "s" : ""}
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {!anonymousMode &&
+              hasPermission(bucketName, [
+                IAM_SCOPES.S3_DELETE_BUCKET,
+                IAM_SCOPES.S3_DELETE_ACTIONS,
+              ]) && (
+                <IconButton
+                  id="delete-bucket"
+                  label="Delete bucket"
+                  tooltip="Delete this bucket"
+                  icon={Trash2}
+                  variant="dangerGhost"
+                  onClick={() => setDeleteBucketOpen(true)}
                 />
-                <input
-                  type="file"
-                  multiple
-                  onChange={handleUploadButton}
-                  style={{ display: "none" }}
-                  ref={folderUpload}
-                />
-                <UploadFilesButton
-                  bucketName={bucketName}
-                  uploadPath={pathAsResourceInPolicy}
-                  uploadFileFunction={(closeMenu) => {
-                    if (fileUpload && fileUpload.current) {
-                      fileUpload.current.click();
-                    }
-                    closeMenu();
-                  }}
-                  uploadFolderFunction={(closeMenu) => {
-                    if (folderUpload && folderUpload.current) {
-                      folderUpload.current.click();
-                    }
-                    closeMenu();
-                  }}
-                />
-              </Fragment>
-            }
-            bottomBorder={false}
-          />
-        </Box>
+              )}
+            <IconButton
+              id="refresh-objects-list"
+              label="Refresh"
+              tooltip="Reload List"
+              icon={RefreshCw}
+              onClick={() => {
+                if (versionsMode) {
+                  dispatch(setLoadingVersions(true));
+                } else {
+                  dispatch(resetMessages());
+                  dispatch(setReloadObjectsList(true));
+                }
+              }}
+              disabled={
+                !anonymousMode &&
+                (!hasPermission(bucketName, [
+                  IAM_SCOPES.S3_LIST_BUCKET,
+                  IAM_SCOPES.S3_ALL_LIST_BUCKET,
+                ]) ||
+                  rewindEnabled)
+              }
+            />
+            {!anonymousMode && (
+              <Button
+                id="rewind-objects-list"
+                variant="outline"
+                icon={History}
+                tooltip={
+                  !isVersioningApplied
+                    ? "Rewind needs versioning, which is off for this bucket"
+                    : canRewind
+                      ? "See this bucket as it was at an earlier time"
+                      : permissionTooltipHelper(
+                          [
+                            IAM_SCOPES.S3_GET_OBJECT,
+                            IAM_SCOPES.S3_GET_ACTIONS,
+                            IAM_SCOPES.S3_GET_BUCKET_VERSIONING,
+                          ],
+                          "apply rewind in this bucket",
+                        )
+                }
+                onClick={() => setRewindSelect(true)}
+                disabled={!isVersioningApplied || !canRewind}
+                className={cn(
+                  rewindEnabled &&
+                    "border-primary bg-primary-soft text-primary",
+                )}
+              >
+                {rewindEnabled ? "Rewind on" : "Rewind"}
+              </Button>
+            )}
+            <input
+              type="file"
+              multiple
+              accept={allowedFileExtensions || undefined}
+              onChange={handleUploadButton}
+              className="hidden"
+              ref={fileUpload}
+            />
+            <input
+              type="file"
+              multiple
+              onChange={handleUploadButton}
+              className="hidden"
+              ref={folderUpload}
+            />
+            <UploadFilesButton
+              bucketName={bucketName}
+              uploadPath={pathAsResourceInPolicy}
+              onUploadFile={() => fileUpload.current?.click()}
+              onUploadFolder={() => folderUpload.current?.click()}
+            />
+          </div>
+        </div>
         <div
           id="object-list-wrapper"
-          {...getRootProps({ style: { ...dndStyles } })}
+          {...getRootProps()}
+          className={cn(
+            // The list scrolls inside. On small screens the file details replace the
+            // list and scroll with the page. The actions for selected files go below it.
+            "relative flex min-h-[24rem] shrink-0 grow basis-px overflow-hidden rounded-lg border bg-surface shadow-sm max-lg:flex-col",
+            (fileOpen || versionsMode) && "max-lg:basis-auto",
+            detailsOpen && !fileOpen && "max-lg:min-h-[36rem]",
+          )}
         >
           <input {...getInputProps()} />
-          <Box
-            withBorders
-            sx={{
-              display: "flex",
-              borderTop: 0,
-              padding: 0,
-              "& .hideListOnSmall": {
-                "@media (max-width: 799px)": {
-                  display: "none",
-                },
-              },
-            }}
-          >
-            {versionsMode ? (
-              <Fragment>
-                {selectedInternalPaths !== null && (
-                  <VersionsNavigator
-                    internalPaths={selectedInternalPaths}
+          {isDragActive && (
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-lg border-2 border-dashed bg-surface/90 p-4 text-center text-lg font-semibold",
+                canUpload
+                  ? "border-primary text-primary"
+                  : "border-danger text-danger",
+              )}
+            >
+              {canUpload
+                ? "Drop files here to upload them"
+                : "You cannot upload files here"}
+            </div>
+          )}
+          {versionsMode ? (
+            selectedInternalPaths !== null && (
+              <VersionsNavigator
+                internalPaths={selectedInternalPaths}
+                bucketName={bucketName}
+              />
+            )
+          ) : (
+            <div
+              className={cn(
+                "flex min-w-0 flex-1 flex-col",
+                "min-h-0",
+                fileOpen && "max-lg:hidden",
+              )}
+            >
+              {!anonymousMode && (
+                <div className="flex flex-col gap-2 border-b px-4 py-3">
+                  <BrowserBreadcrumbs
                     bucketName={bucketName}
+                    internalPaths={internalPaths}
                   />
-                )}
-              </Fragment>
-            ) : (
-              <SecureComponent
-                scopes={[
-                  IAM_SCOPES.S3_LIST_BUCKET,
-                  IAM_SCOPES.S3_ALL_LIST_BUCKET,
-                ]}
-                resource={bucketName}
-                errorProps={{ disabled: true }}
-              >
-                <Grid
-                  item
-                  xs={12}
-                  sx={{
-                    width: "100%",
-                    position: "relative",
-                    "&.detailsOpen": {
-                      "@media (max-width: 799px)": {
-                        display: "none",
-                      },
-                    },
-                  }}
-                  className={detailsOpen ? "detailsOpen" : ""}
-                >
-                  {!anonymousMode && (
-                    <Grid
-                      item
-                      xs={12}
-                      sx={{
-                        padding: "12px 14px 5px",
-                      }}
-                    >
-                      <BrowserBreadcrumbs
-                        bucketName={bucketName}
-                        internalPaths={internalPaths}
-                        additionalOptions={
-                          !isVersioningApplied || rewindEnabled ? null : (
-                            <Checkbox
-                              name={"deleted_objects"}
-                              id={"showDeletedObjects"}
-                              value={"deleted_on"}
-                              label={"Show deleted objects"}
-                              onChange={setDeletedAction}
-                              checked={showDeleted}
-                              sx={{
-                                marginLeft: 5,
-                                "@media (max-width: 600px)": {
-                                  marginLeft: 0,
-                                  flexDirection: "row" as const,
-                                },
-                              }}
-                            />
-                          )
-                        }
-                        hidePathButton={false}
+                  {isVersioningApplied && !rewindEnabled && (
+                    <div>
+                      <Checkbox
+                        id="showDeletedObjects"
+                        label="Show deleted objects"
+                        checked={showDeleted}
+                        onChange={setDeletedAction}
                       />
-                    </Grid>
+                    </div>
                   )}
-                  <ListObjectsTable />
-                </Grid>
-              </SecureComponent>
-            )}
-            {!anonymousMode && (
-              <SecureComponent
-                scopes={[
-                  IAM_SCOPES.S3_LIST_BUCKET,
-                  IAM_SCOPES.S3_ALL_LIST_BUCKET,
-                ]}
-                resource={bucketName}
-                errorProps={{ disabled: true }}
-              >
-                <DetailsListPanel
-                  open={detailsOpen}
-                  closePanel={() => {
-                    onClosePanel(false);
-                  }}
-                  className={`${versionsMode ? "hideListOnSmall" : ""}`}
-                >
-                  {selectedObjects.length > 0 && (
-                    <ActionsList
-                      items={multiActionButtons}
-                      title={"Selected Objects:"}
-                    />
-                  )}
-                  {selectedInternalPaths !== null && (
-                    <ObjectDetailPanel
-                      internalPaths={selectedInternalPaths}
-                      bucketName={bucketName}
-                      onClosePanel={onClosePanel}
-                      versioningInfo={versioningConfig}
-                    />
-                  )}
-                </DetailsListPanel>
-              </SecureComponent>
-            )}
-          </Box>
+                </div>
+              )}
+              <ListObjectsTable />
+            </div>
+          )}
+          {!anonymousMode && (
+            <DetailsListPanel
+              open={detailsOpen}
+              closePanel={() => onClosePanel(false)}
+              className={versionsMode ? "max-lg:hidden" : undefined}
+            >
+              {selectedObjects.length > 0 && (
+                <ActionsList
+                  title={`${selectedObjects.length} selected`}
+                  items={multiActionButtons}
+                  compact
+                />
+              )}
+              {selectedInternalPaths !== null && (
+                <ObjectDetailPanel
+                  internalPaths={selectedInternalPaths}
+                  bucketName={bucketName}
+                  onClosePanel={onClosePanel}
+                  versioningInfo={versioningConfig}
+                />
+              )}
+            </DetailsListPanel>
+          )}
         </div>
-      </PageLayout>
+      </div>
     </Fragment>
   );
 };

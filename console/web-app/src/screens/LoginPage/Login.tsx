@@ -14,9 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { Fragment, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, Loader, LoginWrapper, RefreshIcon } from "mds";
+import { RefreshCw } from "lucide-react";
+import Brand from "../../common/Brand";
+import LoadingComponent from "../../common/LoadingComponent";
+import { Alert } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
 import { loginStrategyType } from "./login.types";
 import MainError from "../Console/Common/MainError/MainError";
 import { AppState, useAppDispatch } from "../../store";
@@ -24,9 +28,6 @@ import { useSelector } from "react-redux";
 import { getFetchConfigurationAsync } from "./loginThunks";
 import { resetForm } from "./loginSlice";
 import StrategyForm from "./StrategyForm";
-import { getLogoApplicationVariant, getLogoVar } from "../../config";
-import { RedirectRule } from "api/consoleApi";
-import { redirectRules } from "./login.utils";
 import { setHelpName } from "../../systemSlice";
 
 export const getTargetPath = () => {
@@ -53,10 +54,6 @@ const Login = () => {
   );
   const navigateTo = useSelector((state: AppState) => state.login.navigateTo);
 
-  const backgroundAnimation = useSelector(
-    (state: AppState) => state.login.backgroundAnimation,
-  );
-
   useEffect(() => {
     if (navigateTo !== "") {
       dispatch(resetForm());
@@ -70,121 +67,68 @@ const Login = () => {
     }
   }, [loadingFetchConfiguration, dispatch]);
 
-  let loginComponent;
-
-  switch (loginStrategy.loginStrategy) {
-    case loginStrategyType.form: {
-      let redirectItems: RedirectRule[] = [];
-
-      if (
-        loginStrategy.redirectRules &&
-        loginStrategy.redirectRules.length > 0
-      ) {
-        redirectItems = [...loginStrategy.redirectRules].sort(redirectRules);
-      }
-
-      loginComponent = <StrategyForm redirectRules={redirectItems} />;
-      break;
-    }
-    default:
-      loginComponent = (
-        <Box
-          sx={{
-            textAlign: "center",
-            "& .loadingLoginStrategy": {
-              textAlign: "center",
-              width: 40,
-              height: 40,
-            },
-            "& .buttonRetry": {
-              display: "flex",
-              justifyContent: "center",
-            },
-          }}
-        >
-          {loadingFetchConfiguration ? (
-            <Loader className={"loadingLoginStrategy"} />
-          ) : (
-            <Fragment>
-              <Box>
-                <p style={{ textAlign: "center" }}>
-                  An error has occurred
-                  <br />
-                  The backend cannot be reached.
-                </p>
-              </Box>
-              <div className={"buttonRetry"}>
-                <Button
-                  onClick={() => {
-                    dispatch(getFetchConfigurationAsync());
-                  }}
-                  icon={<RefreshIcon />}
-                  iconLocation={"end"}
-                  variant="regular"
-                  id="retry"
-                  label={"Retry"}
-                />
-              </div>
-            </Fragment>
-          )}
-        </Box>
-      );
-  }
-
-  let docsURL =
-    "https://docs.min.io/community/minio-object-store/index.html?ref=con";
-
   useEffect(() => {
     dispatch(setHelpName("login"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [dispatch]);
 
   return (
-    <Fragment>
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-page">
       <MainError />
-      <LoginWrapper
-        logoProps={{
-          applicationName: getLogoApplicationVariant(),
-          subVariant: getLogoVar(),
-        }}
-        form={loginComponent}
-        formFooter={
-          <Box
-            sx={{
-              "& .separator": {
-                marginLeft: 4,
-                marginRight: 4,
-              },
-            }}
+      <div className="w-full max-w-sm rounded-lg border bg-surface p-6 shadow-md">
+        <Brand className="text-xl" />
+        <h1 className="mb-6 mt-1 text-foreground-muted">
+          Sign in to open your files
+        </h1>
+        {loginStrategy.loginStrategy === loginStrategyType.form ? (
+          <StrategyForm />
+        ) : loadingFetchConfiguration ? (
+          <LoadingComponent />
+        ) : (
+          <Alert
+            variant="danger"
+            title="The server cannot be reached"
+            action={
+              <Button
+                id="retry"
+                variant="outline"
+                icon={RefreshCw}
+                onClick={() => {
+                  dispatch(getFetchConfigurationAsync());
+                }}
+              >
+                Try again
+              </Button>
+            }
           >
-            <a href={docsURL} target="_blank" rel="noopener">
-              Documentation
-            </a>
-            <span className={"separator"}>|</span>
-            <a
-              href="https://github.com/minio/minio"
-              target="_blank"
-              rel="noopener"
-            >
-              GitHub
-            </a>
-          </Box>
-        }
-        promoHeader={
-          <span style={{ display: "block", fontSize: 32, lineHeight: 1.25 }}>
-            Your files, on your own server
-          </span>
-        }
-        promoInfo={
-          <span style={{ display: "block", fontSize: 16, lineHeight: 1.6 }}>
-            S3-compatible object storage. Sign in to browse buckets and to
-            upload, preview and share files. MinIO is licensed under GNU AGPL
-            v3.
-          </span>
-        }
-        backgroundAnimation={backgroundAnimation}
-      />
-    </Fragment>
+            Check your connection, then try again.
+          </Alert>
+        )}
+      </div>
+      <footer className="flex max-w-sm flex-col items-center gap-2 text-center text-xs text-foreground-muted">
+        <p>
+          S3-compatible object storage. CPB Minio is based on MinIO and licensed
+          under GNU AGPL v3.
+        </p>
+        <p className="flex gap-4">
+          <a
+            href="https://docs.min.io/community/minio-object-store/index.html?ref=con"
+            target="_blank"
+            rel="noopener"
+            className="py-2 text-primary"
+          >
+            Documentation
+          </a>
+          <a
+            href="https://github.com/cpballresearch/minio"
+            target="_blank"
+            rel="noopener"
+            className="py-2 text-primary"
+          >
+            GitHub
+          </a>
+        </p>
+      </footer>
+    </main>
   );
 };
 
