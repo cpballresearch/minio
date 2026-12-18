@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family:
+    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input.removeArrows::-webkit-outer-spin-button,
+input.removeArrows::-webkit-inner-spin-button,
+.removeArrows input::-webkit-outer-spin-button,
+.removeArrows input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input.removeArrows[type="number"],
+.removeArrows input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+:focus-visible {
+  outline: 2px solid #4b93f7 !important;
+  outline-offset: 2px;
+}
+
+button,
+input,
+.breadcrumbs-bar {
+  border-radius: 6px !important;
+}
+
+/* The details panel and table rows used to jump when bold was applied on hover */
+.rowLine:hover {
+  font-weight: inherit !important;
+}
+
+@media (max-width: 600px) {
+  .menuBox.collapsed {
+    width: 56px !important;
+    min-width: 56px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}

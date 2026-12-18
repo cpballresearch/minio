@@ -1,0 +1,33 @@
+# Builds MinIO from this source tree. After UI changes, first run `npx react-scripts build` in console/web-app.
+# Start: docker compose -f docker-compose.local.yml up -d
+name: minio-local
+services:
+  minio:
+    image: minio-local:source
+    container_name: minio-local
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM golang:1.24-alpine AS build
+        WORKDIR /src
+        COPY go.mod go.sum ./
+        COPY console/go.mod console/go.sum ./console/
+        RUN go mod download
+        COPY . .
+        RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -tags kqueue -trimpath -ldflags "-s -w" -o /minio .
+        FROM alpine:3.22
+        RUN apk add --no-cache ca-certificates
+        COPY --from=build /minio /usr/bin/minio
+        ENTRYPOINT ["minio"]
+    command: server /data --console-address :9001
+    # Localhost only: not reachable from other machines.
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set in .env}
+    volumes:
+      - data:/data
+volumes:
+  data:
