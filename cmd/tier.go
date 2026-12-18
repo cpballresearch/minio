@@ -32,10 +32,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/crypto"
+	"github.com/cpballresearch/minio/internal/hash"
+	"github.com/cpballresearch/minio/internal/kms"
 	"github.com/minio/madmin-go/v3"
-	"github.com/minio/minio/internal/crypto"
-	"github.com/minio/minio/internal/hash"
-	"github.com/minio/minio/internal/kms"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

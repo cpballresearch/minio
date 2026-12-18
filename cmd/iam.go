@@ -33,21 +33,21 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/arn"
+	"github.com/cpballresearch/minio/internal/auth"
+	"github.com/cpballresearch/minio/internal/color"
+	"github.com/cpballresearch/minio/internal/config"
+	xldap "github.com/cpballresearch/minio/internal/config/identity/ldap"
+	"github.com/cpballresearch/minio/internal/config/identity/openid"
+	idplugin "github.com/cpballresearch/minio/internal/config/identity/plugin"
+	xtls "github.com/cpballresearch/minio/internal/config/identity/tls"
+	"github.com/cpballresearch/minio/internal/config/policy/opa"
+	polplugin "github.com/cpballresearch/minio/internal/config/policy/plugin"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/jwt"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/minio-go/v7/pkg/set"
-	"github.com/minio/minio/internal/arn"
-	"github.com/minio/minio/internal/auth"
-	"github.com/minio/minio/internal/color"
-	"github.com/minio/minio/internal/config"
-	xldap "github.com/minio/minio/internal/config/identity/ldap"
-	"github.com/minio/minio/internal/config/identity/openid"
-	idplugin "github.com/minio/minio/internal/config/identity/plugin"
-	xtls "github.com/minio/minio/internal/config/identity/tls"
-	"github.com/minio/minio/internal/config/policy/opa"
-	polplugin "github.com/minio/minio/internal/config/policy/plugin"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/jwt"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/pkg/v3/env"
 	"github.com/minio/pkg/v3/ldap"
 	"github.com/minio/pkg/v3/policy"
@@ -390,7 +390,7 @@ func (sys *IAMSys) Init(ctx context.Context, objAPI ObjectLayer, etcdClient *etc
 		if err := saveIAMFormat(retryCtx, sys.store); err != nil {
 			if configRetriableErrors(err) {
 				retryInterval := time.Duration(r.Float64() * float64(time.Second))
-				logger.Info("Waiting for all MinIO IAM sub-system to be initialized.. possible cause (%v) (retrying in %s)", err, retryInterval)
+				logger.Info("Waiting for all CPB Minio IAM sub-system to be initialized.. possible cause (%v) (retrying in %s)", err, retryInterval)
 				time.Sleep(retryInterval)
 				continue
 			}
@@ -410,7 +410,7 @@ func (sys *IAMSys) Init(ctx context.Context, objAPI ObjectLayer, etcdClient *etc
 		if err := sys.Load(retryCtx, true); err != nil {
 			if configRetriableErrors(err) {
 				retryInterval := time.Duration(r.Float64() * float64(time.Second))
-				logger.Info("Waiting for all MinIO IAM sub-system to be initialized.. possible cause (%v) (retrying in %s)", err, retryInterval)
+				logger.Info("Waiting for all CPB Minio IAM sub-system to be initialized.. possible cause (%v) (retrying in %s)", err, retryInterval)
 				time.Sleep(retryInterval)
 				continue
 			}

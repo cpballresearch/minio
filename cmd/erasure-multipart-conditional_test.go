@@ -22,8 +22,8 @@ import (
 	"context"
 	"testing"
 
+	xhttp "github.com/cpballresearch/minio/internal/http"
 	"github.com/dustin/go-humanize"
-	xhttp "github.com/minio/minio/internal/http"
 )
 
 // TestNewMultipartUploadConditionalWithReadQuorumFailure tests that conditional

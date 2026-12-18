@@ -35,14 +35,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/cpballresearch/minio/internal/crypto"
+	"github.com/cpballresearch/minio/internal/etag"
+	"github.com/cpballresearch/minio/internal/hash"
+	"github.com/cpballresearch/minio/internal/hash/sha256"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/kms"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/kms-go/kes"
-	"github.com/minio/minio/internal/crypto"
-	"github.com/minio/minio/internal/etag"
-	"github.com/minio/minio/internal/hash"
-	"github.com/minio/minio/internal/hash/sha256"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/kms"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/sio"
 )
 

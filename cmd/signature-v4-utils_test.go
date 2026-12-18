@@ -24,9 +24,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/auth"
+	xhttp "github.com/cpballresearch/minio/internal/http"
 	"github.com/minio/madmin-go/v3"
-	"github.com/minio/minio/internal/auth"
-	xhttp "github.com/minio/minio/internal/http"
 )
 
 func TestCheckValid(t *testing.T) {

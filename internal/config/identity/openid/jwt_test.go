@@ -30,10 +30,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/arn"
+	"github.com/cpballresearch/minio/internal/config"
+	jwtm "github.com/cpballresearch/minio/internal/jwt"
 	jwtgo "github.com/golang-jwt/jwt/v4"
-	"github.com/minio/minio/internal/arn"
-	"github.com/minio/minio/internal/config"
-	jwtm "github.com/minio/minio/internal/jwt"
 	xnet "github.com/minio/pkg/v3/net"
 )
 

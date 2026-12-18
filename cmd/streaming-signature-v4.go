@@ -31,10 +31,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/auth"
+	"github.com/cpballresearch/minio/internal/hash/sha256"
+	xhttp "github.com/cpballresearch/minio/internal/http"
 	"github.com/dustin/go-humanize"
-	"github.com/minio/minio/internal/auth"
-	"github.com/minio/minio/internal/hash/sha256"
-	xhttp "github.com/minio/minio/internal/http"
 )
 
 // Streaming AWS Signature Version '4' constants.

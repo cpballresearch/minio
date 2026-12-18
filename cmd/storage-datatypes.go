@@ -20,9 +20,9 @@ package cmd
 import (
 	"time"
 
-	"github.com/minio/minio/internal/crypto"
-	"github.com/minio/minio/internal/grid"
-	xioutil "github.com/minio/minio/internal/ioutil"
+	"github.com/cpballresearch/minio/internal/crypto"
+	"github.com/cpballresearch/minio/internal/grid"
+	xioutil "github.com/cpballresearch/minio/internal/ioutil"
 )
 
 //msgp:clearomitted

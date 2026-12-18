@@ -27,12 +27,12 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/cpballresearch/minio/internal/auth"
+	"github.com/cpballresearch/minio/internal/handlers"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/logger"
+	"github.com/cpballresearch/minio/internal/mcontext"
 	"github.com/minio/madmin-go/v3"
-	"github.com/minio/minio/internal/auth"
-	"github.com/minio/minio/internal/handlers"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/logger"
-	"github.com/minio/minio/internal/mcontext"
 	xnet "github.com/minio/pkg/v3/net"
 )
 

@@ -33,14 +33,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/minio/minio/internal/auth"
-	objectlock "github.com/minio/minio/internal/bucket/object/lock"
-	"github.com/minio/minio/internal/etag"
-	"github.com/minio/minio/internal/hash"
-	xhttp "github.com/minio/minio/internal/http"
-	xjwt "github.com/minio/minio/internal/jwt"
-	"github.com/minio/minio/internal/logger"
-	"github.com/minio/minio/internal/mcontext"
+	"github.com/cpballresearch/minio/internal/auth"
+	objectlock "github.com/cpballresearch/minio/internal/bucket/object/lock"
+	"github.com/cpballresearch/minio/internal/etag"
+	"github.com/cpballresearch/minio/internal/hash"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	xjwt "github.com/cpballresearch/minio/internal/jwt"
+	"github.com/cpballresearch/minio/internal/logger"
+	"github.com/cpballresearch/minio/internal/mcontext"
 	"github.com/minio/pkg/v3/policy"
 )
 

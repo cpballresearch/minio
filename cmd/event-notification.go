@@ -25,10 +25,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/minio/minio/internal/crypto"
-	"github.com/minio/minio/internal/event"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/pubsub"
+	"github.com/cpballresearch/minio/internal/crypto"
+	"github.com/cpballresearch/minio/internal/event"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/pubsub"
 	"github.com/minio/pkg/v3/policy"
 )
 

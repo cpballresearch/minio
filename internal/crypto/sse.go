@@ -24,8 +24,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/minio/minio/internal/ioutil"
-	"github.com/minio/minio/internal/logger"
+	"github.com/cpballresearch/minio/internal/ioutil"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/sio"
 )
 

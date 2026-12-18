@@ -44,24 +44,24 @@ import (
 	"github.com/minio/mux"
 	"github.com/valyala/bytebufferpool"
 
+	"github.com/cpballresearch/minio/internal/auth"
+	sse "github.com/cpballresearch/minio/internal/bucket/encryption"
+	objectlock "github.com/cpballresearch/minio/internal/bucket/object/lock"
+	"github.com/cpballresearch/minio/internal/bucket/replication"
+	"github.com/cpballresearch/minio/internal/config/dns"
+	"github.com/cpballresearch/minio/internal/crypto"
+	"github.com/cpballresearch/minio/internal/etag"
+	"github.com/cpballresearch/minio/internal/event"
+	"github.com/cpballresearch/minio/internal/handlers"
+	"github.com/cpballresearch/minio/internal/hash"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/ioutil"
+	"github.com/cpballresearch/minio/internal/kms"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/set"
 	"github.com/minio/minio-go/v7/pkg/tags"
-	"github.com/minio/minio/internal/auth"
-	sse "github.com/minio/minio/internal/bucket/encryption"
-	objectlock "github.com/minio/minio/internal/bucket/object/lock"
-	"github.com/minio/minio/internal/bucket/replication"
-	"github.com/minio/minio/internal/config/dns"
-	"github.com/minio/minio/internal/crypto"
-	"github.com/minio/minio/internal/etag"
-	"github.com/minio/minio/internal/event"
-	"github.com/minio/minio/internal/handlers"
-	"github.com/minio/minio/internal/hash"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/ioutil"
-	"github.com/minio/minio/internal/kms"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/pkg/v3/policy"
 	"github.com/minio/pkg/v3/sync/errgroup"
 )
@@ -1757,7 +1757,7 @@ func (api objectAPIHandlers) DeleteBucketHandler(w http.ResponseWriter, r *http.
 
 	if globalDNSConfig != nil {
 		if err := globalDNSConfig.Delete(bucket); err != nil {
-			dnsLogIf(ctx, fmt.Errorf("Unable to delete bucket DNS entry %w, please delete it manually, bucket on MinIO no longer exists", err))
+			dnsLogIf(ctx, fmt.Errorf("Unable to delete bucket DNS entry %w, please delete it manually, bucket on CPB Minio no longer exists", err))
 			writeErrorResponse(ctx, w, toAPIError(ctx, err), r.URL)
 			return
 		}

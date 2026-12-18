@@ -24,8 +24,8 @@ import (
 	"time"
 
 	"github.com/cheggaaa/pb"
+	"github.com/cpballresearch/minio/internal/color"
 	humanize "github.com/dustin/go-humanize"
-	"github.com/minio/minio/internal/color"
 )
 
 // prepareUpdateMessage - prepares the update message, only if a

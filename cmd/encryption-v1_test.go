@@ -23,10 +23,10 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/cpballresearch/minio/internal/crypto"
+	xhttp "github.com/cpballresearch/minio/internal/http"
 	humanize "github.com/dustin/go-humanize"
 	"github.com/minio/minio-go/v7/pkg/encrypt"
-	"github.com/minio/minio/internal/crypto"
-	xhttp "github.com/minio/minio/internal/http"
 	"github.com/minio/sio"
 )
 

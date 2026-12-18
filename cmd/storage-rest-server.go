@@ -34,17 +34,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/minio/minio/internal/bpool"
-	"github.com/minio/minio/internal/grid"
+	"github.com/cpballresearch/minio/internal/bpool"
+	"github.com/cpballresearch/minio/internal/grid"
 	"github.com/tinylib/msgp/msgp"
 
+	"github.com/cpballresearch/minio/internal/config"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	xioutil "github.com/cpballresearch/minio/internal/ioutil"
+	xjwt "github.com/cpballresearch/minio/internal/jwt"
+	"github.com/cpballresearch/minio/internal/logger"
 	jwtreq "github.com/golang-jwt/jwt/v4/request"
 	"github.com/minio/madmin-go/v3"
-	"github.com/minio/minio/internal/config"
-	xhttp "github.com/minio/minio/internal/http"
-	xioutil "github.com/minio/minio/internal/ioutil"
-	xjwt "github.com/minio/minio/internal/jwt"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/mux"
 	xnet "github.com/minio/pkg/v3/net"
 )
@@ -1188,17 +1188,17 @@ func logFatalErrs(err error, endpoint Endpoint, exit bool) {
 	case errors.Is(err, errUnsupportedDisk):
 		var hint string
 		if endpoint.URL != nil {
-			hint = fmt.Sprintf("Drive '%s' does not support O_DIRECT flags, MinIO erasure coding requires filesystems with O_DIRECT support", endpoint.Path)
+			hint = fmt.Sprintf("Drive '%s' does not support O_DIRECT flags, CPB Minio erasure coding requires filesystems with O_DIRECT support", endpoint.Path)
 		} else {
-			hint = "Drives do not support O_DIRECT flags, MinIO erasure coding requires filesystems with O_DIRECT support"
+			hint = "Drives do not support O_DIRECT flags, CPB Minio erasure coding requires filesystems with O_DIRECT support"
 		}
 		logger.Fatal(config.ErrUnsupportedBackend(err).Hint("%s", hint), "Unable to initialize backend")
 	case errors.Is(err, errDiskNotDir):
 		var hint string
 		if endpoint.URL != nil {
-			hint = fmt.Sprintf("Drive '%s' is not a directory, MinIO erasure coding needs a directory", endpoint.Path)
+			hint = fmt.Sprintf("Drive '%s' is not a directory, CPB Minio erasure coding needs a directory", endpoint.Path)
 		} else {
-			hint = "Drives are not directories, MinIO erasure coding needs directories"
+			hint = "Drives are not directories, CPB Minio erasure coding needs directories"
 		}
 		logger.Fatal(config.ErrUnableToWriteInBackend(err).Hint("%s", hint), "Unable to initialize backend")
 	case errors.Is(err, errDiskAccessDenied):

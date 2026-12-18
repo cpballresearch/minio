@@ -29,9 +29,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/color"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/cli"
-	"github.com/minio/minio/internal/color"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/pkg/v3/console"
 	"github.com/minio/pkg/v3/env"
 	"github.com/minio/pkg/v3/trie"
@@ -153,7 +153,7 @@ func newApp(name string) *cli.App {
 	app.Author = "MinIO, Inc."
 	app.Version = ReleaseTag
 	app.Usage = "High Performance Object Storage"
-	app.Description = `Build high performance data infrastructure for machine learning, analytics and application data workloads with MinIO`
+	app.Description = `Build high performance data infrastructure for machine learning, analytics and application data workloads with CPB Minio`
 	app.Flags = GlobalFlags
 	app.HideHelpCommand = true // Hide `help, h` command, we already have `minio --help`.
 	app.Commands = commands

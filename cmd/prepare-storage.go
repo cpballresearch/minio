@@ -27,9 +27,9 @@ import (
 	"sync"
 	"time"
 
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/dustin/go-humanize"
-	xhttp "github.com/minio/minio/internal/http"
-	"github.com/minio/minio/internal/logger"
 )
 
 var printEndpointError = func() func(Endpoint, error, bool) {

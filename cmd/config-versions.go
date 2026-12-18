@@ -18,15 +18,15 @@
 package cmd
 
 import (
-	"github.com/minio/minio/internal/auth"
-	"github.com/minio/minio/internal/config"
-	"github.com/minio/minio/internal/config/compress"
-	xldap "github.com/minio/minio/internal/config/identity/ldap"
-	"github.com/minio/minio/internal/config/identity/openid"
-	"github.com/minio/minio/internal/config/notify"
-	"github.com/minio/minio/internal/config/policy/opa"
-	"github.com/minio/minio/internal/config/storageclass"
-	"github.com/minio/minio/internal/logger"
+	"github.com/cpballresearch/minio/internal/auth"
+	"github.com/cpballresearch/minio/internal/config"
+	"github.com/cpballresearch/minio/internal/config/compress"
+	xldap "github.com/cpballresearch/minio/internal/config/identity/ldap"
+	"github.com/cpballresearch/minio/internal/config/identity/openid"
+	"github.com/cpballresearch/minio/internal/config/notify"
+	"github.com/cpballresearch/minio/internal/config/policy/opa"
+	"github.com/cpballresearch/minio/internal/config/storageclass"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/minio/pkg/v3/quick"
 )
 

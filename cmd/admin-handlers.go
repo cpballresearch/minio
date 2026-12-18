@@ -45,20 +45,20 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/auth"
+	"github.com/cpballresearch/minio/internal/dsync"
+	"github.com/cpballresearch/minio/internal/grid"
+	"github.com/cpballresearch/minio/internal/handlers"
+	xhttp "github.com/cpballresearch/minio/internal/http"
+	xioutil "github.com/cpballresearch/minio/internal/ioutil"
+	"github.com/cpballresearch/minio/internal/kms"
+	"github.com/cpballresearch/minio/internal/logger"
 	"github.com/dustin/go-humanize"
 	"github.com/klauspost/compress/zip"
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/madmin-go/v3/estream"
 	"github.com/minio/madmin-go/v3/logger/log"
 	"github.com/minio/minio-go/v7/pkg/set"
-	"github.com/minio/minio/internal/auth"
-	"github.com/minio/minio/internal/dsync"
-	"github.com/minio/minio/internal/grid"
-	"github.com/minio/minio/internal/handlers"
-	xhttp "github.com/minio/minio/internal/http"
-	xioutil "github.com/minio/minio/internal/ioutil"
-	"github.com/minio/minio/internal/kms"
-	"github.com/minio/minio/internal/logger"
 	"github.com/minio/mux"
 	xnet "github.com/minio/pkg/v3/net"
 	"github.com/minio/pkg/v3/policy"
@@ -3448,13 +3448,13 @@ function main() {
 	# Start MinIO instance using the options
 	START_CMD="CI=on _MINIO_AUTO_DRIVE_HEALING=off minio server ${MINIO_OPTS} &"
 	echo
-	echo "Starting MinIO instance: ${START_CMD}"
+	echo "Starting CPB Minio instance: ${START_CMD}"
 	echo
 	eval "$START_CMD"
 	MINIO_SRVR_PID="$!"
-	echo "MinIO Server PID: ${MINIO_SRVR_PID}"
+	echo "CPB Minio Server PID: ${MINIO_SRVR_PID}"
 	echo
-	echo "Waiting for MinIO instance to get ready!"
+	echo "Waiting for CPB Minio instance to get ready!"
 	sleep 10
 }
 

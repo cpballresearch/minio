@@ -26,10 +26,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cpballresearch/minio/internal/bucket/object/lock"
+	"github.com/cpballresearch/minio/internal/bucket/replication"
+	xhttp "github.com/cpballresearch/minio/internal/http"
 	"github.com/google/uuid"
-	"github.com/minio/minio/internal/bucket/object/lock"
-	"github.com/minio/minio/internal/bucket/replication"
-	xhttp "github.com/minio/minio/internal/http"
 )
 
 var (
