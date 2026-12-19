@@ -88,6 +88,10 @@ var (
 // server to the console.
 type MinIOConfig struct {
 	OpenIDProviders oauth2.OpenIDPCfg
+	LDAPEnabled     bool
+	FTPAddress      string // empty when off
+	SFTPAddress     string // empty when off
+	MetricsPublic   bool   // metrics can be read without a token
 }
 
 // GlobalMinIOConfig is the global application configuration passed in from the

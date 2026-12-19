@@ -51,6 +51,8 @@ const Buckets = React.lazy(() => import("./Buckets/Buckets"));
 
 const Users = React.lazy(() => import("./Users/Users"));
 
+const ServerSettings = React.lazy(() => import("./Settings/ServerSettings"));
+
 const License = React.lazy(() => import("./License/License"));
 
 const Console = () => {
@@ -124,6 +126,10 @@ const Console = () => {
     {
       component: Users,
       path: IAM_PAGES.USERS,
+    },
+    {
+      component: ServerSettings,
+      path: IAM_PAGES.SETTINGS,
     },
     {
       component: License,

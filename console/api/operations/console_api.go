@@ -70,6 +70,12 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		BinProducer:  runtime.ByteStreamProducer(),
 		JSONProducer: runtime.JSONProducer(),
 
+		BucketAddBucketNotificationHandler: bucket.AddBucketNotificationHandlerFunc(func(params bucket.AddBucketNotificationParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.AddBucketNotification has not yet been implemented")
+		}),
+		BucketAddBucketReplicationHandler: bucket.AddBucketReplicationHandlerFunc(func(params bucket.AddBucketReplicationParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.AddBucketReplication has not yet been implemented")
+		}),
 		SystemAdminInfoHandler: system.AdminInfoHandlerFunc(func(params system.AdminInfoParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation system.AdminInfo has not yet been implemented")
 		}),
@@ -88,6 +94,9 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		ObjectDeleteObjectHandler: object.DeleteObjectHandlerFunc(func(params object.DeleteObjectParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation object.DeleteObject has not yet been implemented")
 		}),
+		SystemDeleteServerSettingHandler: system.DeleteServerSettingHandlerFunc(func(params system.DeleteServerSettingParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.DeleteServerSetting has not yet been implemented")
+		}),
 		ObjectDownloadObjectHandler: object.DownloadObjectHandlerFunc(func(params object.DownloadObjectParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation object.DownloadObject has not yet been implemented")
 		}),
@@ -103,6 +112,9 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		BucketGetBucketRewindHandler: bucket.GetBucketRewindHandlerFunc(func(params bucket.GetBucketRewindParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.GetBucketRewind has not yet been implemented")
 		}),
+		BucketGetBucketSettingsHandler: bucket.GetBucketSettingsHandlerFunc(func(params bucket.GetBucketSettingsParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.GetBucketSettings has not yet been implemented")
+		}),
 		BucketGetBucketVersioningHandler: bucket.GetBucketVersioningHandlerFunc(func(params bucket.GetBucketVersioningParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.GetBucketVersioning has not yet been implemented")
 		}),
@@ -115,11 +127,17 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		BucketGetPublicAccessHandler: bucket.GetPublicAccessHandlerFunc(func(params bucket.GetPublicAccessParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.GetPublicAccess has not yet been implemented")
 		}),
+		SystemGetServerSettingsHandler: system.GetServerSettingsHandlerFunc(func(params system.GetServerSettingsParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.GetServerSettings has not yet been implemented")
+		}),
 		LicenseLicenseAcknowledgeHandler: license.LicenseAcknowledgeHandlerFunc(func(params license.LicenseAcknowledgeParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation license.LicenseAcknowledge has not yet been implemented")
 		}),
 		BucketListBucketsHandler: bucket.ListBucketsHandlerFunc(func(params bucket.ListBucketsParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.ListBuckets has not yet been implemented")
+		}),
+		SystemListLdapAccessHandler: system.ListLdapAccessHandlerFunc(func(params system.ListLdapAccessParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.ListLdapAccess has not yet been implemented")
 		}),
 		UsersListManagedUsersHandler: users.ListManagedUsersHandlerFunc(func(params users.ListManagedUsersParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation users.ListManagedUsers has not yet been implemented")
@@ -132,6 +150,9 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		}),
 		AuthLoginDetailHandler: auth.LoginDetailHandlerFunc(func(params auth.LoginDetailParams) middleware.Responder {
 			return middleware.NotImplemented("operation auth.LoginDetail has not yet been implemented")
+		}),
+		AuthLoginOauth2AuthHandler: auth.LoginOauth2AuthHandlerFunc(func(params auth.LoginOauth2AuthParams) middleware.Responder {
+			return middleware.NotImplemented("operation auth.LoginOauth2Auth has not yet been implemented")
 		}),
 		AuthLogoutHandler: auth.LogoutHandlerFunc(func(params auth.LogoutParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation auth.Logout has not yet been implemented")
@@ -148,17 +169,35 @@ func NewConsoleAPI(spec *loads.Document) *ConsoleAPI {
 		ObjectPutObjectTagsHandler: object.PutObjectTagsHandlerFunc(func(params object.PutObjectTagsParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation object.PutObjectTags has not yet been implemented")
 		}),
+		BucketRemoveBucketNotificationHandler: bucket.RemoveBucketNotificationHandlerFunc(func(params bucket.RemoveBucketNotificationParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.RemoveBucketNotification has not yet been implemented")
+		}),
+		BucketRemoveBucketReplicationHandler: bucket.RemoveBucketReplicationHandlerFunc(func(params bucket.RemoveBucketReplicationParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.RemoveBucketReplication has not yet been implemented")
+		}),
+		SystemRestartServerHandler: system.RestartServerHandlerFunc(func(params system.RestartServerParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.RestartServer has not yet been implemented")
+		}),
 		UsersSaveManagedUserHandler: users.SaveManagedUserHandlerFunc(func(params users.SaveManagedUserParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation users.SaveManagedUser has not yet been implemented")
 		}),
 		AuthSessionCheckHandler: auth.SessionCheckHandlerFunc(func(params auth.SessionCheckParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation auth.SessionCheck has not yet been implemented")
 		}),
+		BucketSetBucketSettingsHandler: bucket.SetBucketSettingsHandlerFunc(func(params bucket.SetBucketSettingsParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation bucket.SetBucketSettings has not yet been implemented")
+		}),
 		BucketSetBucketVersioningHandler: bucket.SetBucketVersioningHandlerFunc(func(params bucket.SetBucketVersioningParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.SetBucketVersioning has not yet been implemented")
 		}),
+		SystemSetLdapAccessHandler: system.SetLdapAccessHandlerFunc(func(params system.SetLdapAccessParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.SetLdapAccess has not yet been implemented")
+		}),
 		BucketSetPublicAccessHandler: bucket.SetPublicAccessHandlerFunc(func(params bucket.SetPublicAccessParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation bucket.SetPublicAccess has not yet been implemented")
+		}),
+		SystemSetServerSettingHandler: system.SetServerSettingHandlerFunc(func(params system.SetServerSettingParams, principal *models.Principal) middleware.Responder {
+			return middleware.NotImplemented("operation system.SetServerSetting has not yet been implemented")
 		}),
 		ObjectShareObjectHandler: object.ShareObjectHandlerFunc(func(params object.ShareObjectParams, principal *models.Principal) middleware.Responder {
 			return middleware.NotImplemented("operation object.ShareObject has not yet been implemented")
@@ -226,6 +265,10 @@ type ConsoleAPI struct {
 	// APIAuthorizer provides access control (ACL/RBAC/ABAC) by providing access to the request and authenticated principal
 	APIAuthorizer runtime.Authorizer
 
+	// BucketAddBucketNotificationHandler sets the operation handler for the add bucket notification operation
+	BucketAddBucketNotificationHandler bucket.AddBucketNotificationHandler
+	// BucketAddBucketReplicationHandler sets the operation handler for the add bucket replication operation
+	BucketAddBucketReplicationHandler bucket.AddBucketReplicationHandler
 	// SystemAdminInfoHandler sets the operation handler for the admin info operation
 	SystemAdminInfoHandler system.AdminInfoHandler
 	// BucketBucketInfoHandler sets the operation handler for the bucket info operation
@@ -238,6 +281,8 @@ type ConsoleAPI struct {
 	ObjectDeleteMultipleObjectsHandler object.DeleteMultipleObjectsHandler
 	// ObjectDeleteObjectHandler sets the operation handler for the delete object operation
 	ObjectDeleteObjectHandler object.DeleteObjectHandler
+	// SystemDeleteServerSettingHandler sets the operation handler for the delete server setting operation
+	SystemDeleteServerSettingHandler system.DeleteServerSettingHandler
 	// ObjectDownloadObjectHandler sets the operation handler for the download object operation
 	ObjectDownloadObjectHandler object.DownloadObjectHandler
 	// ObjectDownloadMultipleObjectsHandler sets the operation handler for the download multiple objects operation
@@ -248,6 +293,8 @@ type ConsoleAPI struct {
 	BucketGetBucketQuotaHandler bucket.GetBucketQuotaHandler
 	// BucketGetBucketRewindHandler sets the operation handler for the get bucket rewind operation
 	BucketGetBucketRewindHandler bucket.GetBucketRewindHandler
+	// BucketGetBucketSettingsHandler sets the operation handler for the get bucket settings operation
+	BucketGetBucketSettingsHandler bucket.GetBucketSettingsHandler
 	// BucketGetBucketVersioningHandler sets the operation handler for the get bucket versioning operation
 	BucketGetBucketVersioningHandler bucket.GetBucketVersioningHandler
 	// BucketGetMaxShareLinkExpHandler sets the operation handler for the get max share link exp operation
@@ -256,10 +303,14 @@ type ConsoleAPI struct {
 	ObjectGetObjectMetadataHandler object.GetObjectMetadataHandler
 	// BucketGetPublicAccessHandler sets the operation handler for the get public access operation
 	BucketGetPublicAccessHandler bucket.GetPublicAccessHandler
+	// SystemGetServerSettingsHandler sets the operation handler for the get server settings operation
+	SystemGetServerSettingsHandler system.GetServerSettingsHandler
 	// LicenseLicenseAcknowledgeHandler sets the operation handler for the license acknowledge operation
 	LicenseLicenseAcknowledgeHandler license.LicenseAcknowledgeHandler
 	// BucketListBucketsHandler sets the operation handler for the list buckets operation
 	BucketListBucketsHandler bucket.ListBucketsHandler
+	// SystemListLdapAccessHandler sets the operation handler for the list ldap access operation
+	SystemListLdapAccessHandler system.ListLdapAccessHandler
 	// UsersListManagedUsersHandler sets the operation handler for the list managed users operation
 	UsersListManagedUsersHandler users.ListManagedUsersHandler
 	// ObjectListObjectsHandler sets the operation handler for the list objects operation
@@ -268,6 +319,8 @@ type ConsoleAPI struct {
 	AuthLoginHandler auth.LoginHandler
 	// AuthLoginDetailHandler sets the operation handler for the login detail operation
 	AuthLoginDetailHandler auth.LoginDetailHandler
+	// AuthLoginOauth2AuthHandler sets the operation handler for the login oauth2 auth operation
+	AuthLoginOauth2AuthHandler auth.LoginOauth2AuthHandler
 	// AuthLogoutHandler sets the operation handler for the logout operation
 	AuthLogoutHandler auth.LogoutHandler
 	// BucketMakeBucketHandler sets the operation handler for the make bucket operation
@@ -278,14 +331,26 @@ type ConsoleAPI struct {
 	ObjectPutObjectRestoreHandler object.PutObjectRestoreHandler
 	// ObjectPutObjectTagsHandler sets the operation handler for the put object tags operation
 	ObjectPutObjectTagsHandler object.PutObjectTagsHandler
+	// BucketRemoveBucketNotificationHandler sets the operation handler for the remove bucket notification operation
+	BucketRemoveBucketNotificationHandler bucket.RemoveBucketNotificationHandler
+	// BucketRemoveBucketReplicationHandler sets the operation handler for the remove bucket replication operation
+	BucketRemoveBucketReplicationHandler bucket.RemoveBucketReplicationHandler
+	// SystemRestartServerHandler sets the operation handler for the restart server operation
+	SystemRestartServerHandler system.RestartServerHandler
 	// UsersSaveManagedUserHandler sets the operation handler for the save managed user operation
 	UsersSaveManagedUserHandler users.SaveManagedUserHandler
 	// AuthSessionCheckHandler sets the operation handler for the session check operation
 	AuthSessionCheckHandler auth.SessionCheckHandler
+	// BucketSetBucketSettingsHandler sets the operation handler for the set bucket settings operation
+	BucketSetBucketSettingsHandler bucket.SetBucketSettingsHandler
 	// BucketSetBucketVersioningHandler sets the operation handler for the set bucket versioning operation
 	BucketSetBucketVersioningHandler bucket.SetBucketVersioningHandler
+	// SystemSetLdapAccessHandler sets the operation handler for the set ldap access operation
+	SystemSetLdapAccessHandler system.SetLdapAccessHandler
 	// BucketSetPublicAccessHandler sets the operation handler for the set public access operation
 	BucketSetPublicAccessHandler bucket.SetPublicAccessHandler
+	// SystemSetServerSettingHandler sets the operation handler for the set server setting operation
+	SystemSetServerSettingHandler system.SetServerSettingHandler
 	// ObjectShareObjectHandler sets the operation handler for the share object operation
 	ObjectShareObjectHandler object.ShareObjectHandler
 
@@ -378,6 +443,12 @@ func (o *ConsoleAPI) Validate() error {
 		unregistered = append(unregistered, "KeyAuth")
 	}
 
+	if o.BucketAddBucketNotificationHandler == nil {
+		unregistered = append(unregistered, "bucket.AddBucketNotificationHandler")
+	}
+	if o.BucketAddBucketReplicationHandler == nil {
+		unregistered = append(unregistered, "bucket.AddBucketReplicationHandler")
+	}
 	if o.SystemAdminInfoHandler == nil {
 		unregistered = append(unregistered, "system.AdminInfoHandler")
 	}
@@ -396,6 +467,9 @@ func (o *ConsoleAPI) Validate() error {
 	if o.ObjectDeleteObjectHandler == nil {
 		unregistered = append(unregistered, "object.DeleteObjectHandler")
 	}
+	if o.SystemDeleteServerSettingHandler == nil {
+		unregistered = append(unregistered, "system.DeleteServerSettingHandler")
+	}
 	if o.ObjectDownloadObjectHandler == nil {
 		unregistered = append(unregistered, "object.DownloadObjectHandler")
 	}
@@ -411,6 +485,9 @@ func (o *ConsoleAPI) Validate() error {
 	if o.BucketGetBucketRewindHandler == nil {
 		unregistered = append(unregistered, "bucket.GetBucketRewindHandler")
 	}
+	if o.BucketGetBucketSettingsHandler == nil {
+		unregistered = append(unregistered, "bucket.GetBucketSettingsHandler")
+	}
 	if o.BucketGetBucketVersioningHandler == nil {
 		unregistered = append(unregistered, "bucket.GetBucketVersioningHandler")
 	}
@@ -423,11 +500,17 @@ func (o *ConsoleAPI) Validate() error {
 	if o.BucketGetPublicAccessHandler == nil {
 		unregistered = append(unregistered, "bucket.GetPublicAccessHandler")
 	}
+	if o.SystemGetServerSettingsHandler == nil {
+		unregistered = append(unregistered, "system.GetServerSettingsHandler")
+	}
 	if o.LicenseLicenseAcknowledgeHandler == nil {
 		unregistered = append(unregistered, "license.LicenseAcknowledgeHandler")
 	}
 	if o.BucketListBucketsHandler == nil {
 		unregistered = append(unregistered, "bucket.ListBucketsHandler")
+	}
+	if o.SystemListLdapAccessHandler == nil {
+		unregistered = append(unregistered, "system.ListLdapAccessHandler")
 	}
 	if o.UsersListManagedUsersHandler == nil {
 		unregistered = append(unregistered, "users.ListManagedUsersHandler")
@@ -440,6 +523,9 @@ func (o *ConsoleAPI) Validate() error {
 	}
 	if o.AuthLoginDetailHandler == nil {
 		unregistered = append(unregistered, "auth.LoginDetailHandler")
+	}
+	if o.AuthLoginOauth2AuthHandler == nil {
+		unregistered = append(unregistered, "auth.LoginOauth2AuthHandler")
 	}
 	if o.AuthLogoutHandler == nil {
 		unregistered = append(unregistered, "auth.LogoutHandler")
@@ -456,17 +542,35 @@ func (o *ConsoleAPI) Validate() error {
 	if o.ObjectPutObjectTagsHandler == nil {
 		unregistered = append(unregistered, "object.PutObjectTagsHandler")
 	}
+	if o.BucketRemoveBucketNotificationHandler == nil {
+		unregistered = append(unregistered, "bucket.RemoveBucketNotificationHandler")
+	}
+	if o.BucketRemoveBucketReplicationHandler == nil {
+		unregistered = append(unregistered, "bucket.RemoveBucketReplicationHandler")
+	}
+	if o.SystemRestartServerHandler == nil {
+		unregistered = append(unregistered, "system.RestartServerHandler")
+	}
 	if o.UsersSaveManagedUserHandler == nil {
 		unregistered = append(unregistered, "users.SaveManagedUserHandler")
 	}
 	if o.AuthSessionCheckHandler == nil {
 		unregistered = append(unregistered, "auth.SessionCheckHandler")
 	}
+	if o.BucketSetBucketSettingsHandler == nil {
+		unregistered = append(unregistered, "bucket.SetBucketSettingsHandler")
+	}
 	if o.BucketSetBucketVersioningHandler == nil {
 		unregistered = append(unregistered, "bucket.SetBucketVersioningHandler")
 	}
+	if o.SystemSetLdapAccessHandler == nil {
+		unregistered = append(unregistered, "system.SetLdapAccessHandler")
+	}
 	if o.BucketSetPublicAccessHandler == nil {
 		unregistered = append(unregistered, "bucket.SetPublicAccessHandler")
+	}
+	if o.SystemSetServerSettingHandler == nil {
+		unregistered = append(unregistered, "system.SetServerSettingHandler")
 	}
 	if o.ObjectShareObjectHandler == nil {
 		unregistered = append(unregistered, "object.ShareObjectHandler")
@@ -579,6 +683,14 @@ func (o *ConsoleAPI) initHandlerCache() {
 		o.handlers = make(map[string]map[string]http.Handler)
 	}
 
+	if o.handlers["POST"] == nil {
+		o.handlers["POST"] = make(map[string]http.Handler)
+	}
+	o.handlers["POST"]["/buckets/{name}/notifications"] = bucket.NewAddBucketNotification(o.context, o.BucketAddBucketNotificationHandler)
+	if o.handlers["POST"] == nil {
+		o.handlers["POST"] = make(map[string]http.Handler)
+	}
+	o.handlers["POST"]["/buckets/{name}/replication"] = bucket.NewAddBucketReplication(o.context, o.BucketAddBucketReplicationHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
@@ -603,6 +715,10 @@ func (o *ConsoleAPI) initHandlerCache() {
 		o.handlers["DELETE"] = make(map[string]http.Handler)
 	}
 	o.handlers["DELETE"]["/buckets/{bucket_name}/objects"] = object.NewDeleteObject(o.context, o.ObjectDeleteObjectHandler)
+	if o.handlers["DELETE"] == nil {
+		o.handlers["DELETE"] = make(map[string]http.Handler)
+	}
+	o.handlers["DELETE"]["/server/settings/{subsystem}"] = system.NewDeleteServerSetting(o.context, o.SystemDeleteServerSettingHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
@@ -626,6 +742,10 @@ func (o *ConsoleAPI) initHandlerCache() {
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
+	o.handlers["GET"]["/buckets/{name}/settings"] = bucket.NewGetBucketSettings(o.context, o.BucketGetBucketSettingsHandler)
+	if o.handlers["GET"] == nil {
+		o.handlers["GET"] = make(map[string]http.Handler)
+	}
 	o.handlers["GET"]["/buckets/{bucket_name}/versioning"] = bucket.NewGetBucketVersioning(o.context, o.BucketGetBucketVersioningHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
@@ -642,11 +762,19 @@ func (o *ConsoleAPI) initHandlerCache() {
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
+	o.handlers["GET"]["/server/settings"] = system.NewGetServerSettings(o.context, o.SystemGetServerSettingsHandler)
+	if o.handlers["GET"] == nil {
+		o.handlers["GET"] = make(map[string]http.Handler)
+	}
 	o.handlers["GET"]["/license/acknowledge"] = license.NewLicenseAcknowledge(o.context, o.LicenseLicenseAcknowledgeHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
 	o.handlers["GET"]["/buckets"] = bucket.NewListBuckets(o.context, o.BucketListBucketsHandler)
+	if o.handlers["GET"] == nil {
+		o.handlers["GET"] = make(map[string]http.Handler)
+	}
+	o.handlers["GET"]["/server/ldap-access"] = system.NewListLdapAccess(o.context, o.SystemListLdapAccessHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
@@ -663,6 +791,10 @@ func (o *ConsoleAPI) initHandlerCache() {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}
 	o.handlers["GET"]["/login"] = auth.NewLoginDetail(o.context, o.AuthLoginDetailHandler)
+	if o.handlers["POST"] == nil {
+		o.handlers["POST"] = make(map[string]http.Handler)
+	}
+	o.handlers["POST"]["/login/oauth2/auth"] = auth.NewLoginOauth2Auth(o.context, o.AuthLoginOauth2AuthHandler)
 	if o.handlers["POST"] == nil {
 		o.handlers["POST"] = make(map[string]http.Handler)
 	}
@@ -683,6 +815,18 @@ func (o *ConsoleAPI) initHandlerCache() {
 		o.handlers["PUT"] = make(map[string]http.Handler)
 	}
 	o.handlers["PUT"]["/buckets/{bucket_name}/objects/tags"] = object.NewPutObjectTags(o.context, o.ObjectPutObjectTagsHandler)
+	if o.handlers["DELETE"] == nil {
+		o.handlers["DELETE"] = make(map[string]http.Handler)
+	}
+	o.handlers["DELETE"]["/buckets/{name}/notifications"] = bucket.NewRemoveBucketNotification(o.context, o.BucketRemoveBucketNotificationHandler)
+	if o.handlers["DELETE"] == nil {
+		o.handlers["DELETE"] = make(map[string]http.Handler)
+	}
+	o.handlers["DELETE"]["/buckets/{name}/replication"] = bucket.NewRemoveBucketReplication(o.context, o.BucketRemoveBucketReplicationHandler)
+	if o.handlers["POST"] == nil {
+		o.handlers["POST"] = make(map[string]http.Handler)
+	}
+	o.handlers["POST"]["/server/restart"] = system.NewRestartServer(o.context, o.SystemRestartServerHandler)
 	if o.handlers["PUT"] == nil {
 		o.handlers["PUT"] = make(map[string]http.Handler)
 	}
@@ -694,11 +838,23 @@ func (o *ConsoleAPI) initHandlerCache() {
 	if o.handlers["PUT"] == nil {
 		o.handlers["PUT"] = make(map[string]http.Handler)
 	}
+	o.handlers["PUT"]["/buckets/{name}/settings"] = bucket.NewSetBucketSettings(o.context, o.BucketSetBucketSettingsHandler)
+	if o.handlers["PUT"] == nil {
+		o.handlers["PUT"] = make(map[string]http.Handler)
+	}
 	o.handlers["PUT"]["/buckets/{bucket_name}/versioning"] = bucket.NewSetBucketVersioning(o.context, o.BucketSetBucketVersioningHandler)
+	if o.handlers["POST"] == nil {
+		o.handlers["POST"] = make(map[string]http.Handler)
+	}
+	o.handlers["POST"]["/server/ldap-access"] = system.NewSetLdapAccess(o.context, o.SystemSetLdapAccessHandler)
 	if o.handlers["PUT"] == nil {
 		o.handlers["PUT"] = make(map[string]http.Handler)
 	}
 	o.handlers["PUT"]["/buckets/{name}/public-access"] = bucket.NewSetPublicAccess(o.context, o.BucketSetPublicAccessHandler)
+	if o.handlers["PUT"] == nil {
+		o.handlers["PUT"] = make(map[string]http.Handler)
+	}
+	o.handlers["PUT"]["/server/settings/{subsystem}"] = system.NewSetServerSetting(o.context, o.SystemSetServerSettingHandler)
 	if o.handlers["GET"] == nil {
 		o.handlers["GET"] = make(map[string]http.Handler)
 	}

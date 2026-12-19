@@ -32,13 +32,13 @@ export const Tabs = ({ label, value, onChange, tabs }: TabsProps) => (
   >
     <TabsPrimitive.List
       aria-label={label}
-      className="flex shrink-0 gap-1 border-b px-2"
+      className="flex shrink-0 flex-wrap gap-x-1 border-b px-2"
     >
       {tabs.map((tab) => (
         <TabsPrimitive.Trigger
           key={tab.id}
           value={tab.id}
-          className="-mb-px h-control border-b-2 border-transparent px-3 text-foreground-muted hover:text-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-primary"
+          className="-mb-px h-control whitespace-nowrap border-b-2 border-transparent px-3 text-foreground-muted hover:text-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-primary"
         >
           {tab.label}
         </TabsPrimitive.Trigger>

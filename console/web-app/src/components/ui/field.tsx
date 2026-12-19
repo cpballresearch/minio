@@ -170,6 +170,50 @@ export const RadioGroup = <T extends string>({
   </div>
 );
 
+interface ChoiceCardsProps {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+// For more choices than fit in a RadioGroup. The cards wrap.
+export const ChoiceCards = ({
+  name,
+  label,
+  options,
+  value,
+  onChange,
+}: ChoiceCardsProps) => (
+  <div
+    role="radiogroup"
+    aria-labelledby={`${name}-label`}
+    className="flex flex-col gap-1.5"
+  >
+    <span id={`${name}-label`} className="font-medium">
+      {label}
+    </span>
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => (
+        <label key={option.value} className="relative cursor-pointer">
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={value === option.value}
+            onChange={() => onChange(option.value)}
+            className="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-md"
+          />
+          <span className="pointer-events-none relative block rounded-md border border-border-control px-4 py-2.5 peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:font-semibold peer-checked:text-primary">
+            {option.label}
+          </span>
+        </label>
+      ))}
+    </div>
+  </div>
+);
+
 interface CheckboxProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
   label: string;

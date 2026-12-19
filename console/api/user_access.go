@@ -129,6 +129,10 @@ func usersError[T interface {
 	if input, ok := err.(userInputError); ok {
 		coded = &CodedAPIError{Code: input.code, APIError: &models.APIError{Message: input.message}}
 	}
+	// The server refuses to change its own users while LDAP is on
+	if madmin.ToErrorResponse(err).Code == "XMinioIAMActionNotAllowed" {
+		coded = &CodedAPIError{Code: http.StatusBadRequest, APIError: &models.APIError{Message: "This is not possible while LDAP sign-in is on. Manage people in LDAP instead."}}
+	}
 	response := newResponse(coded.Code)
 	response.SetPayload(coded.APIError)
 	return response

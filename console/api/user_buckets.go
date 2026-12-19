@@ -286,7 +286,7 @@ func getMakeBucketResponse(session *models.Principal, params bucketApi.MakeBucke
 	// defining the client to be used
 	minioClient := minioClient{client: mClient}
 
-	if err := makeBucket(ctx, minioClient, *br.Name, false); err != nil {
+	if err := makeBucket(ctx, minioClient, *br.Name, br.Locking); err != nil {
 		return nil, ErrorWithContext(ctx, err)
 	}
 

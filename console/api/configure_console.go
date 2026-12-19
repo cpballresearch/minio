@@ -119,6 +119,10 @@ func configureAPI(api *operations.ConsoleAPI) http.Handler {
 	registerUsersHandlers(api)
 	// Register private/public bucket access handlers
 	registerPublicAccessHandlers(api)
+	// Register bucket settings handlers
+	registerBucketSettingsHandlers(api)
+	// Register server settings handlers
+	registerServerSettingsHandlers(api)
 	// Register session handlers
 	registerSessionHandlers(api)
 	// Register Object's Handlers

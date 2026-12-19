@@ -132,6 +132,14 @@ Quiet admin look: light gray page, white panels, thin borders, one blue for the 
 - [x] Command bar is white in dark mode.
 - [x] Selecting a folder asks the server for file metadata, which returns error 500.
 
+## Settings pages added later
+
+- [x] Bucket settings: `screens/Console/Buckets/BucketSettings.tsx` (versions, storage limit, cleanup, file locking, encryption, notifications, copies)
+- [x] Server settings: `screens/Console/Settings/ServerSettings.tsx` (monitoring, connected apps, company login, audit logs, encryption, FTP and SFTP)
+- [x] OpenID sign in: `screens/LoginPage/OAuthCallback.tsx`
+
+The key system for encryption, FTP and SFTP can only be turned on when the server starts. The pages show their state and what to set.
+
 ## Not tested
 
 - Retention and legal hold on a bucket with object lock.

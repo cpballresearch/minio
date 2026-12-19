@@ -229,6 +229,16 @@ func buildOpenIDConsoleConfig() consoleoauth2.OpenIDPCfg {
 	return m
 }
 
+// addressArg returns the address from the arguments of --ftp or --sftp
+func addressArg(args []string) string {
+	for _, arg := range args {
+		if address, ok := strings.CutPrefix(arg, "address="); ok {
+			return address
+		}
+	}
+	return ""
+}
+
 func initConsoleServer() (*consoleapi.Server, error) {
 	// unset all console_ environment variables.
 	for _, cenv := range env.List(consolePrefix) {
@@ -269,6 +279,10 @@ func initConsoleServer() (*consoleapi.Server, error) {
 	// ConfigureAPI() call.
 	consoleapi.GlobalMinIOConfig = consoleapi.MinIOConfig{
 		OpenIDProviders: buildOpenIDConsoleConfig(),
+		LDAPEnabled:     globalIAMSys.LDAPConfig.Enabled(),
+		FTPAddress:      addressArg(globalServerCtxt.FTP),
+		SFTPAddress:     addressArg(globalServerCtxt.SFTP),
+		MetricsPublic:   strings.EqualFold(env.Get(EnvPrometheusAuthType, ""), string(prometheusPublic)),
 	}
 
 	server := consoleapi.NewServer(api)

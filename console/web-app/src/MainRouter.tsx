@@ -22,6 +22,9 @@ import AppConsole from "./screens/Console/ConsoleKBar";
 import { baseUrl } from "./history";
 
 const Login = React.lazy(() => import("./screens/LoginPage/Login"));
+const OAuthCallback = React.lazy(
+  () => import("./screens/LoginPage/OAuthCallback"),
+);
 const Logout = React.lazy(() => import("./screens/LogoutPage/LogoutPage"));
 
 const MainRouter = () => {
@@ -41,6 +44,14 @@ const MainRouter = () => {
           element={
             <Suspense fallback={<LoadingComponent />}>
               <Login />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/oauth_callback"
+          element={
+            <Suspense fallback={<LoadingComponent />}>
+              <OAuthCallback />
             </Suspense>
           }
         />

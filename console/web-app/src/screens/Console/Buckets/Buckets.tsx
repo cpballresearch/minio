@@ -16,8 +16,15 @@
 
 import React, { Fragment, useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import { Package, Plus, RefreshCw, Trash2, UserCog } from "lucide-react";
+import { Link, Route, Routes, useNavigate } from "react-router-dom";
+import {
+  Package,
+  Plus,
+  RefreshCw,
+  Settings,
+  Trash2,
+  UserCog,
+} from "lucide-react";
 import { api } from "api";
 import { errorToHandler } from "api/errors";
 import {
@@ -40,6 +47,7 @@ import { Table, Td, Th, Tr } from "../../../components/ui/table";
 import { setAddBucketOpen } from "./ListBuckets/AddBucket/addBucketsSlice";
 import DeleteBucketModal from "./ListBuckets/DeleteBucketModal";
 import BucketAccessModal from "./BucketAccessModal";
+import BucketSettings from "./BucketSettings";
 
 const Buckets = () => {
   const dispatch = useAppDispatch();
@@ -158,6 +166,12 @@ const Buckets = () => {
       >
         Manage access
       </Button>
+      <IconButton
+        icon={Settings}
+        tooltip="Settings"
+        label={`Settings of ${bucket.name}`}
+        onClick={() => navigate(`/buckets/${bucket.name}/settings`)}
+      />
       <IconButton
         icon={Trash2}
         tooltip="Delete"
@@ -307,4 +321,11 @@ const Buckets = () => {
   );
 };
 
-export default Buckets;
+const BucketRoutes = () => (
+  <Routes>
+    <Route path=":bucketName/settings" element={<BucketSettings />} />
+    <Route path="*" element={<Buckets />} />
+  </Routes>
+);
+
+export default BucketRoutes;

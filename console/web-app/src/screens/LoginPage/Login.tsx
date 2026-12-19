@@ -20,7 +20,8 @@ import { RefreshCw } from "lucide-react";
 import Brand from "../../common/Brand";
 import LoadingComponent from "../../common/LoadingComponent";
 import { Alert } from "../../components/ui/alert";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
+import { cn } from "../../components/ui/cn";
 import { loginStrategyType } from "./login.types";
 import MainError from "../Console/Common/MainError/MainError";
 import { AppState, useAppDispatch } from "../../store";
@@ -80,7 +81,25 @@ const Login = () => {
           Sign in to open your files
         </h1>
         {loginStrategy.loginStrategy === loginStrategyType.form ? (
-          <StrategyForm />
+          <>
+            <StrategyForm />
+            {(loginStrategy.redirectRules || []).length > 0 && (
+              <div className="mt-4 flex flex-col gap-2 border-t pt-4">
+                {loginStrategy.redirectRules?.map((rule) => (
+                  <a
+                    key={rule.redirect}
+                    href={rule.redirect}
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "w-full no-underline hover:bg-surface-muted",
+                    )}
+                  >
+                    Sign in with {rule.displayName}
+                  </a>
+                ))}
+              </div>
+            )}
+          </>
         ) : loadingFetchConfiguration ? (
           <LoadingComponent />
         ) : (

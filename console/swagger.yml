@@ -77,6 +77,27 @@ paths:
       security: [ ]
       tags:
         - Auth
+  /login/oauth2/auth:
+    post:
+      summary: Sign in with an OpenID provider
+      operationId: LoginOauth2Auth
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/loginOauth2AuthRequest"
+      responses:
+        204:
+          description: A successful response.
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      # Exclude this API from the authentication requirement
+      security: [ ]
+      tags:
+        - Auth
   /logout:
     post:
       summary: Logout from Console.
@@ -221,6 +242,146 @@ paths:
           description: A successful response.
           schema:
             $ref: "#/definitions/publicAccess"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+  /buckets/{name}/settings:
+    get:
+      summary: Settings of a bucket
+      operationId: GetBucketSettings
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+    put:
+      summary: Change one section of the settings of a bucket
+      operationId: SetBucketSettings
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/setBucketSettingsRequest"
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+  /buckets/{name}/notifications:
+    post:
+      summary: Tell another app when files change
+      operationId: AddBucketNotification
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/bucketNotification"
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+    delete:
+      summary: Stop telling another app when files change
+      operationId: RemoveBucketNotification
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+        - name: id
+          in: query
+          required: true
+          type: string
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+  /buckets/{name}/replication:
+    post:
+      summary: Copy new files to a bucket on another server
+      operationId: AddBucketReplication
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/addBucketReplicationRequest"
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - Bucket
+    delete:
+      summary: Stop copying files to another server
+      operationId: RemoveBucketReplication
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+        - name: id
+          in: query
+          required: true
+          type: string
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/bucketSettings"
         default:
           description: Generic error response.
           schema:
@@ -719,6 +880,117 @@ paths:
             $ref: "#/definitions/ApiError"
       tags:
         - Bucket
+  /server/settings:
+    get:
+      summary: Settings and state of the server
+      operationId: GetServerSettings
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/serverSettings"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
+  /server/settings/{subsystem}:
+    put:
+      summary: Save one connection to another service
+      operationId: SetServerSetting
+      parameters:
+        - name: subsystem
+          in: path
+          required: true
+          type: string
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/setServerSettingRequest"
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/serverSettingSaved"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
+    delete:
+      summary: Remove one connection to another service
+      operationId: DeleteServerSetting
+      parameters:
+        - name: subsystem
+          in: path
+          required: true
+          type: string
+        - name: target
+          in: query
+          required: false
+          type: string
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/serverSettingSaved"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
+  /server/restart:
+    post:
+      summary: Restart the server
+      operationId: RestartServer
+      responses:
+        204:
+          description: A successful response.
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
+  /server/ldap-access:
+    get:
+      summary: Access of LDAP users and groups
+      operationId: ListLdapAccess
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/ldapAccessList"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
+    post:
+      summary: Give or remove access of an LDAP user or group
+      operationId: SetLdapAccess
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/setLdapAccessRequest"
+      responses:
+        200:
+          description: A successful response.
+          schema:
+            $ref: "#/definitions/ldapAccessList"
+        default:
+          description: Generic error response.
+          schema:
+            $ref: "#/definitions/ApiError"
+      tags:
+        - System
   /admin/info:
     get:
       summary: Returns information about the deployment
@@ -780,6 +1052,250 @@ paths:
         - Public
 
 definitions:
+  bucketSettings:
+    type: object
+    properties:
+      versioning:
+        type: string
+        enum: [ "off", "on", suspended ]
+      locking:
+        type: boolean
+      retentionMode:
+        type: string
+      retentionDays:
+        type: integer
+      quota:
+        type: integer
+      cleanupDays:
+        type: integer
+      cleanupOldVersionsDays:
+        type: integer
+      otherCleanupRules:
+        type: integer
+      encryption:
+        type: string
+        enum: [ none, SSE-S3, SSE-KMS ]
+      encryptionKey:
+        type: string
+      encryptionReady:
+        type: boolean
+      notifications:
+        type: array
+        items:
+          $ref: "#/definitions/bucketNotification"
+      notificationTargets:
+        type: array
+        items:
+          type: string
+      replication:
+        type: array
+        items:
+          $ref: "#/definitions/bucketReplicationRule"
+  setBucketSettingsRequest:
+    type: object
+    required:
+      - section
+    properties:
+      section:
+        type: string
+        enum: [ versioning, retention, quota, cleanup, encryption ]
+      versioning:
+        type: boolean
+      retentionMode:
+        type: string
+        enum: [ "", GOVERNANCE, COMPLIANCE ]
+      retentionDays:
+        type: integer
+        minimum: 0
+        maximum: 36500
+      quota:
+        type: integer
+        minimum: 0
+      cleanupDays:
+        type: integer
+        minimum: 0
+        maximum: 36500
+      cleanupOldVersionsDays:
+        type: integer
+        minimum: 0
+        maximum: 36500
+      encryption:
+        type: string
+        enum: [ none, SSE-S3, SSE-KMS ]
+      encryptionKey:
+        type: string
+  bucketNotification:
+    type: object
+    properties:
+      id:
+        type: string
+      target:
+        type: string
+      events:
+        type: array
+        items:
+          type: string
+      prefix:
+        type: string
+      suffix:
+        type: string
+  bucketReplicationRule:
+    type: object
+    properties:
+      id:
+        type: string
+      enabled:
+        type: boolean
+      endpoint:
+        type: string
+      bucket:
+        type: string
+      prefix:
+        type: string
+      deletes:
+        type: boolean
+  addBucketReplicationRequest:
+    type: object
+    required:
+      - url
+      - bucket
+      - accessKey
+      - secretKey
+    properties:
+      url:
+        type: string
+      bucket:
+        type: string
+      accessKey:
+        type: string
+      secretKey:
+        type: string
+      prefix:
+        type: string
+      existingFiles:
+        type: boolean
+      deletes:
+        type: boolean
+  serverSettings:
+    type: object
+    properties:
+      settings:
+        type: array
+        items:
+          $ref: "#/definitions/serverSetting"
+      notificationTargets:
+        type: array
+        items:
+          type: string
+      encryptionKey:
+        type: string
+      encryptionReady:
+        type: boolean
+      ftpAddress:
+        type: string
+      sftpAddress:
+        type: string
+      metricsPublic:
+        type: boolean
+      version:
+        type: string
+      uptime:
+        type: integer
+      buckets:
+        type: integer
+      objects:
+        type: integer
+      usage:
+        type: integer
+      diskUsed:
+        type: integer
+      diskTotal:
+        type: integer
+      drivesOnline:
+        type: integer
+      drivesTotal:
+        type: integer
+  serverSetting:
+    type: object
+    properties:
+      subsystem:
+        type: string
+      target:
+        type: string
+      enabled:
+        type: boolean
+      fromEnvironment:
+        type: boolean
+      values:
+        type: object
+        additionalProperties:
+          type: string
+      savedSecrets:
+        type: array
+        items:
+          type: string
+  setServerSettingRequest:
+    type: object
+    required:
+      - values
+    properties:
+      target:
+        type: string
+      values:
+        type: object
+        additionalProperties:
+          type: string
+  serverSettingSaved:
+    type: object
+    properties:
+      restart:
+        type: boolean
+  ldapAccess:
+    type: object
+    properties:
+      name:
+        type: string
+      group:
+        type: boolean
+      policies:
+        type: array
+        items:
+          type: string
+  ldapAccessList:
+    type: object
+    properties:
+      access:
+        type: array
+        items:
+          $ref: "#/definitions/ldapAccess"
+      policies:
+        type: array
+        items:
+          type: string
+  setLdapAccessRequest:
+    type: object
+    required:
+      - name
+      - policy
+    properties:
+      name:
+        type: string
+      group:
+        type: boolean
+      policy:
+        type: string
+      remove:
+        type: boolean
+  loginOauth2AuthRequest:
+    type: object
+    required:
+      - state
+      - code
+    properties:
+      state:
+        type: string
+      code:
+        type: string
   publicAccess:
     type: object
     required:
@@ -1019,6 +1535,8 @@ definitions:
     properties:
       name:
         type: string
+      locking:
+        type: boolean
   ApiError:
     type: object
     properties:

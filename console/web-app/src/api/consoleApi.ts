@@ -1,5 +1,6 @@
 /* eslint-disable */
 /* tslint:disable */
+// @ts-nocheck
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -29,6 +30,135 @@ export enum BucketAccess {
 export enum ManagedUserRole {
   Admin = "admin",
   User = "user",
+}
+
+export interface BucketSettings {
+  versioning?: "off" | "on" | "suspended";
+  locking?: boolean;
+  retentionMode?: string;
+  retentionDays?: number;
+  quota?: number;
+  cleanupDays?: number;
+  cleanupOldVersionsDays?: number;
+  otherCleanupRules?: number;
+  encryption?: "none" | "SSE-S3" | "SSE-KMS";
+  encryptionKey?: string;
+  encryptionReady?: boolean;
+  notifications?: BucketNotification[];
+  notificationTargets?: string[];
+  replication?: BucketReplicationRule[];
+}
+
+export interface SetBucketSettingsRequest {
+  section: "versioning" | "retention" | "quota" | "cleanup" | "encryption";
+  versioning?: boolean;
+  retentionMode?: "" | "GOVERNANCE" | "COMPLIANCE";
+  /**
+   * @min 0
+   * @max 36500
+   */
+  retentionDays?: number;
+  /** @min 0 */
+  quota?: number;
+  /**
+   * @min 0
+   * @max 36500
+   */
+  cleanupDays?: number;
+  /**
+   * @min 0
+   * @max 36500
+   */
+  cleanupOldVersionsDays?: number;
+  encryption?: "none" | "SSE-S3" | "SSE-KMS";
+  encryptionKey?: string;
+}
+
+export interface BucketNotification {
+  id?: string;
+  target?: string;
+  events?: string[];
+  prefix?: string;
+  suffix?: string;
+}
+
+export interface BucketReplicationRule {
+  id?: string;
+  enabled?: boolean;
+  endpoint?: string;
+  bucket?: string;
+  prefix?: string;
+  deletes?: boolean;
+}
+
+export interface AddBucketReplicationRequest {
+  url: string;
+  bucket: string;
+  accessKey: string;
+  secretKey: string;
+  prefix?: string;
+  existingFiles?: boolean;
+  deletes?: boolean;
+}
+
+export interface ServerSettings {
+  settings?: ServerSetting[];
+  notificationTargets?: string[];
+  encryptionKey?: string;
+  encryptionReady?: boolean;
+  ftpAddress?: string;
+  sftpAddress?: string;
+  metricsPublic?: boolean;
+  version?: string;
+  uptime?: number;
+  buckets?: number;
+  objects?: number;
+  usage?: number;
+  diskUsed?: number;
+  diskTotal?: number;
+  drivesOnline?: number;
+  drivesTotal?: number;
+}
+
+export interface ServerSetting {
+  subsystem?: string;
+  target?: string;
+  enabled?: boolean;
+  fromEnvironment?: boolean;
+  values?: Record<string, string>;
+  savedSecrets?: string[];
+}
+
+export interface SetServerSettingRequest {
+  target?: string;
+  values: Record<string, string>;
+}
+
+export interface ServerSettingSaved {
+  restart?: boolean;
+}
+
+export interface LdapAccess {
+  name?: string;
+  group?: boolean;
+  policies?: string[];
+}
+
+export interface LdapAccessList {
+  access?: LdapAccess[];
+  policies?: string[];
+}
+
+export interface SetLdapAccessRequest {
+  name: string;
+  group?: boolean;
+  policy: string;
+  remove?: boolean;
+}
+
+export interface LoginOauth2AuthRequest {
+  state: string;
+  code: string;
 }
 
 export interface PublicAccess {
@@ -142,6 +272,7 @@ export interface BucketObject {
 
 export interface MakeBucketRequest {
   name: string;
+  locking?: boolean;
 }
 
 export interface ApiError {
@@ -628,6 +759,26 @@ export class Api<
         type: ContentType.Json,
         ...params,
       }),
+
+    /**
+     * No description
+     *
+     * @tags Auth
+     * @name LoginOauth2Auth
+     * @summary Sign in with an OpenID provider
+     * @request POST:/login/oauth2/auth
+     */
+    loginOauth2Auth: (
+      body: LoginOauth2AuthRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, ApiError>({
+        path: `/login/oauth2/auth`,
+        method: "POST",
+        body: body,
+        type: ContentType.Json,
+        ...params,
+      }),
   };
   logout = {
     /**
@@ -780,6 +931,146 @@ export class Api<
         body: body,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name GetBucketSettings
+     * @summary Settings of a bucket
+     * @request GET:/buckets/{name}/settings
+     * @secure
+     */
+    getBucketSettings: (name: string, params: RequestParams = {}) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/settings`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name SetBucketSettings
+     * @summary Change one section of the settings of a bucket
+     * @request PUT:/buckets/{name}/settings
+     * @secure
+     */
+    setBucketSettings: (
+      name: string,
+      body: SetBucketSettingsRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/settings`,
+        method: "PUT",
+        body: body,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name AddBucketNotification
+     * @summary Tell another app when files change
+     * @request POST:/buckets/{name}/notifications
+     * @secure
+     */
+    addBucketNotification: (
+      name: string,
+      body: BucketNotification,
+      params: RequestParams = {},
+    ) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/notifications`,
+        method: "POST",
+        body: body,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name RemoveBucketNotification
+     * @summary Stop telling another app when files change
+     * @request DELETE:/buckets/{name}/notifications
+     * @secure
+     */
+    removeBucketNotification: (
+      name: string,
+      query: {
+        id: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/notifications`,
+        method: "DELETE",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name AddBucketReplication
+     * @summary Copy new files to a bucket on another server
+     * @request POST:/buckets/{name}/replication
+     * @secure
+     */
+    addBucketReplication: (
+      name: string,
+      body: AddBucketReplicationRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/replication`,
+        method: "POST",
+        body: body,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Bucket
+     * @name RemoveBucketReplication
+     * @summary Stop copying files to another server
+     * @request DELETE:/buckets/{name}/replication
+     * @secure
+     */
+    removeBucketReplication: (
+      name: string,
+      query: {
+        id: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<BucketSettings, ApiError>({
+        path: `/buckets/${encodeURIComponent(name)}/replication`,
+        method: "DELETE",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -1219,6 +1510,129 @@ export class Api<
         path: `/users/${encodeURIComponent(name)}`,
         method: "DELETE",
         secure: true,
+        ...params,
+      }),
+  };
+  server = {
+    /**
+     * No description
+     *
+     * @tags System
+     * @name GetServerSettings
+     * @summary Settings and state of the server
+     * @request GET:/server/settings
+     * @secure
+     */
+    getServerSettings: (params: RequestParams = {}) =>
+      this.request<ServerSettings, ApiError>({
+        path: `/server/settings`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags System
+     * @name SetServerSetting
+     * @summary Save one connection to another service
+     * @request PUT:/server/settings/{subsystem}
+     * @secure
+     */
+    setServerSetting: (
+      subsystem: string,
+      body: SetServerSettingRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<ServerSettingSaved, ApiError>({
+        path: `/server/settings/${encodeURIComponent(subsystem)}`,
+        method: "PUT",
+        body: body,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags System
+     * @name DeleteServerSetting
+     * @summary Remove one connection to another service
+     * @request DELETE:/server/settings/{subsystem}
+     * @secure
+     */
+    deleteServerSetting: (
+      subsystem: string,
+      query?: {
+        target?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ServerSettingSaved, ApiError>({
+        path: `/server/settings/${encodeURIComponent(subsystem)}`,
+        method: "DELETE",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags System
+     * @name RestartServer
+     * @summary Restart the server
+     * @request POST:/server/restart
+     * @secure
+     */
+    restartServer: (params: RequestParams = {}) =>
+      this.request<void, ApiError>({
+        path: `/server/restart`,
+        method: "POST",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags System
+     * @name ListLdapAccess
+     * @summary Access of LDAP users and groups
+     * @request GET:/server/ldap-access
+     * @secure
+     */
+    listLdapAccess: (params: RequestParams = {}) =>
+      this.request<LdapAccessList, ApiError>({
+        path: `/server/ldap-access`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags System
+     * @name SetLdapAccess
+     * @summary Give or remove access of an LDAP user or group
+     * @request POST:/server/ldap-access
+     * @secure
+     */
+    setLdapAccess: (body: SetLdapAccessRequest, params: RequestParams = {}) =>
+      this.request<LdapAccessList, ApiError>({
+        path: `/server/ldap-access`,
+        method: "POST",
+        body: body,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
   };

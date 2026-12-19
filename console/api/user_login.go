@@ -18,7 +18,10 @@ package api
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/go-openapi/runtime"
@@ -27,6 +30,8 @@ import (
 	authApi "github.com/minio/console/api/operations/auth"
 	"github.com/minio/console/models"
 	"github.com/minio/console/pkg/auth"
+	"github.com/minio/console/pkg/auth/idp/oauth2"
+	"github.com/minio/console/pkg/auth/token"
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 	"github.com/minio/pkg/v3/env"
@@ -35,8 +40,8 @@ import (
 
 func registerLoginHandlers(api *operations.ConsoleAPI) {
 	// GET login strategy
-	api.AuthLoginDetailHandler = authApi.LoginDetailHandlerFunc(func(_ authApi.LoginDetailParams) middleware.Responder {
-		loginDetails, err := getLoginDetailsResponse()
+	api.AuthLoginDetailHandler = authApi.LoginDetailHandlerFunc(func(params authApi.LoginDetailParams) middleware.Responder {
+		loginDetails, err := getLoginDetailsResponse(params.HTTPRequest)
 		if err != nil {
 			return authApi.NewLoginDetailDefault(err.Code).WithPayload(err.APIError)
 		}
@@ -55,6 +60,66 @@ func registerLoginHandlers(api *operations.ConsoleAPI) {
 			authApi.NewLoginNoContent().WriteResponse(w, p)
 		})
 	})
+	// POST login with the answer of an OpenID provider
+	api.AuthLoginOauth2AuthHandler = authApi.LoginOauth2AuthHandlerFunc(func(params authApi.LoginOauth2AuthParams) middleware.Responder {
+		sessionID, refreshToken, err := loginWithOpenID(params)
+		if err != nil {
+			return authApi.NewLoginOauth2AuthDefault(err.Code).WithPayload(err.APIError)
+		}
+		return middleware.ResponderFunc(func(w http.ResponseWriter, p runtime.Producer) {
+			cookie := NewSessionCookieForConsole(sessionID)
+			http.SetCookie(w, &cookie)
+			http.SetCookie(w, &http.Cookie{
+				Path:     "/",
+				Name:     "idp-refresh-token",
+				Value:    refreshToken,
+				HttpOnly: true,
+				Secure:   len(GlobalPublicCerts) > 0,
+				SameSite: http.SameSiteLaxMode,
+			})
+			authApi.NewLoginOauth2AuthNoContent().WriteResponse(w, p)
+		})
+	})
+}
+
+// loginWithOpenID returns a session and the refresh token, which is needed to sign out at the provider
+func loginWithOpenID(params authApi.LoginOauth2AuthParams) (string, string, *CodedAPIError) {
+	r := params.HTTPRequest
+	ctx := r.Context()
+	refused := func(err error) (string, string, *CodedAPIError) {
+		LogError("OpenID sign in failed: %v", err)
+		return "", "", ErrorWithContext(ctx, err, ErrInvalidLogin)
+	}
+	decoded, err := base64.StdEncoding.DecodeString(*params.Body.State)
+	if err != nil {
+		return refused(err)
+	}
+	var request oauth2.LoginURLParams
+	if err := json.Unmarshal(decoded, &request); err != nil {
+		return refused(err)
+	}
+	config, ok := GlobalMinIOConfig.OpenIDProviders[request.IDPName]
+	if !ok {
+		return refused(ErrInvalidLogin)
+	}
+	client := GetConsoleHTTPClient(getClientIP(r))
+	provider, err := config.GetOauth2Provider(request.IDPName, nil, r, client)
+	if err != nil {
+		return refused(err)
+	}
+	identity := auth.IdentityProvider{KeyFunc: config.GetStateKeyFunc(), Client: provider, RoleARN: config.RoleArn}
+	creds, err := identity.VerifyIdentity(ctx, *params.Body.Code, request.State)
+	if err != nil {
+		return refused(err)
+	}
+	session, err := login(&ConsoleCredentials{
+		ConsoleCredentials: creds,
+		CredContext:        &credentials.CredContext{Client: client},
+	}, nil)
+	if err != nil {
+		return refused(err)
+	}
+	return *session, provider.RefreshToken, nil
 }
 
 // login performs a check of ConsoleCredentials against MinIO, generates some claims and returns the jwt
@@ -86,6 +151,23 @@ func getAccountInfo(ctx context.Context, client MinioAdmin) (*madmin.AccountInfo
 
 // getConsoleCredentials will return ConsoleCredentials interface
 func getConsoleCredentials(accessKey, secretKey string, client *http.Client) (*ConsoleCredentials, error) {
+	if GlobalMinIOConfig.LDAPEnabled {
+		ldap := credentials.New(&credentials.LDAPIdentity{
+			Client:          client,
+			STSEndpoint:     getMinIOServer(),
+			LDAPUsername:    accessKey,
+			LDAPPassword:    secretKey,
+			RequestedExpiry: token.GetConsoleSTSDuration(),
+		})
+		// Users that are not in LDAP, such as the root user, sign in the normal way below
+		if _, err := ldap.GetWithContext(&credentials.CredContext{Client: client}); err == nil {
+			return &ConsoleCredentials{
+				ConsoleCredentials: ldap,
+				AccountAccessKey:   accessKey,
+				CredContext:        &credentials.CredContext{Client: client},
+			}, nil
+		}
+	}
 	creds, err := NewConsoleCredentials(accessKey, secretKey, GetMinIORegion(), client)
 	if err != nil {
 		return nil, err
@@ -159,9 +241,24 @@ func isKubernetes() bool {
 }
 
 // getLoginDetailsResponse returns information regarding the Console authentication mechanism.
-func getLoginDetailsResponse() (ld *models.LoginDetails, apiErr *CodedAPIError) {
+func getLoginDetailsResponse(r *http.Request) (ld *models.LoginDetails, apiErr *CodedAPIError) {
 	loginStrategy := models.LoginDetailsLoginStrategyForm
 	var redirectRules []*models.RedirectRule
+	for name, config := range GlobalMinIOConfig.OpenIDProviders {
+		provider, err := config.GetOauth2Provider(name, nil, r, GetConsoleHTTPClient(getClientIP(r)))
+		if err != nil {
+			// People can still sign in with a password
+			LogError("the OpenID provider %s cannot be used: %v", name, err)
+			continue
+		}
+		displayName := config.DisplayName
+		if displayName == "" {
+			displayName = "Single sign-on"
+		}
+		identity := auth.IdentityProvider{KeyFunc: config.GetStateKeyFunc(), Client: provider}
+		redirectRules = append(redirectRules, &models.RedirectRule{Redirect: identity.GenerateLoginURL(), DisplayName: displayName})
+	}
+	slices.SortFunc(redirectRules, func(a, b *models.RedirectRule) int { return strings.Compare(a.DisplayName, b.DisplayName) })
 
 	loginDetails := &models.LoginDetails{
 		LoginStrategy: loginStrategy,

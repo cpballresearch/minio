@@ -22,6 +22,7 @@ interface AddBucketState {
   loading: boolean;
   addBucketOpen: boolean;
   name: string;
+  locking: boolean;
   navigateTo: string;
   error: ApiError | null;
 }
@@ -30,6 +31,7 @@ const initialState: AddBucketState = {
   loading: false,
   addBucketOpen: false,
   name: "",
+  locking: false,
   navigateTo: "",
   error: null,
 };
@@ -44,8 +46,12 @@ const addBucketsSlice = createSlice({
     setName: (state, action: PayloadAction<string>) => {
       state.name = action.payload;
     },
+    setLocking: (state, action: PayloadAction<boolean>) => {
+      state.locking = action.payload;
+    },
     resetForm: (state) => {
       state.name = "";
+      state.locking = false;
       state.loading = false;
       state.navigateTo = "";
       state.error = null;
@@ -73,6 +79,7 @@ const addBucketsSlice = createSlice({
   },
 });
 
-export const { setName, setAddBucketOpen, resetForm } = addBucketsSlice.actions;
+export const { setName, setLocking, setAddBucketOpen, resetForm } =
+  addBucketsSlice.actions;
 
 export default addBucketsSlice.reducer;

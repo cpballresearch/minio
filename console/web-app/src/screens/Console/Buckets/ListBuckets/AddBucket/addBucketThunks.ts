@@ -28,6 +28,7 @@ export const addBucketAsync = createAsyncThunk(
 
     let request: MakeBucketRequest = {
       name: bucketName,
+      locking: state.addBucket.locking,
     };
 
     try {

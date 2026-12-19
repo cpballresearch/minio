@@ -19,7 +19,12 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AppState, useAppDispatch } from "../../../../../store";
 import { setErrorSnackMessage, setHelpName } from "../../../../../systemSlice";
-import { resetForm, setAddBucketOpen, setName } from "./addBucketsSlice";
+import {
+  resetForm,
+  setAddBucketOpen,
+  setLocking,
+  setName,
+} from "./addBucketsSlice";
 import { addBucketAsync } from "./addBucketThunks";
 import { api } from "../../../../../api";
 import { errorToHandler } from "../../../../../api/errors";
@@ -30,7 +35,7 @@ import {
   DialogBody,
   DialogFooter,
 } from "../../../../../components/ui/dialog";
-import { Input } from "../../../../../components/ui/field";
+import { Input, Switch } from "../../../../../components/ui/field";
 
 const NAME_RULE =
   "Use 3 to 63 characters: lowercase letters, numbers, dots and hyphens. Start and end with a letter or number.";
@@ -54,6 +59,7 @@ const AddBucketModal = () => {
 
   const {
     name,
+    locking,
     loading,
     error: addError,
     navigateTo,
@@ -110,6 +116,13 @@ const AddBucketModal = () => {
             hint={NAME_RULE}
             error={name === "" ? "" : invalid}
             onChange={(e) => dispatch(setName(e.target.value))}
+          />
+          <Switch
+            id="bucket-locking"
+            label="Allow file locking"
+            hint="Needed if nobody may delete or change files for a set time. You cannot turn this on or off later. Old versions are kept."
+            checked={locking}
+            onChange={(value) => dispatch(setLocking(value))}
           />
           {addError && (
             <Alert variant="danger" title="Bucket not created">

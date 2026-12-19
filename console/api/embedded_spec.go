@@ -831,6 +831,80 @@ func init() {
         }
       }
     },
+    "/buckets/{name}/notifications": {
+      "post": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Tell another app when files change",
+        "operationId": "AddBucketNotification",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/bucketNotification"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Stop telling another app when files change",
+        "operationId": "RemoveBucketNotification",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
     "/buckets/{name}/public-access": {
       "get": {
         "tags": [
@@ -919,6 +993,148 @@ func init() {
             "description": "A successful response.",
             "schema": {
               "$ref": "#/definitions/bucketQuota"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/buckets/{name}/replication": {
+      "post": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Copy new files to a bucket on another server",
+        "operationId": "AddBucketReplication",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/addBucketReplicationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Stop copying files to another server",
+        "operationId": "RemoveBucketReplication",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/buckets/{name}/settings": {
+      "get": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Settings of a bucket",
+        "operationId": "GetBucketSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Change one section of the settings of a bucket",
+        "operationId": "SetBucketSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setBucketSettingsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
             }
           },
           "default": {
@@ -1038,6 +1254,37 @@ func init() {
         }
       }
     },
+    "/login/oauth2/auth": {
+      "post": {
+        "security": [],
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with an OpenID provider",
+        "operationId": "LoginOauth2Auth",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginOauth2AuthRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
     "/logout": {
       "post": {
         "tags": [
@@ -1058,6 +1305,176 @@ func init() {
         "responses": {
           "200": {
             "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/ldap-access": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Access of LDAP users and groups",
+        "operationId": "ListLdapAccess",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/ldapAccessList"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Give or remove access of an LDAP user or group",
+        "operationId": "SetLdapAccess",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setLdapAccessRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/ldapAccessList"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/restart": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Restart the server",
+        "operationId": "RestartServer",
+        "responses": {
+          "204": {
+            "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/settings": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Settings and state of the server",
+        "operationId": "GetServerSettings",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/settings/{subsystem}": {
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Save one connection to another service",
+        "operationId": "SetServerSetting",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "subsystem",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setServerSettingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettingSaved"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Remove one connection to another service",
+        "operationId": "DeleteServerSetting",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "subsystem",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "target",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettingSaved"
+            }
           },
           "default": {
             "description": "Generic error response.",
@@ -1212,6 +1629,38 @@ func init() {
         }
       }
     },
+    "addBucketReplicationRequest": {
+      "type": "object",
+      "required": [
+        "url",
+        "bucket",
+        "accessKey",
+        "secretKey"
+      ],
+      "properties": {
+        "accessKey": {
+          "type": "string"
+        },
+        "bucket": {
+          "type": "string"
+        },
+        "deletes": {
+          "type": "boolean"
+        },
+        "existingFiles": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "secretKey": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
     "adminInfoResponse": {
       "type": "object",
       "properties": {
@@ -1355,6 +1804,29 @@ func init() {
         }
       }
     },
+    "bucketNotification": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      }
+    },
     "bucketObject": {
       "type": "object",
       "properties": {
@@ -1438,6 +1910,95 @@ func init() {
         }
       }
     },
+    "bucketReplicationRule": {
+      "type": "object",
+      "properties": {
+        "bucket": {
+          "type": "string"
+        },
+        "deletes": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        }
+      }
+    },
+    "bucketSettings": {
+      "type": "object",
+      "properties": {
+        "cleanupDays": {
+          "type": "integer"
+        },
+        "cleanupOldVersionsDays": {
+          "type": "integer"
+        },
+        "encryption": {
+          "type": "string",
+          "enum": [
+            "none",
+            "SSE-S3",
+            "SSE-KMS"
+          ]
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "encryptionReady": {
+          "type": "boolean"
+        },
+        "locking": {
+          "type": "boolean"
+        },
+        "notificationTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/bucketNotification"
+          }
+        },
+        "otherCleanupRules": {
+          "type": "integer"
+        },
+        "quota": {
+          "type": "integer"
+        },
+        "replication": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/bucketReplicationRule"
+          }
+        },
+        "retentionDays": {
+          "type": "integer"
+        },
+        "retentionMode": {
+          "type": "string"
+        },
+        "versioning": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "suspended"
+          ]
+        }
+      }
+    },
     "bucketVersioningResponse": {
       "type": "object",
       "properties": {
@@ -1503,6 +2064,40 @@ func init() {
         }
       }
     },
+    "ldapAccess": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ldapAccessList": {
+      "type": "object",
+      "properties": {
+        "access": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ldapAccess"
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "listBucketsResponse": {
       "type": "object",
       "properties": {
@@ -1562,6 +2157,21 @@ func init() {
         }
       }
     },
+    "loginOauth2AuthRequest": {
+      "type": "object",
+      "required": [
+        "state",
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
     "loginRequest": {
       "type": "object",
       "properties": {
@@ -1609,6 +2219,9 @@ func init() {
         "name"
       ],
       "properties": {
+        "locking": {
+          "type": "boolean"
+        },
         "name": {
           "type": "string"
         }
@@ -1935,6 +2548,102 @@ func init() {
         }
       }
     },
+    "serverSetting": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fromEnvironment": {
+          "type": "boolean"
+        },
+        "savedSecrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subsystem": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "serverSettingSaved": {
+      "type": "object",
+      "properties": {
+        "restart": {
+          "type": "boolean"
+        }
+      }
+    },
+    "serverSettings": {
+      "type": "object",
+      "properties": {
+        "buckets": {
+          "type": "integer"
+        },
+        "diskTotal": {
+          "type": "integer"
+        },
+        "diskUsed": {
+          "type": "integer"
+        },
+        "drivesOnline": {
+          "type": "integer"
+        },
+        "drivesTotal": {
+          "type": "integer"
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "encryptionReady": {
+          "type": "boolean"
+        },
+        "ftpAddress": {
+          "type": "string"
+        },
+        "metricsPublic": {
+          "type": "boolean"
+        },
+        "notificationTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "objects": {
+          "type": "integer"
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/serverSetting"
+          }
+        },
+        "sftpAddress": {
+          "type": "string"
+        },
+        "uptime": {
+          "type": "integer"
+        },
+        "usage": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
     "sessionResponse": {
       "type": "object",
       "properties": {
@@ -1982,6 +2691,61 @@ func init() {
         }
       }
     },
+    "setBucketSettingsRequest": {
+      "type": "object",
+      "required": [
+        "section"
+      ],
+      "properties": {
+        "cleanupDays": {
+          "type": "integer",
+          "maximum": 36500
+        },
+        "cleanupOldVersionsDays": {
+          "type": "integer",
+          "maximum": 36500
+        },
+        "encryption": {
+          "type": "string",
+          "enum": [
+            "none",
+            "SSE-S3",
+            "SSE-KMS"
+          ]
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "quota": {
+          "type": "integer"
+        },
+        "retentionDays": {
+          "type": "integer",
+          "maximum": 36500
+        },
+        "retentionMode": {
+          "type": "string",
+          "enum": [
+            "",
+            "GOVERNANCE",
+            "COMPLIANCE"
+          ]
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "versioning",
+            "retention",
+            "quota",
+            "cleanup",
+            "encryption"
+          ]
+        },
+        "versioning": {
+          "type": "boolean"
+        }
+      }
+    },
     "setBucketVersioning": {
       "type": "object",
       "properties": {
@@ -2000,6 +2764,27 @@ func init() {
         }
       }
     },
+    "setLdapAccessRequest": {
+      "type": "object",
+      "required": [
+        "name",
+        "policy"
+      ],
+      "properties": {
+        "group": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "remove": {
+          "type": "boolean"
+        }
+      }
+    },
     "setPublicAccessRequest": {
       "type": "object",
       "required": [
@@ -2012,6 +2797,23 @@ func init() {
             "private",
             "view"
           ]
+        }
+      }
+    },
+    "setServerSettingRequest": {
+      "type": "object",
+      "required": [
+        "values"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
@@ -2904,6 +3706,80 @@ func init() {
         }
       }
     },
+    "/buckets/{name}/notifications": {
+      "post": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Tell another app when files change",
+        "operationId": "AddBucketNotification",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/bucketNotification"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Stop telling another app when files change",
+        "operationId": "RemoveBucketNotification",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
     "/buckets/{name}/public-access": {
       "get": {
         "tags": [
@@ -2992,6 +3868,148 @@ func init() {
             "description": "A successful response.",
             "schema": {
               "$ref": "#/definitions/bucketQuota"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/buckets/{name}/replication": {
+      "post": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Copy new files to a bucket on another server",
+        "operationId": "AddBucketReplication",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/addBucketReplicationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Stop copying files to another server",
+        "operationId": "RemoveBucketReplication",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/buckets/{name}/settings": {
+      "get": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Settings of a bucket",
+        "operationId": "GetBucketSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Change one section of the settings of a bucket",
+        "operationId": "SetBucketSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "name",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setBucketSettingsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/bucketSettings"
             }
           },
           "default": {
@@ -3111,6 +4129,37 @@ func init() {
         }
       }
     },
+    "/login/oauth2/auth": {
+      "post": {
+        "security": [],
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with an OpenID provider",
+        "operationId": "LoginOauth2Auth",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/loginOauth2AuthRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
     "/logout": {
       "post": {
         "tags": [
@@ -3131,6 +4180,176 @@ func init() {
         "responses": {
           "200": {
             "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/ldap-access": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Access of LDAP users and groups",
+        "operationId": "ListLdapAccess",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/ldapAccessList"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Give or remove access of an LDAP user or group",
+        "operationId": "SetLdapAccess",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setLdapAccessRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/ldapAccessList"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/restart": {
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Restart the server",
+        "operationId": "RestartServer",
+        "responses": {
+          "204": {
+            "description": "A successful response."
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/settings": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Settings and state of the server",
+        "operationId": "GetServerSettings",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettings"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "/server/settings/{subsystem}": {
+      "put": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Save one connection to another service",
+        "operationId": "SetServerSetting",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "subsystem",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/setServerSettingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettingSaved"
+            }
+          },
+          "default": {
+            "description": "Generic error response.",
+            "schema": {
+              "$ref": "#/definitions/ApiError"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Remove one connection to another service",
+        "operationId": "DeleteServerSetting",
+        "parameters": [
+          {
+            "type": "string",
+            "name": "subsystem",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "target",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/serverSettingSaved"
+            }
           },
           "default": {
             "description": "Generic error response.",
@@ -3392,6 +4611,38 @@ func init() {
         }
       }
     },
+    "addBucketReplicationRequest": {
+      "type": "object",
+      "required": [
+        "url",
+        "bucket",
+        "accessKey",
+        "secretKey"
+      ],
+      "properties": {
+        "accessKey": {
+          "type": "string"
+        },
+        "bucket": {
+          "type": "string"
+        },
+        "deletes": {
+          "type": "boolean"
+        },
+        "existingFiles": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "secretKey": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
     "adminInfoResponse": {
       "type": "object",
       "properties": {
@@ -3535,6 +4786,29 @@ func init() {
         }
       }
     },
+    "bucketNotification": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      }
+    },
     "bucketObject": {
       "type": "object",
       "properties": {
@@ -3618,6 +4892,95 @@ func init() {
         }
       }
     },
+    "bucketReplicationRule": {
+      "type": "object",
+      "properties": {
+        "bucket": {
+          "type": "string"
+        },
+        "deletes": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        }
+      }
+    },
+    "bucketSettings": {
+      "type": "object",
+      "properties": {
+        "cleanupDays": {
+          "type": "integer"
+        },
+        "cleanupOldVersionsDays": {
+          "type": "integer"
+        },
+        "encryption": {
+          "type": "string",
+          "enum": [
+            "none",
+            "SSE-S3",
+            "SSE-KMS"
+          ]
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "encryptionReady": {
+          "type": "boolean"
+        },
+        "locking": {
+          "type": "boolean"
+        },
+        "notificationTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/bucketNotification"
+          }
+        },
+        "otherCleanupRules": {
+          "type": "integer"
+        },
+        "quota": {
+          "type": "integer"
+        },
+        "replication": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/bucketReplicationRule"
+          }
+        },
+        "retentionDays": {
+          "type": "integer"
+        },
+        "retentionMode": {
+          "type": "string"
+        },
+        "versioning": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "suspended"
+          ]
+        }
+      }
+    },
     "bucketVersioningResponse": {
       "type": "object",
       "properties": {
@@ -3675,6 +5038,40 @@ func init() {
         "validity": {
           "type": "integer",
           "format": "int32"
+        }
+      }
+    },
+    "ldapAccess": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ldapAccessList": {
+      "type": "object",
+      "properties": {
+        "access": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ldapAccess"
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -3737,6 +5134,21 @@ func init() {
         }
       }
     },
+    "loginOauth2AuthRequest": {
+      "type": "object",
+      "required": [
+        "state",
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
     "loginRequest": {
       "type": "object",
       "properties": {
@@ -3784,6 +5196,9 @@ func init() {
         "name"
       ],
       "properties": {
+        "locking": {
+          "type": "boolean"
+        },
         "name": {
           "type": "string"
         }
@@ -4110,6 +5525,102 @@ func init() {
         }
       }
     },
+    "serverSetting": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fromEnvironment": {
+          "type": "boolean"
+        },
+        "savedSecrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subsystem": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "serverSettingSaved": {
+      "type": "object",
+      "properties": {
+        "restart": {
+          "type": "boolean"
+        }
+      }
+    },
+    "serverSettings": {
+      "type": "object",
+      "properties": {
+        "buckets": {
+          "type": "integer"
+        },
+        "diskTotal": {
+          "type": "integer"
+        },
+        "diskUsed": {
+          "type": "integer"
+        },
+        "drivesOnline": {
+          "type": "integer"
+        },
+        "drivesTotal": {
+          "type": "integer"
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "encryptionReady": {
+          "type": "boolean"
+        },
+        "ftpAddress": {
+          "type": "string"
+        },
+        "metricsPublic": {
+          "type": "boolean"
+        },
+        "notificationTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "objects": {
+          "type": "integer"
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/serverSetting"
+          }
+        },
+        "sftpAddress": {
+          "type": "string"
+        },
+        "uptime": {
+          "type": "integer"
+        },
+        "usage": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
     "sessionResponse": {
       "type": "object",
       "properties": {
@@ -4157,6 +5668,65 @@ func init() {
         }
       }
     },
+    "setBucketSettingsRequest": {
+      "type": "object",
+      "required": [
+        "section"
+      ],
+      "properties": {
+        "cleanupDays": {
+          "type": "integer",
+          "maximum": 36500,
+          "minimum": 0
+        },
+        "cleanupOldVersionsDays": {
+          "type": "integer",
+          "maximum": 36500,
+          "minimum": 0
+        },
+        "encryption": {
+          "type": "string",
+          "enum": [
+            "none",
+            "SSE-S3",
+            "SSE-KMS"
+          ]
+        },
+        "encryptionKey": {
+          "type": "string"
+        },
+        "quota": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retentionDays": {
+          "type": "integer",
+          "maximum": 36500,
+          "minimum": 0
+        },
+        "retentionMode": {
+          "type": "string",
+          "enum": [
+            "",
+            "GOVERNANCE",
+            "COMPLIANCE"
+          ]
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "versioning",
+            "retention",
+            "quota",
+            "cleanup",
+            "encryption"
+          ]
+        },
+        "versioning": {
+          "type": "boolean"
+        }
+      }
+    },
     "setBucketVersioning": {
       "type": "object",
       "properties": {
@@ -4175,6 +5745,27 @@ func init() {
         }
       }
     },
+    "setLdapAccessRequest": {
+      "type": "object",
+      "required": [
+        "name",
+        "policy"
+      ],
+      "properties": {
+        "group": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "remove": {
+          "type": "boolean"
+        }
+      }
+    },
     "setPublicAccessRequest": {
       "type": "object",
       "required": [
@@ -4187,6 +5778,23 @@ func init() {
             "private",
             "view"
           ]
+        }
+      }
+    },
+    "setServerSettingRequest": {
+      "type": "object",
+      "required": [
+        "values"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },

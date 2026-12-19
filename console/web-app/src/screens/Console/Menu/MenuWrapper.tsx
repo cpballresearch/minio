@@ -26,6 +26,7 @@ import {
   PanelLeftOpen,
   Plus,
   ScrollText,
+  Settings,
   Users,
   X,
 } from "lucide-react";
@@ -130,6 +131,18 @@ const MenuWrapper = () => {
             to={IAM_PAGES.USERS}
           />
         </>
+      )}
+      {hasPermission(
+        CONSOLE_UI_RESOURCE,
+        IAM_PAGES_PERMISSIONS[IAM_PAGES.SETTINGS],
+      ) && (
+        <MenuItem
+          id="server-settings"
+          icon={Settings}
+          label="Server settings"
+          collapsed={collapsed}
+          to={IAM_PAGES.SETTINGS}
+        />
       )}
       <BucketsListing buckets={buckets} collapsed={collapsed} />
       <div className="flex flex-col gap-1 border-t pt-3">
