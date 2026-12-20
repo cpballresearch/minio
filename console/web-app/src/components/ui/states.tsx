@@ -16,6 +16,7 @@
 
 import React from "react";
 import { LucideIcon } from "lucide-react";
+import { CircuitAccent } from "../../common/Circuit";
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -31,7 +32,10 @@ export const EmptyState = ({
   children,
 }: EmptyStateProps) => (
   <div className="flex flex-col items-center gap-2 rounded-lg border bg-surface px-card py-12 text-center">
-    <Icon aria-hidden className="h-8 w-8 text-foreground-muted" />
+    <div className="relative">
+      <Icon aria-hidden className="h-8 w-8 text-foreground-muted" />
+      <CircuitAccent />
+    </div>
     <h2 className="text-base font-semibold">{title}</h2>
     {children && <p className="max-w-sm text-foreground-muted">{children}</p>}
     {action && <div className="mt-3">{action}</div>}

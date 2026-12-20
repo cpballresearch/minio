@@ -139,14 +139,14 @@ func startFTPServer(args []string) {
 		logger.Fatal(fmt.Errorf("invalid TLS arguments provided. force-tls, but missing private key --ftp=\"tls-private-key=path/to/private.key\""), "unable to start FTP server")
 	}
 
-	name := "CPB Minio FTP Server"
+	name := "CPB S3 FTP Server"
 	if tls {
-		name = "CPB Minio FTP(Secure) Server"
+		name = "CPB S3 FTP(Secure) Server"
 	}
 
 	ftpServer, err := ftp.NewServer(&ftp.Options{
 		Name:           name,
-		WelcomeMessage: fmt.Sprintf("Welcome to '%s' FTP Server Version='%s' License='%s'", "CPB Minio", MinioLicense, Version),
+		WelcomeMessage: fmt.Sprintf("Welcome to '%s' FTP Server Version='%s' License='%s'", "CPB S3", MinioLicense, Version),
 		Driver:         NewFTPDriver(),
 		Port:           port,
 		Perm:           ftp.NewSimplePerm("nobody", "nobody"),

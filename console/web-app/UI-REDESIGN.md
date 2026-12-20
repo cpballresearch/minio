@@ -5,12 +5,15 @@ Status: done. All pages are redesigned, mds is removed, and the build was deploy
 
 ## Design direction
 
-Quiet admin look: light gray page, white panels, thin borders, one blue for the main action. Red is only for delete and errors. Status always has text, never color alone.
+Quiet admin look: light gray page, white panels, thin borders, brand blue for the main action. Red is only for delete and errors. Status always has text, never color alone.
 
 - Tokens are CSS variables in `src/theme.css`, for light (`:root`) and dark (`.dark`). `tailwind.config.js` maps them to class names. Do not write color values in components.
 - `StyleHandler` sets the `dark` class from the app's own switch.
 - Preflight is on.
-- Font: Inter. Icons: lucide. Radius 8 px, dialogs 12 px. Controls are 40 px high, 44 px on touch screens.
+- Brand: CPB S3. The logo comes from `src/common/Brand.tsx` (`full` or `mark`), never as text.
+- Blue `#1e7ea8` is for actions, selection and focus. Blue text uses the darker step `--primary-text`. Green `#8cc63f` and yellow `#f2d94e` are for marks only, never for text, icons or borders on a light surface.
+- Circuit traces (`src/common/Circuit.tsx`) are only for login and empty states, never behind tables or lists. Motion that runs longer than 5 seconds needs a pause button.
+- Fonts: Inter for text, Exo 2 for `h1`, `h2` and the wordmark. Icons: lucide. Radius 8 px, dialogs 12 px. Controls are 40 px high, 44 px on touch screens.
 - Below 1024 px, tables become cards.
 
 ## Routes

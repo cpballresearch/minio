@@ -15,24 +15,25 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
+import { ReactComponent as Logo } from "../icons/cpbs3-logo.svg";
+import { ReactComponent as Mark } from "../icons/cpbs3-mark.svg";
 import { cn } from "../components/ui/cn";
 
 const Brand = ({
-  short,
+  variant = "full",
   className,
 }: {
-  short?: boolean;
+  variant?: "full" | "mark";
   className?: string;
-}) => (
-  <span
-    className={cn(
-      "whitespace-nowrap font-bold tracking-tight",
-      short ? "text-sm" : "text-lg",
-      className,
-    )}
-  >
-    {short ? "CPB" : "CPB Minio"}
-  </span>
-);
+}) => {
+  const Svg = variant === "full" ? Logo : Mark;
+  return (
+    <Svg
+      role="img"
+      aria-label="CPB S3"
+      className={cn("block h-9 w-auto", className)}
+    />
+  );
+};
 
 export default Brand;

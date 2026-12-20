@@ -1497,7 +1497,7 @@ func getNodeOnlineTotalMD() MetricDescription {
 		Namespace: clusterMetricNamespace,
 		Subsystem: nodesSubsystem,
 		Name:      onlineTotal,
-		Help:      "Total number of CPB Minio nodes online",
+		Help:      "Total number of CPB S3 nodes online",
 		Type:      gaugeMetric,
 	}
 }
@@ -1507,7 +1507,7 @@ func getNodeOfflineTotalMD() MetricDescription {
 		Namespace: clusterMetricNamespace,
 		Subsystem: nodesSubsystem,
 		Name:      offlineTotal,
-		Help:      "Total number of CPB Minio nodes offline",
+		Help:      "Total number of CPB S3 nodes offline",
 		Type:      gaugeMetric,
 	}
 }
@@ -1517,7 +1517,7 @@ func getMinIOVersionMD() MetricDescription {
 		Namespace: minioMetricNamespace,
 		Subsystem: softwareSubsystem,
 		Name:      versionInfo,
-		Help:      "CPB Minio Release tag for the server",
+		Help:      "CPB S3 Release tag for the server",
 		Type:      gaugeMetric,
 	}
 }
@@ -1527,7 +1527,7 @@ func getMinIOCommitMD() MetricDescription {
 		Namespace: minioMetricNamespace,
 		Subsystem: softwareSubsystem,
 		Name:      commitInfo,
-		Help:      "Git commit hash for the CPB Minio release",
+		Help:      "Git commit hash for the CPB S3 release",
 		Type:      gaugeMetric,
 	}
 }
@@ -1557,7 +1557,7 @@ func getMinioFDOpenMD() MetricDescription {
 		Namespace: nodeMetricNamespace,
 		Subsystem: fileDescriptorSubsystem,
 		Name:      openTotal,
-		Help:      "Total number of open file descriptors by the CPB Minio Server process",
+		Help:      "Total number of open file descriptors by the CPB S3 Server process",
 		Type:      gaugeMetric,
 	}
 }
@@ -1567,7 +1567,7 @@ func getMinioFDLimitMD() MetricDescription {
 		Namespace: nodeMetricNamespace,
 		Subsystem: fileDescriptorSubsystem,
 		Name:      limitTotal,
-		Help:      "Limit on total number of open file descriptors for the CPB Minio Server process",
+		Help:      "Limit on total number of open file descriptors for the CPB S3 Server process",
 		Type:      gaugeMetric,
 	}
 }
@@ -1647,7 +1647,7 @@ func getMinIOProcessStartTimeMD() MetricDescription {
 		Namespace: nodeMetricNamespace,
 		Subsystem: processSubsystem,
 		Name:      startTime,
-		Help:      "Start time for CPB Minio process per node, time in seconds since Unix epoc",
+		Help:      "Start time for CPB S3 process per node, time in seconds since Unix epoc",
 		Type:      gaugeMetric,
 	}
 }
@@ -1657,7 +1657,7 @@ func getMinIOProcessUptimeMD() MetricDescription {
 		Namespace: nodeMetricNamespace,
 		Subsystem: processSubsystem,
 		Name:      upTime,
-		Help:      "Uptime for CPB Minio process per node in seconds",
+		Help:      "Uptime for CPB S3 process per node in seconds",
 		Type:      gaugeMetric,
 	}
 }
@@ -4091,7 +4091,7 @@ type minioBucketCollector struct {
 func newMinioBucketCollector(metricsGroups []*MetricsGroupV2) *minioBucketCollector {
 	return &minioBucketCollector{
 		metricsGroups: metricsGroups,
-		desc:          prometheus.NewDesc("minio_bucket_stats", "Statistics exposed by CPB Minio server cluster wide per bucket", nil, nil),
+		desc:          prometheus.NewDesc("minio_bucket_stats", "Statistics exposed by CPB S3 server cluster wide per bucket", nil, nil),
 	}
 }
 
@@ -4127,7 +4127,7 @@ type minioClusterCollector struct {
 func newMinioClusterCollector(metricsGroups []*MetricsGroupV2) *minioClusterCollector {
 	return &minioClusterCollector{
 		metricsGroups: metricsGroups,
-		desc:          prometheus.NewDesc("minio_stats", "Statistics exposed by CPB Minio server per cluster", nil, nil),
+		desc:          prometheus.NewDesc("minio_stats", "Statistics exposed by CPB S3 server per cluster", nil, nil),
 	}
 }
 
@@ -4274,7 +4274,7 @@ func getOrderedLabelValueArrays(labelsWithValue map[string]string) (labels, valu
 func newMinioCollectorNode(metricsGroups []*MetricsGroupV2) *minioNodeCollector {
 	return &minioNodeCollector{
 		metricsGroups: metricsGroups,
-		desc:          prometheus.NewDesc("minio_stats", "Statistics exposed by CPB Minio server per node", nil, nil),
+		desc:          prometheus.NewDesc("minio_stats", "Statistics exposed by CPB S3 server per node", nil, nil),
 	}
 }
 

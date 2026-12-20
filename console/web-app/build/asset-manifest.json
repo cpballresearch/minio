@@ -1,27 +1,30 @@
 {
   "files": {
-    "main.css": "./static/css/main.38d5ec0d.css",
-    "main.js": "./static/js/main.fd93507f.js",
-    "static/js/720.16cca71e.chunk.js": "./static/js/720.16cca71e.chunk.js",
+    "main.css": "./static/css/main.3a9630fc.css",
+    "main.js": "./static/js/main.97de72d0.js",
+    "static/js/720.6133a37f.chunk.js": "./static/js/720.6133a37f.chunk.js",
     "static/js/815.f385ae93.chunk.js": "./static/js/815.f385ae93.chunk.js",
-    "static/js/240.f3e562ec.chunk.js": "./static/js/240.f3e562ec.chunk.js",
-    "static/js/476.13d5b73f.chunk.js": "./static/js/476.13d5b73f.chunk.js",
-    "static/js/785.c3c7217b.chunk.js": "./static/js/785.c3c7217b.chunk.js",
-    "static/js/996.2e2fcf46.chunk.js": "./static/js/996.2e2fcf46.chunk.js",
-    "static/js/383.b1111d6c.chunk.js": "./static/js/383.b1111d6c.chunk.js",
+    "static/js/240.69a58fd3.chunk.js": "./static/js/240.69a58fd3.chunk.js",
+    "static/js/476.36f72061.chunk.js": "./static/js/476.36f72061.chunk.js",
+    "static/js/785.daf9dbd4.chunk.js": "./static/js/785.daf9dbd4.chunk.js",
+    "static/js/996.1880802e.chunk.js": "./static/js/996.1880802e.chunk.js",
+    "static/js/383.3ec76ea3.chunk.js": "./static/js/383.3ec76ea3.chunk.js",
     "static/js/66.cce4df93.chunk.js": "./static/js/66.cce4df93.chunk.js",
-    "static/js/697.d69a00d1.chunk.js": "./static/js/697.d69a00d1.chunk.js",
-    "static/js/797.f49f0741.chunk.js": "./static/js/797.f49f0741.chunk.js",
+    "static/js/697.1927a55e.chunk.js": "./static/js/697.1927a55e.chunk.js",
+    "static/js/797.b56f9089.chunk.js": "./static/js/797.b56f9089.chunk.js",
     "static/js/374.0b80d9e7.chunk.js": "./static/js/374.0b80d9e7.chunk.js",
     "static/js/392.9c135316.chunk.js": "./static/js/392.9c135316.chunk.js",
-    "static/js/529.bdd8f9dc.chunk.js": "./static/js/529.bdd8f9dc.chunk.js",
+    "static/js/529.52481b4c.chunk.js": "./static/js/529.52481b4c.chunk.js",
     "static/media/Inter-Bold.woff2": "./static/media/Inter-Bold.ec64ea577b0349e055ad.woff2",
     "static/media/Inter-Regular.woff2": "./static/media/Inter-Regular.c8ba52b05a9ef10f4758.woff2",
+    "static/media/Exo2-Variable.woff2": "./static/media/Exo2-Variable.1e7d265c17fa240c24ed.woff2",
     "static/media/placeholderimage.png": "./static/media/placeholderimage.077ea48bd1ef1f4a883f.png",
-    "index.html": "./index.html"
+    "static/media/cpbs3-logo.svg": "./static/media/cpbs3-logo.c30905ea4f83ea411e5e297265d67f64.svg",
+    "index.html": "./index.html",
+    "static/media/cpbs3-mark.svg": "./static/media/cpbs3-mark.55e48cda9cbe933f7b6c3394818b18c7.svg"
   },
   "entrypoints": [
-    "static/css/main.38d5ec0d.css",
-    "static/js/main.fd93507f.js"
+    "static/css/main.3a9630fc.css",
+    "static/js/main.97de72d0.js"
   ]
 }

@@ -62,6 +62,7 @@ export const customThemeVariables = (
     primary: styles.buttonStyles?.backgroundColor,
     "primary-hover": styles.buttonStyles?.hoverColor,
     "primary-foreground": styles.buttonStyles?.textColor,
+    "primary-text": styles.buttonStyles?.backgroundColor,
     "primary-soft": soft(styles.buttonStyles?.backgroundColor),
     danger: styles.errorColor,
     "danger-hover": styles.errorColor,

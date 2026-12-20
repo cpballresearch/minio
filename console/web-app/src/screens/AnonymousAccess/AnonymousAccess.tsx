@@ -33,7 +33,9 @@ const AnonymousAccess = () => {
   return (
     <div className="relative flex h-dvh flex-col overflow-auto bg-background">
       <header className="flex min-h-16 shrink-0 items-center gap-2 border-b bg-surface px-page py-2">
-        <Brand className="flex-1" />
+        <div className="flex-1">
+          <Brand />
+        </div>
         <ObjectManagerButton />
         <Button
           id="go-to-login"

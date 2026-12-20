@@ -1,4 +1,4 @@
-# Builds MinIO from this source tree. After UI changes, first run `npx react-scripts build` in console/web-app.
+# Builds CPB S3, a fork of MinIO, from this source tree. After UI changes, first run `npx react-scripts build` in console/web-app.
 # Start: docker compose -f docker-compose.local.yml up -d
 name: minio-local
 services:

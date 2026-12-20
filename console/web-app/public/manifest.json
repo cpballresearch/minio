@@ -1,5 +1,8 @@
 {
-  "name": "CPB Minio",
+  "name": "CPB S3",
+  "short_name": "CPB S3",
+  "theme_color": "#1e7ea8",
+  "background_color": "#ffffff",
   "icons": [
     {
       "src": "favicon.ico",

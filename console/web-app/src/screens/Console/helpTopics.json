@@ -7,7 +7,7 @@
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
           "title": "SUBNET Registration and Support",
           "url": "https://docs.min.io/community/minio-object-store/operations/troubleshooting.html",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -34,7 +34,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -46,7 +46,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -69,7 +69,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -123,13 +123,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Versioning",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-versioning.html#minio-bucket-versioning",
-          "body": "CPB Minio supports keeping multiple “versions” of an object in a single bucket. CPB Minio versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+          "body": "CPB S3 supports keeping multiple “versions” of an object in a single bucket. CPB S3 versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Buckets",
           "url": "https://docs.min.io/community/minio-object-store/administration/console/managing-objects.html#buckets",
-          "body": "Learn about using Console to create and manage Buckets with CPB Minio"
+          "body": "Learn about using Console to create and manage Buckets with CPB S3"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -246,7 +246,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -258,13 +258,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -287,7 +287,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -317,49 +317,49 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Variables",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-variables",
-          "body": "CPB Minio supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
+          "body": "CPB S3 supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Admin Policy Action Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#mc-admin-policy-action-keys",
-          "body": "See actions supported in defining policies for CPB Minio admin operations. These actions are only valid for CPB Minio deployments and are not intended for use with other S3-compatible services."
+          "body": "See actions supported in defining policies for CPB S3 admin operations. These actions are only valid for CPB S3 deployments and are not intended for use with other S3-compatible services."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Admin Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#mc-admin-policy-condition-keys",
-          "body": "See which conditions CPB Minio supports for use with defining policies for admin actions."
+          "body": "See which conditions CPB S3 supports for use with defining policies for admin actions."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-condition-keys",
-          "body": "CPB Minio policy documents support IAM conditional statements."
+          "body": "CPB S3 policy documents support IAM conditional statements."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -418,7 +418,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Versioning",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-versioning.html#minio-bucket-versioning",
-          "body": "CPB Minio versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+          "body": "CPB S3 versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -458,7 +458,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -505,7 +505,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -545,19 +545,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "How is failed replication handled?",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-replication-process",
-          "body": "CPB Minio queues failed replication operations and retries those operations until replication succeeds."
+          "body": "CPB S3 queues failed replication operations and retries those operations until replication succeeds."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Replication Workers?",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-replication-process",
-          "body": "CPB Minio uses a replication queuing system with multiple concurrent replication workers operating on that queue."
+          "body": "CPB S3 uses a replication queuing system with multiple concurrent replication workers operating on that queue."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -590,32 +590,32 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "How is Erasure Coding used to Protect Data?",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html",
-          "body": "CPB Minio erasure coding is a data redundancy and  availability feature that allows CPB Minio deployments to  automatically reconstruct objects on-the-fly despite  the loss of multiple drives or nodes in the cluster."
+          "body": "CPB S3 erasure coding is a data redundancy and  availability feature that allows CPB S3 deployments to  automatically reconstruct objects on-the-fly despite  the loss of multiple drives or nodes in the cluster."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Recover After Hardware failure",
           "url": "https://docs.min.io/community/minio-object-store/operations/data-recovery.html",
-          "body": "Depending on the deployment topology and  selected erasure code parity, CPB Minio can tolerate loss  of up to half the drives or nodes in the deployment  while maintaining read access to objects."
+          "body": "Depending on the deployment topology and  selected erasure code parity, CPB S3 can tolerate loss  of up to half the drives or nodes in the deployment  while maintaining read access to objects."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Site Failure Recovery",
           "url": "https://docs.min.io/community/minio-object-store/operations/data-recovery/recover-after-site-failure.html",
-          "body": "CPB Minio can make the loss of an entire site, while  significant, a relatively minor incident. Site recovery depends on the replication option you use for the site."
+          "body": "CPB S3 can make the loss of an entire site, while  significant, a relatively minor incident. Site recovery depends on the replication option you use for the site."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Node Failure Recovery",
           "url": "https://docs.min.io/community/minio-object-store/operations/data-recovery/recover-after-node-failure.html",
-          "body": "If a CPB Minio node suffers complete hardware failure, the node begins healing operations once it rejoins the  deployment."
+          "body": "If a CPB S3 node suffers complete hardware failure, the node begins healing operations once it rejoins the  deployment."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What is MinIO Healing?",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts.html#minio-automatically-heals-corrupt-or-missing-data-on-the-fly",
           "url": "",
-          "body": "Healing is CPB Minio’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss."
+          "body": "Healing is CPB S3’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -627,13 +627,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What is Bit Rot?",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html#bit-rot-protection",
-          "body": "Bit rot is data corruption that occurs without the user’s knowledge. CPB Minio combats bit rot with hashing and erasure coding."
+          "body": "Bit rot is data corruption that occurs without the user’s knowledge. CPB S3 combats bit rot with hashing and erasure coding."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime behavior of the CPB Minio server process, comparable to the mc admin config command"
+          "body": "These configuration settings define runtime behavior of the CPB S3 server process, comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -716,19 +716,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What is the Scanner?",
           "url": "https://docs.min.io/community/minio-object-store/glossary.html#term-scanner",
-          "body": "One of several low-priority processes CPB Minio runs to check lifecycle management rules, bucket or site replication status, as well as object bit rot and healing"
+          "body": "One of several low-priority processes CPB S3 runs to check lifecycle management rules, bucket or site replication status, as well as object bit rot and healing"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Lifecycle Management Object Scanner Considerations",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-lifecycle-management.html#lifecycle-management-object-scanner",
-          "body": "CPB Minio uses a scanner process to check objects against all configured lifecycle management rules. High IO workloads or limited system resources may delay application of lifecycle management rules"
+          "body": "CPB S3 uses a scanner process to check objects against all configured lifecycle management rules. High IO workloads or limited system resources may delay application of lifecycle management rules"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -799,7 +799,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -826,25 +826,25 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What is the logger_webhook Environment Variable?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-mc-admin/mc-admin-config.html#minio-server-config-logging-logs",
-          "body": "The top-level configuration key for defining an  HTTP webhook target for publishing CPB Minio logs."
+          "body": "The top-level configuration key for defining an  HTTP webhook target for publishing CPB S3 logs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Publish Server Logs to HTTP Webhook",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring/minio-logging.html#minio-logging-publish-server-logs",
-          "body": "You can configure a new HTTP webhook endpoint  to which CPB Minio publishes minio server logs using  either environment variables or by setting  runtime configuration settings."
+          "body": "You can configure a new HTTP webhook endpoint  to which CPB S3 publishes minio server logs using  either environment variables or by setting  runtime configuration settings."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Monitoring Logs",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring.html#logging",
-          "body": "CPB Minio supports publishing server logs  and audit logs to an HTTP webhook."
+          "body": "CPB S3 supports publishing server logs  and audit logs to an HTTP webhook."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -891,19 +891,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Publish Audit Logs to an HTTP webhook",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings/metrics-and-logging.html#webhook-audit-logs",
-          "body": "You can configure a new HTTP webhook endpoint  to which CPB Minio publishes audit logs using either  environment variables or by setting runtime  configuration settings"
+          "body": "You can configure a new HTTP webhook endpoint  to which CPB S3 publishes audit logs using either  environment variables or by setting runtime  configuration settings"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime  behavior of the CPB Minio server process,  comparable to the mc admin config command"
+          "body": "These configuration settings define runtime  behavior of the CPB S3 server process,  comparable to the mc admin config command"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Publish Audit Logs to an External Service",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring/minio-logging.html",
-          "body": "Audit logs are granular descriptions of each operation  on the CPB Minio deployment supporting security  standards and regulations which require  detailed tracking of operations."
+          "body": "Audit logs are granular descriptions of each operation  on the CPB S3 deployment supporting security  standards and regulations which require  detailed tracking of operations."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -937,7 +937,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Publish Events to Kafka",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring/publish-events-to-kafka.html",
-          "body": "CPB Minio supports publishing bucket notification events to a Kafka service endpoint."
+          "body": "CPB S3 supports publishing bucket notification events to a Kafka service endpoint."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -955,19 +955,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported Bucket Notification Targets",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring/bucket-notifications.html#supported-notification-targets",
-          "body": "Learn which notification targets are supported by CPB Minio."
+          "body": "Learn which notification targets are supported by CPB S3."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Notifications",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring/bucket-notifications.html",
-          "body": "CPB Minio bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+          "body": "CPB S3 bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "What are Settings and Configurations?",
           "url": "https://docs.min.io/community/minio-object-store/reference/minio-server/settings.html#minio-console-settings",
-          "body": "These configuration settings define runtime behavior of the CPB Minio server process, comparable to the mc admin config command"
+          "body": "These configuration settings define runtime behavior of the CPB S3 server process, comparable to the mc admin config command"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1078,7 +1078,7 @@
   },
   "site-replication": {
     "docs": {
-      "header": "Site replication configures multiple independent CPB Minio deployments as a cluster of replicas called peer sites.",
+      "header": "Site replication configures multiple independent CPB S3 deployments as a cluster of replicas called peer sites.",
       "links": [
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -1239,31 +1239,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to Azure",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-azure.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transition objects from a CPB Minio bucket to a remote storage tier on the Azure storage backend."
+          "body": "See the procedure to create a new object lifecycle management rule that transition objects from a CPB S3 bucket to a remote storage tier on the Azure storage backend."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to GCS",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-gcs.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB Minio bucket to a remote storage tier on the Google Cloud Storage backend."
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB S3 bucket to a remote storage tier on the Google Cloud Storage backend."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to S3",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-s3.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB Minio bucket to a remote storage tier on the Amazon Web Services S3 storage backend or an S3-compatible service."
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB S3 bucket to a remote storage tier on the Amazon Web Services S3 storage backend or an S3-compatible service."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition to Remote MinIO Deployment",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-minio.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a bucket on a primary CPB Minio deployment to a bucket on a remote CPB Minio deployment. "
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a bucket on a primary CPB S3 deployment to a bucket on a remote CPB S3 deployment. "
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lifecycle Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-lifecycle-management.html#object-transition-tiering",
-          "body": "Use CPB Minio Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+          "body": "Use CPB S3 Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
         },
 
         {
@@ -1323,7 +1323,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lifecycle Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-lifecycle-management.html",
-          "body": "Use CPB Minio Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+          "body": "Use CPB S3 Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1382,31 +1382,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to Azure",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-azure.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB Minio bucket to a remote storage tier on the Azure storage backend."
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB S3 bucket to a remote storage tier on the Azure storage backend."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to GCS",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-gcs.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB Minio bucket to a remote storage tier on the Google Cloud Storage backend."
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB S3 bucket to a remote storage tier on the Google Cloud Storage backend."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition from MinIO to S3",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-s3.html",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB Minio bucket to a remote storage tier on the Amazon Web Services S3 storage backend or an S3-compatible service."
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a CPB S3 bucket to a remote storage tier on the Amazon Web Services S3 storage backend or an S3-compatible service."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Transition to Remote MinIO Deployment",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/transition-objects-to-minio.html#minio-lifecycle-management-transition-to-minio",
-          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a bucket on a primary CPB Minio deployment to a bucket on a remote CPB Minio deployment. "
+          "body": "See the procedure to create a new object lifecycle management rule that transitions objects from a bucket on a primary CPB S3 deployment to a bucket on a remote CPB S3 deployment. "
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lifecycle Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-lifecycle-management.html#object-transition-tiering",
-          "body": "Use CPB Minio Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+          "body": "Use CPB S3 Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1523,19 +1523,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Console Metrics Dashboard",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring/metrics-and-alerts.html#minio-console-metrics-dashboard",
-          "body": "The CPB Minio Console provides a point-in-time metrics dashboard by default, and also supports displaying time-series and historical data by querying a Prometheus service configured to scrape data from the CPB Minio deployment."
+          "body": "The CPB S3 Console provides a point-in-time metrics dashboard by default, and also supports displaying time-series and historical data by querying a Prometheus service configured to scrape data from the CPB S3 deployment."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Available Metrics",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring/metrics-and-alerts.html#available-metrics",
-          "body": "Learn about the different Prometheus metrics published by CPB Minio server"
+          "body": "Learn about the different Prometheus metrics published by CPB S3 server"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Metrics and Alerts",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring.html",
-          "body": "For historical metrics and analytics, CPB Minio publishes cluster and node metrics using the Prometheus Data Model."
+          "body": "For historical metrics and analytics, CPB S3 publishes cluster and node metrics using the Prometheus Data Model."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1575,7 +1575,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -1614,7 +1614,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -1633,7 +1633,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -1697,14 +1697,14 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     }
   },
   "heal": {
     "docs": {
-      "header": "Healing is CPB Minio’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss.",
+      "header": "Healing is CPB S3’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss.",
       "links": [
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -1716,19 +1716,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Erasure Coding",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html",
-          "body": "CPB Minio Erasure Coding is a data redundancy and availability feature that allows CPB Minio deployments to automatically reconstruct objects on-the-fly despite the loss of multiple drives or nodes in the cluster."
+          "body": "CPB S3 Erasure Coding is a data redundancy and availability feature that allows CPB S3 deployments to automatically reconstruct objects on-the-fly despite the loss of multiple drives or nodes in the cluster."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Site Healing",
           "url": "https://docs.min.io/community/minio-object-store/operations/replication/multi-site-replication.html#site-healing",
-          "body": "Any CPB Minio deployment in the site replication configuration can resynchronize damaged replica-eligible data from the peer with the most updated (“latest”) version of that data."
+          "body": "Any CPB S3 deployment in the site replication configuration can resynchronize damaged replica-eligible data from the peer with the most updated (“latest”) version of that data."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Healing",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts.html#minio-automatically-heals-corrupt-or-missing-data-on-the-fly",
-          "body": "CPB Minio Automatically Heals Corrupt or Missing Data On-the-fly"
+          "body": "CPB S3 Automatically Heals Corrupt or Missing Data On-the-fly"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1811,13 +1811,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Health",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "The health section provides an interface for running a health diagnostic for the CPB Minio Deployment. For clusters connected to the Internet, the report uploads automatically to SUBNET."
+          "body": "The health section provides an interface for running a health diagnostic for the CPB S3 Deployment. For clusters connected to the Internet, the report uploads automatically to SUBNET."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Healing",
           "url": "https://docs.min.io/community/minio-object-store/operations/concepts.html#minio-automatically-heals-corrupt-or-missing-data-on-the-fly",
-          "body": "CPB Minio Automatically Heals Corrupt or Missing Data On-the-fly"
+          "body": "CPB S3 Automatically Heals Corrupt or Missing Data On-the-fly"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1863,13 +1863,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "IDP Docs",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam.html",
-          "body": "CPB Minio supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
+          "body": "CPB S3 supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -1881,19 +1881,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Built-in MinIO IDP",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/minio-identity-management.html",
-          "body": "CPB Minio includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+          "body": "CPB S3 includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Active Directory / LDAP Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/ad-ldap-access-management.html",
-          "body": "For identities managed by the external AD/LDAP provider, CPB Minio uses the user’s Distinguished Name and attempts to map it against an existing policy."
+          "body": "For identities managed by the external AD/LDAP provider, CPB S3 uses the user’s Distinguished Name and attempts to map it against an existing policy."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -1963,7 +1963,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     }
@@ -1976,19 +1976,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Built-in MinIO IDP",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/minio-identity-management.html",
-          "body": "CPB Minio includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+          "body": "CPB S3 includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "IDP Docs",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam.html",
-          "body": "CPB Minio supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
+          "body": "CPB S3 supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -2000,25 +2000,25 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Active Directory / LDAP Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/ad-ldap-access-management.html",
-          "body": "For identities managed by the external AD/LDAP provider, CPB Minio uses the user’s Distinguished Name and attempts to map it against an existing policy."
+          "body": "For identities managed by the external AD/LDAP provider, CPB S3 uses the user’s Distinguished Name and attempts to map it against an existing policy."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Keycloak configuration",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam/configure-keycloak-identity-management.html",
-          "body": "You can configure CPB Minio to use Keycloak as an external IDentity Provider (IDP) for authentication of users via the OpenID Connect (OIDC) protocol."
+          "body": "You can configure CPB S3 to use Keycloak as an external IDentity Provider (IDP) for authentication of users via the OpenID Connect (OIDC) protocol."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "LDAP Configuration",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam/configure-ad-ldap-external-identity-management.html",
-          "body": "CPB Minio supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+          "body": "CPB S3 supports configuring a single Active Directory / LDAP Connect for external management of user identities."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2082,7 +2082,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2022/12/Screen-Shot-2022-12-16-at-2.13.42-PM.png",
@@ -2101,19 +2101,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Built-in MinIO IDP",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/minio-identity-management.html",
-          "body": "CPB Minio includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+          "body": "CPB S3 includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "IDP Docs",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam.html",
-          "body": "CPB Minio supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
+          "body": "CPB S3 supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -2125,31 +2125,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Active Directory / LDAP Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/ad-ldap-access-management.html",
-          "body": "For identities managed by the external AD/LDAP provider, CPB Minio uses the user’s Distinguished Name and attempts to map it against an existing policy."
+          "body": "For identities managed by the external AD/LDAP provider, CPB S3 uses the user’s Distinguished Name and attempts to map it against an existing policy."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "LDAP Configuration",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam/configure-ad-ldap-external-identity-management.html",
-          "body": "CPB Minio supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+          "body": "CPB S3 supports configuring a single Active Directory / LDAP Connect for external management of user identities."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Variables",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-variables",
-          "body": "CPB Minio supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
+          "body": "CPB S3 supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OIDC Configuration",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam/configure-openid-external-identity-management.html",
-          "body": "CPB Minio supports using an OpenID Connect (OIDC) compatible IDentity Provider (IDP) such as Okta, KeyCloak, Dex, Google, or Facebook for external management of user identities."
+          "body": "CPB S3 supports using an OpenID Connect (OIDC) compatible IDentity Provider (IDP) such as Okta, KeyCloak, Dex, Google, or Facebook for external management of user identities."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2213,7 +2213,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2022/12/Screen-Shot-2022-12-16-at-2.13.42-PM.png",
@@ -2232,7 +2232,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2279,7 +2279,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2326,7 +2326,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2373,7 +2373,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2414,7 +2414,7 @@
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2500,7 +2500,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Audit Logs",
           "url": "https://docs.min.io/community/minio-object-store/operations/monitoring/minio-logging.html",
-          "body": "You can configure an HTTP webhook endpoint to which CPB Minio publishes audit logs using either environment variables or by setting runtime configuration settings."
+          "body": "You can configure an HTTP webhook endpoint to which CPB S3 publishes audit logs using either environment variables or by setting runtime configuration settings."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2573,13 +2573,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lambda",
           "url": "https://docs.min.io/community/minio-object-store/developers/transforms-with-object-lambda.html",
-          "body": "CPB Minio’s Object Lambda enables developers to programmatically transform objects on demand."
+          "body": "CPB S3’s Object Lambda enables developers to programmatically transform objects on demand."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Notifications",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring.html",
-          "body": "CPB Minio bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+          "body": "CPB S3 bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2662,13 +2662,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lambda",
           "url": "https://docs.min.io/community/minio-object-store/developers/transforms-with-object-lambda.html",
-          "body": "CPB Minio’s Object Lambda enables developers to programmatically transform objects on demand."
+          "body": "CPB S3’s Object Lambda enables developers to programmatically transform objects on demand."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Notifications",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring.html",
-          "body": "CPB Minio bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+          "body": "CPB S3 bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -2751,13 +2751,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lambda",
           "url": "https://docs.min.io/community/minio-object-store/developers/transforms-with-object-lambda.html",
-          "body": "CPB Minio’s Object Lambda enables developers to programmatically transform objects on demand."
+          "body": "CPB S3’s Object Lambda enables developers to programmatically transform objects on demand."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Notifications",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring.html",
-          "body": "CPB Minio bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+          "body": "CPB S3 bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2840,7 +2840,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management.html",
-          "body": "Learn about Objects and how  CPB Minio allows you to manage them"
+          "body": "Learn about Objects and how  CPB S3 allows you to manage them"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -2917,31 +2917,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-condition-keys",
-          "body": "CPB Minio policy documents support IAM conditional statements."
+          "body": "CPB S3 policy documents support IAM conditional statements."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -2987,7 +2987,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -3006,31 +3006,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-condition-keys",
-          "body": "CPB Minio policy documents support IAM conditional statements."
+          "body": "CPB S3 policy documents support IAM conditional statements."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3082,7 +3082,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://images.unsplash.com/photo-1571907483086-3c0ea40cc16d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDF8fHRhZ3N8ZW58MHx8fHwxNjk4ODY2NTQyfDA&ixlib=rb-4.0.3&q=80&w=2000",
@@ -3101,13 +3101,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3171,7 +3171,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -3190,7 +3190,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -3202,7 +3202,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3266,7 +3266,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -3291,31 +3291,31 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-condition-keys",
-          "body": "CPB Minio policy documents support IAM conditional statements."
+          "body": "CPB S3 policy documents support IAM conditional statements."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3385,7 +3385,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://images.unsplash.com/photo-1571907483086-3c0ea40cc16d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDF8fHRhZ3N8ZW58MHx8fHwxNjk4ODY2NTQyfDA&ixlib=rb-4.0.3&q=80&w=2000",
@@ -3450,7 +3450,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Profile",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "The profile section provides an interface for running system profiling of the deployment. The results can provide insight into the CPB Minio server process running on a given node."
+          "body": "The profile section provides an interface for running system profiling of the deployment. The results can provide insight into the CPB S3 server process running on a given node."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3477,13 +3477,13 @@
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
           "title": "Register",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "You can use the CPB Minio Console to perform several of the license and subscription related functions available in CPB Minio"
+          "body": "You can use the CPB S3 Console to perform several of the license and subscription related functions available in CPB S3"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3542,7 +3542,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Encrypt Inspect Output",
           "url": "https://docs.min.io/community/minio-object-store/operations/troubleshooting/encrypting-files.html",
-          "body": "You can encrypt the output of the mc support inspect command for enhanced security when transmitting the files to CPB Minio SUBNET."
+          "body": "You can encrypt the output of the mc support inspect command for enhanced security when transmitting the files to CPB S3 SUBNET."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3596,7 +3596,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3660,7 +3660,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     }
@@ -3673,19 +3673,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Condition Keys",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-condition-keys",
-          "body": "CPB Minio policy documents support IAM conditional statements."
+          "body": "CPB S3 policy documents support IAM conditional statements."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3768,13 +3768,13 @@
           "img": "https://blog.min.io/content/images/size/w1000/2023/03/faststreaming-03.jpg",
           "title": "Identity and Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management.html",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3832,7 +3832,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     }
@@ -3878,7 +3878,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -3948,7 +3948,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     }
@@ -3961,19 +3961,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Supported S3 Policy Actions",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#supported-s3-policy-actions",
-          "body": "CPB Minio policy documents support a subset of IAM S3 Action keys."
+          "body": "CPB S3 policy documents support a subset of IAM S3 Action keys."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4000,7 +4000,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -4025,7 +4025,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4089,7 +4089,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -4126,7 +4126,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         }
       ]
     },
@@ -4172,7 +4172,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -4191,7 +4191,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Policy Document Structure",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#policy-document-structure",
-          "body": "CPB Minio policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
+          "body": "CPB S3 policy documents use the same schema as AWS IAM Policy documents. See policy templates and allowed S3 Policy actions and condition keys in our docs."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4203,7 +4203,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "OpenID Connect Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/oidc-access-management.html",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4267,7 +4267,7 @@
           "img": "https://blog.min.io/content/images/size/w2000/2023/10/openid-minio.jpg",
           "title": "MinIO's OpenID Connect Integration Explained",
           "url": "https://blog.min.io/minio-openid-connect-integration",
-          "body": "Learn more about connecting CPB Minio to OpenID for access management."
+          "body": "Learn more about connecting CPB S3 to OpenID for access management."
         },
         {
           "img": "https://blog.min.io/content/images/size/w2000/2022/06/pexels-pixabay-210158.jpg",
@@ -4286,19 +4286,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Locking",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-retention.html",
-          "body": "CPB Minio Object Locking (“Object Retention”) enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion."
+          "body": "CPB S3 Object Locking (“Object Retention”) enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Encryption",
           "url": "https://docs.min.io/community/minio-object-store/administration/server-side-encryption.html",
-          "body": "CPB Minio Server-Side Encryption (SSE) protects objects as part of write operations, allowing clients to take advantage of server processing power to secure objects at the storage layer (encryption-at-rest)."
+          "body": "CPB S3 Server-Side Encryption (SSE) protects objects as part of write operations, allowing clients to take advantage of server processing power to secure objects at the storage layer (encryption-at-rest)."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Versioning",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-versioning.html#minio-bucket-versioning",
-          "body": "CPB Minio versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+          "body": "CPB S3 versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4310,7 +4310,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Replication",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-bucket-replication-serverside",
-          "body": "CPB Minio server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+          "body": "CPB S3 server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4429,13 +4429,13 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lambda",
           "url": "https://docs.min.io/community/minio-object-store/developers/transforms-with-object-lambda.html?ref=docs",
-          "body": "CPB Minio’s Object Lambda enables developers to programmatically transform objects on demand."
+          "body": "CPB S3’s Object Lambda enables developers to programmatically transform objects on demand."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Notifications",
           "url": "https://docs.min.io/community/minio-object-store/administration/monitoring/bucket-notifications.html",
-          "body": "CPB Minio bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+          "body": "CPB S3 bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4530,7 +4530,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Replication",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-bucket-replication-serverside",
-          "body": "CPB Minio server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+          "body": "CPB S3 server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4601,7 +4601,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lifecycle Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/object-management/object-lifecycle-management.html#minio-lifecycle-management",
-          "body": "Use CPB Minio Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+          "body": "Use CPB S3 Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4654,7 +4654,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/policy-based-access-control.html#minio-policy",
-          "body": "CPB Minio uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+          "body": "CPB S3 uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -4770,7 +4770,7 @@
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4817,7 +4817,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Object Lambda",
           "url": "https://docs.min.io/community/minio-object-store/developers/transforms-with-object-lambda.html",
-          "body": "CPB Minio’s Object Lambda enables developers to programmatically transform objects on demand."
+          "body": "CPB S3’s Object Lambda enables developers to programmatically transform objects on demand."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -4912,19 +4912,19 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Active Directory / LDAP Access Management",
           "url": "https://docs.min.io/community/minio-object-store/administration/identity-access-management/ad-ldap-access-management.html",
-          "body": "For identities managed by the external AD/LDAP provider, CPB Minio uses the user’s Distinguished Name and attempts to map it against an existing policy."
+          "body": "For identities managed by the external AD/LDAP provider, CPB S3 uses the user’s Distinguished Name and attempts to map it against an existing policy."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "IDP Docs",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam.html",
-          "body": "CPB Minio supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
+          "body": "CPB S3 supports multiple external identity managers through OpenID Connect-Compatible Active Directory / LDAP"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "LDAP Configuration",
           "url": "https://docs.min.io/community/minio-object-store/operations/external-iam/configure-ad-ldap-external-identity-management.html",
-          "body": "CPB Minio supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+          "body": "CPB S3 supports configuring a single Active Directory / LDAP Connect for external management of user identities."
         },
         {
           "img": "https://blog.min.io/content/images/size/w1000/2020/12/pay_banner-01-01-01-01-01.png",
@@ -5007,7 +5007,7 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
@@ -5046,21 +5046,21 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Replication",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-bucket-replication-serverside",
-          "body": "CPB Minio server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+          "body": "CPB S3 server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
         },
 
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Replication Internals",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-replication-process",
-          "body": "Learn details of the CPB Minio replication process."
+          "body": "Learn details of the CPB S3 replication process."
         },
 
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
 
         {
@@ -5120,34 +5120,34 @@
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "One-way Bucket Replication",
           "url": " https://docs.min.io/community/minio-object-store/administration/bucket-replication/enable-server-side-one-way-bucket-replication.html",
-          "body": "Guidance on configuring one-way Bucket replication using CPB Minio Console."
+          "body": "Guidance on configuring one-way Bucket replication using CPB S3 Console."
         },
 
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Two-way Bucket Replication",
           "url": " https://docs.min.io/community/minio-object-store/administration/bucket-replication/enable-server-side-two-way-bucket-replication.html",
-          "body": "Guidance on configuring two-way (active-active) Bucket replication using CPB Minio Console."
+          "body": "Guidance on configuring two-way (active-active) Bucket replication using CPB S3 Console."
         },
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Bucket Replication",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-bucket-replication-serverside",
-          "body": "CPB Minio server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+          "body": "CPB S3 server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
         },
 
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "Replication Internals",
           "url": "https://docs.min.io/community/minio-object-store/administration/bucket-replication.html#minio-replication-process",
-          "body": "Learn details of the CPB Minio replication process."
+          "body": "Learn details of the CPB S3 replication process."
         },
 
         {
           "img": "https://min.io/resources/img/logo/MINIO_wordmark.png",
           "title": "SUBNET Registration and Support",
           "url": "https://min.io/pricing?jmp=obj-browser",
-          "body": "Learn how to register your CPB Minio deployment and access our SUBNET support system"
+          "body": "Learn how to register your CPB S3 deployment and access our SUBNET support system"
         },
 
         {

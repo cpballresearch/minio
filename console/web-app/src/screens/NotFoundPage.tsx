@@ -16,11 +16,13 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
+import Brand from "../common/Brand";
 import Copyright from "../common/Copyright";
 import { buttonVariants } from "../components/ui/button";
 
 const NotFound: React.FC = () => (
   <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-background p-page text-center">
+    <Brand variant="mark" className="h-16" />
     <p className="text-foreground-muted">404 Error</p>
     <h1 className="text-xl font-semibold">
       Sorry, the page could not be found.

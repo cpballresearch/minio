@@ -408,7 +408,7 @@ export const permissionTooltipHelper = (scopes: string[], name: string) => {
   return (
     "You require additional permissions in order to " +
     name +
-    ". Please ask your CPB Minio administrator to grant you " +
+    ". Please ask your CPB S3 administrator to grant you " +
     niceScopes +
     " permission" +
     (scopes.length > 1 ? "s" : "") +

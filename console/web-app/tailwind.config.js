@@ -29,6 +29,7 @@ module.exports = {
       },
       success: { DEFAULT: color("success"), soft: color("success-soft") },
       warning: { DEFAULT: color("warning"), soft: color("warning-soft") },
+      brand: { green: color("brand-green"), yellow: color("brand-yellow") },
       overlay: "var(--overlay)",
     },
     fontSize: {
@@ -54,7 +55,11 @@ module.exports = {
     },
     extend: {
       borderColor: { DEFAULT: color("border") },
-      fontFamily: { sans: ["Inter", "sans-serif"] },
+      textColor: { primary: { DEFAULT: color("primary-text") } },
+      fontFamily: {
+        sans: ["Inter", "sans-serif"],
+        heading: ['"Exo 2"', "Inter", "sans-serif"],
+      },
       spacing: {
         page: "var(--space-page)",
         card: "var(--space-card)",
@@ -65,10 +70,23 @@ module.exports = {
         "dialog-in": {
           from: { opacity: "0", transform: "translateY(8px) scale(0.98)" },
         },
+        node: { "0%, 60%, 100%": { opacity: "1" }, "30%": { opacity: "0.2" } },
+        // Needs pathLength 100 and the dash of CircuitBackground
+        "trace-flow": {
+          "0%": { strokeDashoffset: "8" },
+          "60%, 100%": { strokeDashoffset: "-101" },
+        },
+        "node-ring": {
+          "0%": { transform: "scale(1)", opacity: "1" },
+          "25%, 100%": { transform: "scale(2.6)", opacity: "0" },
+        },
       },
       animation: {
         "fade-in": "fade-in 150ms ease-out",
         "dialog-in": "dialog-in 180ms ease-out",
+        node: "node 1.6s ease-in-out infinite",
+        "trace-flow": "trace-flow 9s linear infinite",
+        "node-ring": "node-ring 6s ease-out infinite",
       },
     },
   },

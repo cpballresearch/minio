@@ -3448,13 +3448,13 @@ function main() {
 	# Start MinIO instance using the options
 	START_CMD="CI=on _MINIO_AUTO_DRIVE_HEALING=off minio server ${MINIO_OPTS} &"
 	echo
-	echo "Starting CPB Minio instance: ${START_CMD}"
+	echo "Starting CPB S3 instance: ${START_CMD}"
 	echo
 	eval "$START_CMD"
 	MINIO_SRVR_PID="$!"
-	echo "CPB Minio Server PID: ${MINIO_SRVR_PID}"
+	echo "CPB S3 Server PID: ${MINIO_SRVR_PID}"
 	echo
-	echo "Waiting for CPB Minio instance to get ready!"
+	echo "Waiting for CPB S3 instance to get ready!"
 	sleep 10
 }
 

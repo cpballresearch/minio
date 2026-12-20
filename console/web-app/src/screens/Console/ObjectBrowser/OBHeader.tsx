@@ -92,7 +92,8 @@ const OBHeader = ({ bucketName }: IOBHeader) => {
         />
       ) : (
         <header className="flex shrink-0 items-center gap-4 px-page pt-5">
-          <Brand />
+          <Brand variant="mark" className="md:hidden" />
+          <Brand className="hidden md:block" />
           <div className="min-w-0 flex-1">{searchBar}</div>
           <ObjectManagerButton />
         </header>

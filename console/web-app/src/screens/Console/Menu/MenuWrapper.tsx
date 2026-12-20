@@ -223,7 +223,7 @@ const MenuWrapper = () => {
           collapsed ? "flex-col gap-1" : "justify-between pl-3",
         )}
       >
-        <Brand short={collapsed} />
+        <Brand variant={collapsed ? "mark" : "full"} />
         <IconButton
           id="menu-toggle"
           icon={collapsed ? PanelLeftOpen : PanelLeftClose}

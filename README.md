@@ -1,5 +1,24 @@
+<img src="brand/cpbs3-logo-outlined.svg" alt="CPB S3" width="285">
+
+# CPB S3
+
+CPB S3 is S3-compatible object storage with a web console. It is a fork of [MinIO](https://github.com/minio/minio) and is licensed under the GNU AGPL v3.0.
+The program is still named `minio`, and the `MINIO_*` settings, API paths and headers are the same as in MinIO, so existing S3 clients and scripts keep working.
+
+To build and start CPB S3 from this source tree, set `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` in `.env`, then run:
+
+```sh
+docker compose -f docker-compose.local.yml up -d --build
+```
+
+The console is at <http://127.0.0.1:9001> and the S3 API is at <http://127.0.0.1:9000>.
+
+The rest of this page is the README of the upstream MinIO project.
+
+---
+
 > [!NOTE]
-> **THIS REPOSITORY IS NO LONGER MAINTAINED.**
+> **THE UPSTREAM MINIO REPOSITORY IS NO LONGER MAINTAINED.**
 >
 > **Alternatives:**
 > - **[AIStor Free](https://min.io/download)** — Full-featured, standalone edition for community use (free license)

@@ -15,17 +15,14 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
-import { LoaderCircle } from "lucide-react";
+import { ReactComponent as Mark } from "../icons/cpbs3-mark.svg";
 
 const LoadingComponent = () => (
   <div
     role="status"
     className="flex min-h-[50dvh] flex-1 items-center justify-center"
   >
-    <LoaderCircle
-      aria-hidden
-      className="h-8 w-8 text-primary motion-safe:animate-spin"
-    />
+    <Mark aria-hidden className="loading-mark h-16 w-auto" />
     <span className="sr-only">Loading</span>
   </div>
 );

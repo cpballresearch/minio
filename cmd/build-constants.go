@@ -62,7 +62,7 @@ var (
 	MinioUAName = "MinIO"
 
 	// MinioBannerName - MinIO banner name for startup message.
-	MinioBannerName = "CPB Minio Object Storage Server"
+	MinioBannerName = "CPB S3 Object Storage Server"
 
 	// MinioLicense - MinIO server license.
 	MinioLicense = "GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html"

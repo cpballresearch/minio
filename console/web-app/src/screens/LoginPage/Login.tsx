@@ -18,6 +18,7 @@ import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import Brand from "../../common/Brand";
+import { CircuitBackground } from "../../common/Circuit";
 import LoadingComponent from "../../common/LoadingComponent";
 import { Alert } from "../../components/ui/alert";
 import { Button, buttonVariants } from "../../components/ui/button";
@@ -73,11 +74,12 @@ const Login = () => {
   }, [dispatch]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-page">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-6 overflow-hidden bg-background p-page">
+      <CircuitBackground />
       <MainError />
       <div className="w-full max-w-sm rounded-lg border bg-surface p-6 shadow-md">
-        <Brand className="text-xl" />
-        <h1 className="mb-6 mt-1 text-foreground-muted">
+        <Brand className="h-14" />
+        <h1 className="mb-6 mt-2 font-sans text-foreground-muted">
           Sign in to open your files
         </h1>
         {loginStrategy.loginStrategy === loginStrategyType.form ? (
@@ -125,7 +127,7 @@ const Login = () => {
       </div>
       <footer className="flex max-w-sm flex-col items-center gap-2 text-center text-xs text-foreground-muted">
         <p>
-          S3-compatible object storage. CPB Minio is based on MinIO and licensed
+          S3-compatible object storage. CPB S3 is based on MinIO and licensed
           under GNU AGPL v3.
         </p>
         <p className="flex gap-4">
