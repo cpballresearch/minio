@@ -62,8 +62,9 @@ pipeline {
                     ).trim()
                 }
                 // Stops here, before the build, if the compose project or the credential does not work.
+                // A dry run changes nothing. `compose config` would also read the env files of the other services.
                 // The message of compose is hidden because it can quote lines of the env file.
-                compose 'config --quiet >/dev/null 2>&1 || { echo "Cannot use the compose project in $MINIO_DIR with the credential minio-cpb-env"; exit 1; }'
+                compose 'up --dry-run -d --no-deps --force-recreate minio_cpb >/dev/null 2>&1 || { echo "Cannot use the compose project in $MINIO_DIR with the credential minio-cpb-env"; exit 1; }'
             }
         }
 
