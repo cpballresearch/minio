@@ -1,6 +1,14 @@
 // Builds minio-local:source from this repository and recreates minio_cpb with it.
 // Runs on the Docker host itself. Does the steps of deploy-cpb.sh, with the code from GitHub.
-// The data folder is a bind mount and is never touched. Real credentials stay in .env.cpb on the host.
+// The data folder is a bind mount and is never touched. The real
+// credentials are in the Jenkins secret file minio-cpb-env, a copy of .env.cpb.
+
+// Runs docker compose for the project on this host, with the env file from Jenkins.
+def compose(String arguments) {
+    withCredentials([file(credentialsId: 'minio-cpb-env', variable: 'ENV_FILE')]) {
+        sh 'cd "$MINIO_DIR" && docker compose -f docker-compose.yml -f "$WORKSPACE/docker-compose.jenkins.yml" ' + arguments
+    }
+}
 
 // Waits up to 30 seconds for HTTP 200.
 def waitUntilHealthy() {
@@ -53,15 +61,9 @@ pipeline {
                         script: '''docker inspect minio_cpb --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' '''
                     ).trim()
                 }
-                // Fails here, before the build, if Jenkins cannot read the compose file or .env.cpb.
-                // The message of compose is hidden because it can quote lines of .env.cpb.
-                sh '''
-                    cd "$MINIO_DIR"
-                    docker compose config --quiet >/dev/null 2>&1 || {
-                        echo "The jenkins user cannot read the compose project in $MINIO_DIR, or it is not valid"
-                        exit 1
-                    }
-                '''
+                // Stops here, before the build, if the compose project or the credential does not work.
+                // The message of compose is hidden because it can quote lines of the env file.
+                compose 'config --quiet >/dev/null 2>&1 || { echo "Cannot use the compose project in $MINIO_DIR with the credential minio-cpb-env"; exit 1; }'
             }
         }
 
@@ -101,7 +103,7 @@ pipeline {
             stages {
                 stage('Deploy') {
                     steps {
-                        sh 'cd "$MINIO_DIR" && docker compose up -d --no-deps --force-recreate minio_cpb'
+                        compose 'up -d --no-deps --force-recreate minio_cpb'
                     }
                 }
                 stage('Health check') {
@@ -118,9 +120,8 @@ pipeline {
                     sh '''
                         docker image inspect minio-local:prev >/dev/null 2>&1 || { echo 'No minio-local:prev, so no rollback'; exit 1; }
                         docker tag minio-local:prev minio-local:source
-                        cd "$MINIO_DIR"
-                        docker compose up -d --no-deps --force-recreate minio_cpb
                     '''
+                    compose 'up -d --no-deps --force-recreate minio_cpb'
                     waitUntilHealthy()
                     echo 'Rolled back to minio-local:prev'
                 }
